@@ -7,7 +7,7 @@ struct Keepsort: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "keepsort",
         abstract: "Safe, no-delete cleanup for overgrown macOS Downloads folders.",
-        subcommands: [InventoryCommand.self, PlanCommand.self, ApplyCommand.self, UndoCommand.self]
+        subcommands: [InventoryCommand.self, PlanCommand.self, ApplyCommand.self, UndoCommand.self, VerifyCommand.self]
     )
 }
 
@@ -106,5 +106,22 @@ struct UndoCommand: ParsableCommand {
         } else if prepared.truncatedTail {
             print("Incomplete log line: moves.log kept.")
         }
+    }
+}
+
+struct VerifyCommand: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "verify",
+        abstract: "Read-only check of moved files against moves.log and manifest.csv. Writes verify-report.csv."
+    )
+
+    @Option(help: "Manifest file. Default: <out>/manifest.csv") var manifest: String?
+    @Option(help: "Move log. Default: <out>/moves.log") var log: String?
+    @Option(help: "Output directory. Default: ~/Library/Application Support/keepsort/") var out: String?
+
+    func run() throws {
+        let result = try Workflow.verify(manifestURL: manifest.map(url), logURL: log.map(url), outDir: out.map(url))
+        result.summaryLines().forEach { print($0) }
+        if result.failed { throw ExitCode.failure }
     }
 }

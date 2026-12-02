@@ -2,9 +2,9 @@ import Foundation
 import Testing
 @testable import KeepsortCore
 
-private struct Boom: Error {}
+struct Boom: Error {}
 
-private extension Sandbox {
+extension Sandbox {
     var planURL: URL { out.appendingPathComponent("plan.csv") }
     var logURL: URL { out.appendingPathComponent("moves.log") }
 
@@ -39,7 +39,7 @@ private func problems(_ body: () throws -> Void) -> [String] {
     do { try body(); return [] } catch KeepsortError.validationFailed(let p) { return p } catch { return ["unexpected: \(error)"] }
 }
 
-private func exists(_ path: String) -> Bool { PathUtil.exists(URL(fileURLWithPath: path)) }
+func exists(_ path: String) -> Bool { PathUtil.exists(URL(fileURLWithPath: path)) }
 
 @Suite struct ApplyTests {
     @Test func fullApplyMovesEverythingAndLogsEveryMove() throws {

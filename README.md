@@ -14,7 +14,7 @@ A folder that has collected years of mixed files is risky to clean with tools th
 2. **Plan** (dry run): writes `plan.csv` (source, destination, rule). Nothing moves.
 3. **Review**: you read and edit the plan.
 4. **Apply**: validates the whole plan first and moves nothing if anything is wrong. Then move-only: never overwrites (atomic no-overwrite rename), a name clash gets a suffix at plan time. Every move is appended to `moves.log` and flushed right away. You must type the entry count to start.
-5. **Verify**: hashes match at the destination and counts reconcile with the manifest.
+5. **Verify** (read-only): hashes match at the destination, folder contents match the manifest, and counts reconcile (every manifest entry is at the destination or still in the source). Problems go to `verify-report.csv`; the exit code is non-zero on any mismatch or missing file. Files in the source that the manifest does not know are reported but do not fail the run.
 6. **Undo**: reverses `moves.log` in reverse order, only where the destination exists and the source does not. A fully undone log is renamed to `moves.undone-<timestamp>.log`; on any conflict it is kept.
 
 ## Design principles
@@ -47,14 +47,14 @@ keepsort inventory ~/Downloads/old --out ~/keepsort-work
 keepsort plan ~/Downloads/old --dest ~/Downloads/sorted --out ~/keepsort-work
 keepsort apply --out ~/keepsort-work            # [--plan] [--manifest] [--resume]
 keepsort undo --out ~/keepsort-work             # [--log]
-keepsort verify
+keepsort verify --out ~/keepsort-work           # [--manifest] [--log]; read-only, exit 1 on mismatch or missing
 ```
 
-`inventory`, `plan`, `apply` and `undo` are implemented; `verify` is not yet. `--out` defaults to `~/Library/Application Support/keepsort/`. An existing `manifest.csv` or `plan.csv` is only replaced with `--force`. `apply` refuses to start if `moves.log` exists; `--resume` continues an interrupted run. Command names may change before the first release.
+`inventory`, `plan`, `apply`, `undo` and `verify` are implemented. `--out` defaults to `~/Library/Application Support/keepsort/`. An existing `manifest.csv` or `plan.csv` is only replaced with `--force`. `apply` refuses to start if `moves.log` exists; `--resume` continues an interrupted run. Command names may change before the first release.
 
 ## Privacy
 
-Runs locally and makes no network calls. `manifest.csv`, `plan.csv` and `moves.log` contain your file names, so they are git-ignored. Do not publish them.
+Runs locally and makes no network calls. These generated files contain your file names, so they are git-ignored: `manifest.csv`, `plan.csv`, `moves.log`, `moves.undone-*.log` and `verify-report.csv`. Do not publish them.
 
 ## Requirements
 
