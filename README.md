@@ -23,7 +23,7 @@ A folder that has collected years of mixed files is risky to clean with tools th
 - Never overwrites an existing file.
 - Folders move as a whole; their contents are not scattered.
 - Exact duplicates (same hash) go to `_duplicates`, not removed.
-- Credential-like files (`.p8`, `.pem`, `.key`, `.jks`, `key.properties`) go to `_secrets`, never into category folders.
+- Credential-like files (`.p8`, `.pem`, `.key`, `.jks`, `.p12`, `key.properties`) go to `_secrets`. Folders that contain them move whole and are flagged for review in the plan.
 - Moves stay on the same volume, so they are renames, not copies.
 
 ## Default categories
@@ -35,7 +35,7 @@ A folder that has collected years of mixed files is risky to clean with tools th
 | `zip`   | archives                              |
 | `doc`   | documents, spreadsheets, CSV, ebooks  |
 | `media` | images, video, audio                  |
-| `app`   | applications                          |
+| `app`   | applications (top-level `.app`)       |
 | `other` | everything else                       |
 
 Categories and rules are meant to be configurable.
@@ -43,14 +43,14 @@ Categories and rules are meant to be configurable.
 ## Planned usage
 
 ```bash
-keepsort inventory ~/Downloads/old
-keepsort plan
+keepsort inventory ~/Downloads/old --out ~/keepsort-work
+keepsort plan ~/Downloads/old --dest ~/Downloads/sorted --out ~/keepsort-work
 keepsort apply
 keepsort verify
 keepsort undo
 ```
 
-Command names may change before the first release.
+`inventory` and `plan` are implemented (dry run, nothing moves). `--out` defaults to `~/Library/Application Support/keepsort/`. An existing `manifest.csv` or `plan.csv` is only replaced with `--force`. `apply`, `verify` and `undo` are not implemented yet. Command names may change before the first release.
 
 ## Privacy
 
