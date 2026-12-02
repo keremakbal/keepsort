@@ -73,6 +73,7 @@ public enum MoveLog {
 /// Append-only writer. Each entry is one write() followed by a full fsync.
 final class MoveLogWriter {
     private let fd: Int32
+    private var isClosed = false
 
     init(url: URL, appendToExisting: Bool) throws {
         let flags = appendToExisting ? (O_WRONLY | O_APPEND) : (O_WRONLY | O_APPEND | O_CREAT | O_EXCL)
@@ -94,7 +95,12 @@ final class MoveLogWriter {
 
     deinit { close() }
 
-    func close() { _ = Darwin.close(fd) }
+    /// Idempotent: a second close would hit a descriptor another thread may already have reused.
+    func close() {
+        guard !isClosed else { return }
+        isClosed = true
+        _ = Darwin.close(fd)
+    }
 
     func append(_ entry: MoveLogEntry) throws { try write(MoveLog.line(entry)) }
 
