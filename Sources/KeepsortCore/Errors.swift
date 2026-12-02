@@ -3,6 +3,7 @@ import Foundation
 public enum KeepsortError: Error, LocalizedError, Equatable {
     case notADirectory(String)
     case cancelled
+    case openRunBlocksReplace(String)
     case destinationInsideSource
     case outputInsideSource
     case crossVolume
@@ -29,6 +30,7 @@ public enum KeepsortError: Error, LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
+        case .openRunBlocksReplace(let p): return "The work folder holds a move log with moves in it (\(p)). Replacing the manifest or plan would break verify and resume. Run undo first, or use another --out."
         case .cancelled: return "Cancelled. Nothing was changed."
         case .notADirectory(let p): return "Not a directory: \(p)"
         case .destinationInsideSource: return "Destination root must not be inside the source folder."

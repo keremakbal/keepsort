@@ -30,6 +30,7 @@ public enum Workflow {
         // Replacing outputs needs the work folder lock; a fresh write does not.
         let lock = replace ? try WorkFolderLock.acquire(in: out) : nil
         defer { lock?.release() }
+        if replace, hasOpenRun(in: out) { throw KeepsortError.openRunBlocksReplace(out.appendingPathComponent(logName).path) }
         try OutputFile.ensureWritable(manifestURL, replace: replace)
 
         let entries = try Inventory.scan(source: src, root: root, exclude: Set(exclude), control: control)
@@ -66,6 +67,7 @@ public enum Workflow {
         let planURL = out.appendingPathComponent(planName)
         let lock = replace ? try WorkFolderLock.acquire(in: out) : nil
         defer { lock?.release() }
+        if replace, hasOpenRun(in: out) { throw KeepsortError.openRunBlocksReplace(out.appendingPathComponent(logName).path) }
         try OutputFile.ensureWritable(planURL, replace: replace)
 
         let manifestURL = out.appendingPathComponent(manifestName)

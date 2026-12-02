@@ -20,17 +20,32 @@ import Testing
         #expect(!Workflow.hasOpenRun(in: sb.out))                       // clean undo renames the log
     }
 
-    @Test func aFreshScanNeverTouchesTheMoveLogButReplacesManifestAndPlan() throws {
+    @Test func replacingManifestOrPlanIsRefusedWhileAMoveLogHasMoves() throws {
         let sb = try Sandbox(); defer { sb.cleanup() }
         try sb.standardTree()
         _ = try sb.runPlan()
         _ = try Workflow.executeApply(try sb.prepare())
         let log = try Data(contentsOf: sb.logURL)
-        let manifestBefore = try Data(contentsOf: sb.out.appendingPathComponent("manifest.csv"))
-        // The source is now mostly empty, so the new manifest differs: those two files are what a scan replaces.
-        _ = try sb.runPlan(replace: true)
+        let manifest = try Data(contentsOf: sb.out.appendingPathComponent("manifest.csv"))
+        let plan = try Data(contentsOf: sb.planURL)
+        #expect(throws: KeepsortError.self) { try Workflow.inventory(source: sb.source, outDir: sb.out, replace: true) }
+        #expect(throws: KeepsortError.self) { try Workflow.plan(source: sb.source, dest: sb.dest, outDir: sb.out, replace: true) }
+        let message = KeepsortError.openRunBlocksReplace("x").errorDescription ?? ""
+        #expect(message.contains("undo") && message.contains("--out"))
+        // Nothing changed.
         #expect(try Data(contentsOf: sb.logURL) == log)
-        #expect(try Data(contentsOf: sb.out.appendingPathComponent("manifest.csv")) != manifestBefore)
-        #expect(Workflow.hasOpenRun(in: sb.out))
+        #expect(try Data(contentsOf: sb.out.appendingPathComponent("manifest.csv")) == manifest)
+        #expect(try Data(contentsOf: sb.planURL) == plan)
+        // After a clean undo the log is renamed and replacing works again.
+        _ = try Workflow.executeUndo(try sb.prepareUndo())
+        _ = try sb.runPlan(replace: true)
+    }
+
+    @Test func replacingIsAllowedWhenTheLogHasNoMoves() throws {
+        let sb = try Sandbox(); defer { sb.cleanup() }
+        try sb.standardTree()
+        _ = try sb.runPlan()
+        _ = try Workflow.executeApply(try sb.prepare(), control: RunControl(isCancelled: { true }))
+        _ = try sb.runPlan(replace: true)
     }
 }

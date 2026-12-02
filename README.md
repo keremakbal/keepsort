@@ -64,7 +64,7 @@ keepsort verify --out ~/keepsort-work           # [--manifest] [--log]; read-onl
 keepsort undo --out ~/keepsort-work             # [--log]
 ```
 
-`--out` defaults to `~/Library/Application Support/keepsort/`. An existing `manifest.csv` or `plan.csv` is only replaced with `--force`. `apply` refuses to start if `moves.log` exists unless you pass `--resume`. `verify` writes problems to `verify-report.csv`; files in the source that the manifest does not know are reported but do not fail the run. Outside root mode, the destination must not be inside the source.
+`--out` defaults to `~/Library/Application Support/keepsort/`. An existing `manifest.csv` or `plan.csv` is only replaced with `--force`, and never while the work folder holds a move log with moves (undo first, or use another `--out`). `apply` refuses to start if `moves.log` exists unless you pass `--resume`. `verify` writes problems to `verify-report.csv`; files in the source that the manifest does not know are reported but do not fail the run. Outside root mode, the destination must not be inside the source.
 
 ### Downloads root mode
 
