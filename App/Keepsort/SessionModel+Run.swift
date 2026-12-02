@@ -6,7 +6,23 @@ import KeepsortCore
 extension SessionModel {
     var isResume: Bool { if case .applied(let logged, let planned) = restore { return logged < planned } else { return false } }
     var hasLog: Bool { if case .applied = restore { return true } else { return false } }
-    var canApply: Bool { hasPlan && problemCount == 0 && busy == .none && (isResume || !hasLog) }
+    var canApply: Bool { applyBlockedReason == nil }
+
+    /// Why Apply cannot start now; nil when it can.
+    var applyBlockedReason: String? {
+        if !hasPlan { return "There is no plan yet. Scan a folder first." }
+        if problemCount > 0 {
+            let rows = problemsBySource.count
+            let general = generalProblems.count
+            var parts: [String] = []
+            if rows > 0 { parts.append(Format.count(rows, "row") + (rows == 1 ? " has" : " have") + " problems") }
+            if general > 0 { parts.append(Format.count(general, "plan-wide problem")) }
+            return parts.joined(separator: " and ").capitalizedFirst + ". Fix them in Review first."
+        }
+        if hasLog, !isResume { return "This run is already applied. Verify it or undo it." }
+        if busy != .none { return "Another step is running." }
+        return nil
+    }
 
     func clearRunMessages() { runError = nil; applyResult = nil; undoResult = nil }
 
@@ -59,7 +75,6 @@ extension SessionModel {
         case .failure(let e): runError = e.localizedDescription
         }
         refreshRestore()
-        furthest = .verify
     }
 
     func cancelRun() { runCancel?.cancel() }
@@ -136,4 +151,8 @@ extension SessionModel {
         }
         refreshRestore()
     }
+}
+
+extension String {
+    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
 }

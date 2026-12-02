@@ -2,7 +2,7 @@ import KeepsortCore
 import QuickLook
 import SwiftUI
 
-private enum Group: String, CaseIterable, Identifiable {
+private enum PlanGroup: String, CaseIterable, Identifiable {
     case attention = "Needs a look", documents = "Documents", media = "Media", archives = "Archives",
          installers = "Installers", apps = "Apps", duplicates = "Duplicates", secrets = "Secrets", other = "Other"
     var id: String { rawValue }
@@ -71,7 +71,7 @@ struct ReviewView: View {
 
     private func name(of row: PlanEntry) -> String { URL(fileURLWithPath: row.source).lastPathComponent }
 
-    private func group(of row: PlanEntry) -> Group {
+    private func group(of row: PlanEntry) -> PlanGroup {
         if row.rule == .skipped || row.rule == .folder && row.note.contains("review")
             || row.note.contains("renamed") || row.note.contains(PlanSummary.flagNote) { return .attention }
         let parts = URL(fileURLWithPath: row.destination).deletingLastPathComponent().pathComponents.reversed()
@@ -91,14 +91,21 @@ struct ReviewView: View {
     }
 
     private func reason(of row: PlanEntry) -> String {
+        var text: String
         switch row.rule {
         case .skipped: return row.note
-        case .credential: return "Looks like a credential"
-        case .duplicate: return row.note.isEmpty ? "Duplicate" : row.note.capitalizedFirst
-        case .folder: return row.note.contains("review") ? "Folder: review before moving" : "Whole folder"
-        case .byExtension: return "By file type"
-        case .other: return "No matching type"
+        case .credential: text = "Looks like a credential"
+        case .duplicate:
+            text = row.note.hasPrefix("duplicate of existing") ? "Same content already in the destination"
+                : (row.note.isEmpty ? "Duplicate" : row.note.capitalizedFirst)
+        case .folder: text = row.note.contains("review") ? "Folder: review before moving" : "Whole folder"
+        case .byExtension: text = "By file type"
+        case .other: text = "No matching type"
         }
+        if row.note.contains("renamed: name clash") {
+            text += "; renamed to \"\(URL(fileURLWithPath: row.destination).lastPathComponent)\" (name taken)"
+        }
+        return text
     }
 
     private func goesTo(_ row: PlanEntry) -> String {
@@ -109,7 +116,25 @@ struct ReviewView: View {
 
     // MARK: views
 
+    private var header: some View {
+        HStack(spacing: 10) {
+            Text("Name").frame(minWidth: 120, maxWidth: .infinity, alignment: .leading)
+            Text("Goes to").frame(minWidth: 110, idealWidth: 180, maxWidth: .infinity, alignment: .leading)
+            Text("Why").frame(minWidth: 140, idealWidth: 220, maxWidth: .infinity, alignment: .leading)
+            Text("Size").frame(width: 80, alignment: .trailing)
+            Color.clear.frame(width: 16, height: 1)
+        }
+        .font(.caption).foregroundStyle(.secondary)
+        .padding(.horizontal, 16).padding(.vertical, 5)
+        .background(.bar).overlay(alignment: .bottom) { Divider() }
+        .accessibilityHidden(true)
+    }
+
     private var list: some View {
+        VStack(spacing: 0) { header; listBody }
+    }
+
+    private var listBody: some View {
         let rows = shown
         return List(selection: $selection) {
             if rows.isEmpty {
@@ -119,13 +144,13 @@ struct ReviewView: View {
                 }
                 .frame(maxWidth: .infinity).padding(.top, 24)
             } else if grouped {
-                ForEach(Group.allCases) { g in
+                ForEach(PlanGroup.allCases) { g in
                     let members = rows.filter { group(of: $0) == g }
                     if !members.isEmpty {
                         DisclosureGroup {
                             ForEach(members, id: \.source) { rowView($0) }
                         } label: {
-                            Text("\(g.rawValue)  ").bold() + Text("\(members.count) items, \(sizeText(members))").foregroundColor(.secondary)
+                            Text("\(g.rawValue)  ").bold() + Text("\(Format.count(members.count, "item")), \(sizeText(members))").foregroundColor(.secondary)
                         }
                     }
                 }
@@ -146,13 +171,20 @@ struct ReviewView: View {
     private func rowView(_ row: PlanEntry) -> some View {
         let problems = session.problemsBySource[row.source] ?? []
         return HStack(spacing: 10) {
-            Text(name(of: row)).lineLimit(1).truncationMode(.middle).frame(minWidth: 140, maxWidth: .infinity, alignment: .leading)
-            Text(goesTo(row)).lineLimit(1).truncationMode(.middle).foregroundStyle(.secondary).frame(width: 150, alignment: .leading)
-            Text(reason(of: row)).lineLimit(1).truncationMode(.tail).foregroundStyle(.secondary).frame(width: 170, alignment: .leading)
-            Text(row.size.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? "").monospacedDigit()
-                .foregroundStyle(.secondary).frame(width: 70, alignment: .trailing)
-            if !problems.isEmpty { Image(systemName: "exclamationmark.triangle").accessibilityLabel("Problem") }
-            else if session.isEdited(row) { Image(systemName: "pencil").accessibilityLabel("Changed") }
+            Text(name(of: row)).lineLimit(2).truncationMode(.middle).help(name(of: row))
+                .frame(minWidth: 120, maxWidth: .infinity, alignment: .leading)
+            Text(goesTo(row)).lineLimit(2).truncationMode(.middle).foregroundStyle(.secondary).help(row.destination)
+                .frame(minWidth: 110, idealWidth: 180, maxWidth: .infinity, alignment: .leading)
+            Text(reason(of: row)).lineLimit(2).foregroundStyle(.secondary).help(reason(of: row))
+                .frame(minWidth: 140, idealWidth: 220, maxWidth: .infinity, alignment: .leading)
+            Text(row.size.map(Format.size) ?? "").monospacedDigit().foregroundStyle(.secondary)
+                .frame(width: 80, alignment: .trailing)
+            Group {
+                if !problems.isEmpty { Image(systemName: "exclamationmark.triangle").accessibilityLabel("Problem") }
+                else if session.isEdited(row) { Image(systemName: "pencil").accessibilityLabel("Changed") }
+                else { Color.clear }
+            }
+            .frame(width: 16)
         }
         .tag(row.source)
         .accessibilityElement(children: .combine)
@@ -163,7 +195,7 @@ struct ReviewView: View {
             if selection.count == 1, let row = session.rows.first(where: { $0.source == selection.first }) {
                 Text(name(of: row)).font(.headline).lineLimit(2)
                 detail("Path", row.source)
-                detail("Size", row.size.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? "n/a")
+                detail("Size", row.size.map(Format.size) ?? "n/a")
                 if !row.sha256.isEmpty { detail("Hash", String(row.sha256.prefix(12)) + "…") }
                 detail("Why", reason(of: row))
                 detail("Goes to", row.destination.isEmpty ? "Stays where it is" : row.destination)
@@ -194,10 +226,13 @@ struct ReviewView: View {
         HStack {
             Text("\(shown.count) of \(session.rows.count) shown").foregroundStyle(.secondary)
             Spacer()
-            if session.problemCount > 0 {
-                Label("\(session.problemCount) problems. Fix them before applying.", systemImage: "exclamationmark.triangle")
-            }
             if let e = session.editError { Text(e).foregroundStyle(.secondary) }
+            if let reason = session.applyBlockedReason {
+                Label(reason, systemImage: "exclamationmark.triangle")
+                if session.problemCount > 0 { Button("Show Problems") { filter = .problems } }
+            } else {
+                Label("Ready to apply. Open Apply in the sidebar.", systemImage: "checkmark.circle")
+            }
         }
         .font(.callout)
         .padding(.horizontal, 12).frame(height: 28)
@@ -207,25 +242,22 @@ struct ReviewView: View {
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItemGroup {
             Picker("Show", selection: $filter) { ForEach(RuleFilter.allCases) { Text($0.rawValue).tag($0) } }
+                .help("Show only some items")
             Picker("Sort by", selection: $sorting) { ForEach(Sorting.allCases) { Text($0.rawValue).tag($0) } }
+                .help("Sort order")
             Toggle(isOn: $grouped) { Label("Group", systemImage: "rectangle.3.group") }.help("Group by what needs attention")
             Button { changing = true } label: { Label("Change Destination", systemImage: "folder.badge.gearshape") }
-                .disabled(selection.isEmpty)
+                .help("Change where the selected items go").disabled(selection.isEmpty)
             Button { quickLook = selection.count == 1 ? selection.first.map { URL(fileURLWithPath: $0) } : nil } label: {
                 Label("Quick Look", systemImage: "eye")
             }
             .keyboardShortcut("y", modifiers: .command)
+            .help("Quick Look (⌘Y)")
             .disabled(selection.count != 1)
         }
     }
 
-    private func sizeText(_ rows: [PlanEntry]) -> String {
-        ByteCountFormatter.string(fromByteCount: rows.reduce(0) { $0 + ($1.size ?? 0) }, countStyle: .file)
-    }
-}
-
-private extension String {
-    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
+    private func sizeText(_ rows: [PlanEntry]) -> String { Format.size(rows.reduce(0) { $0 + ($1.size ?? 0) }) }
 }
 
 private struct ChangeDestinationSheet: View {
@@ -246,7 +278,7 @@ private struct ChangeDestinationSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Change destination for \(sources.count) item\(sources.count == 1 ? "" : "s")").font(.headline)
+            Text("Change destination for \(Format.count(sources.count, "item"))").font(.headline)
             if choices.isEmpty {
                 Text("The selection mixes items that can go to different folders. Select them separately.").foregroundStyle(.secondary)
             } else {

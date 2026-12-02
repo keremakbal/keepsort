@@ -46,7 +46,8 @@ struct ApplyView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .sheet(isPresented: Binding(get: { session.preparedApply != nil }, set: { if !$0 { session.discardPreparedApply() } })) {
             if let p = session.preparedApply {
-                ConfirmSheet(title: session.isResume ? "Resume this run?" : "Move these items?", lines: p.summaryLines(), count: p.moveCount,
+                ConfirmSheet(title: session.isResume ? "Resume this run?" : "Move these items?",
+                             lines: ["\(Format.count(p.moveCount, "move")), \(Format.size(p.totalBytes))"] + p.summaryLines().dropFirst(), count: p.moveCount,
                              action: session.isResume ? "Resume" : "Move",
                              onConfirm: session.confirmApply, onCancel: session.discardPreparedApply)
             }
@@ -71,9 +72,9 @@ struct ApplyView: View {
     @ViewBuilder private var idle: some View {
         if let r = session.applyResult {
             if r.cancelled {
-                Label("Stopped after \(r.moved) moves. Resume to finish, or undo.", systemImage: "pause.circle")
+                Label("Stopped after \(Format.count(r.moved, "move")). Resume to finish, or undo.", systemImage: "pause.circle")
             } else {
-                Label("Moved \(r.moved) items (\(ByteCountFormatter.string(fromByteCount: r.bytes, countStyle: .file))).", systemImage: "checkmark.circle")
+                Label("Moved \(Format.count(r.moved, "item")) (\(Format.size(r.bytes))).", systemImage: "checkmark.circle")
             }
         }
         if session.hasLog, session.applyResult?.cancelled != false, !session.isResume, session.applyResult == nil {
@@ -81,8 +82,8 @@ struct ApplyView: View {
         }
         if !session.hasPlan {
             Text("There is no plan yet. Scan a folder first.").foregroundStyle(.secondary)
-        } else if session.problemCount > 0 {
-            Label("\(session.problemCount) problems in the plan. Fix them in Review first.", systemImage: "exclamationmark.triangle")
+        } else if let reason = session.applyBlockedReason, session.problemCount > 0 {
+            Label(reason, systemImage: "exclamationmark.triangle")
         } else if session.isResume || !session.hasLog {
             HStack {
                 Button(session.isResume ? "Resume…" : "Apply…") { session.prepareApply() }
@@ -124,7 +125,7 @@ struct VerifyView: View {
         .sheet(isPresented: Binding(get: { session.preparedUndo != nil }, set: { if !$0 { session.discardPreparedUndo() } })) {
             if let p = session.preparedUndo {
                 ConfirmSheet(title: "Move these items back?",
-                             lines: ["Undo: \(p.count) moves in reverse order"] + (p.truncatedTail ? ["The log ends with a partial line, which is ignored."] : []),
+                             lines: ["Undo: \(Format.count(p.count, "move")) in reverse order"] + (p.truncatedTail ? ["The log ends with a partial line, which is ignored."] : []),
                              count: p.count, action: "Undo", onConfirm: session.confirmUndo, onCancel: session.discardPreparedUndo)
             }
         }
@@ -147,12 +148,12 @@ struct VerifyView: View {
 
     private func undoReport(_ u: UndoResult) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label("Restored \(u.restored) items.", systemImage: "arrow.uturn.backward.circle").font(.headline)
+            Label("Restored \(Format.count(u.restored, "item")).", systemImage: "arrow.uturn.backward.circle").font(.headline)
             let conflicts = u.skipped.filter(\.isConflict)
             if conflicts.isEmpty {
                 Text(u.renamedLog != nil ? "Everything is back. You can scan again." : "Nothing needed restoring.").foregroundStyle(.secondary)
             } else {
-                Text("\(conflicts.count) items could not be restored. They were left alone and the log was kept.")
+                Text("\(Format.count(conflicts.count, "item")) could not be restored. They were left alone and the log was kept.")
                 List(Array(conflicts.enumerated()), id: \.offset) { _, c in Text("\(c.entry.source): \(c.reason)").font(.callout).lineLimit(2) }
                     .frame(minHeight: 100, maxHeight: 200)
             }

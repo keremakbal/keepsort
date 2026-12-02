@@ -11,7 +11,8 @@ struct ContentView: View {
                         Label(stage.title, systemImage: stage.symbol)
                             .tag(stage)
                             .foregroundStyle(session.canOpen(stage) ? .primary : .secondary)
-                            .accessibilityHint(session.canOpen(stage) ? "" : "Not available yet")
+                            .help(session.blockedReason(for: stage) ?? stage.title)
+                            .accessibilityHint(session.blockedReason(for: stage) ?? "")
                     }
                 }
             }

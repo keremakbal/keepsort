@@ -4,14 +4,14 @@ import UniformTypeIdentifiers
 
 struct SetupView: View {
     @EnvironmentObject private var session: SessionModel
-    @State private var picking: FolderRole?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Tidy a folder").font(.title2).bold()
 
             FolderRow(title: "Folder to tidy", placeholder: "Choose the folder to sort", url: session.source,
-                      choose: { picking = .source }, drop: { session.choose($0, for: .source) })
+                      message: session.message(for: .source),
+                      choose: { session.pickFolder(for: .source) }, drop: { session.choose($0, for: .source) })
             Picker("Sort into", selection: $session.rootMode) {
                 Text("Folders inside this folder").tag(true)
                 Text("Another folder").tag(false)
@@ -23,16 +23,18 @@ struct SetupView: View {
                 optionsForm
             } else {
                 FolderRow(title: "Move sorted files to", placeholder: "Choose where the sorted files go", url: session.destination,
-                          choose: { picking = .destination }, drop: { session.choose($0, for: .destination) })
+                          message: session.message(for: .destination),
+                          choose: { session.pickFolder(for: .destination) }, drop: { session.choose($0, for: .destination) })
             }
 
             HStack {
                 Text("Work folder").frame(width: 150, alignment: .leading)
                 Text(session.workFolder?.path ?? "App container (default)").foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                 Spacer()
-                Button("Change…") { picking = .work }
+                Button("Change…") { session.pickFolder(for: .work) }
                 if session.workFolder != nil { Button("Use Default") { session.reset(.work) } }
             }
+            if let m = session.message(for: .work) { Label(m, systemImage: "exclamationmark.triangle").font(.callout) }
 
             statusLine
 
@@ -59,11 +61,6 @@ struct SetupView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .fileImporter(isPresented: Binding(get: { picking != nil }, set: { if !$0 { picking = nil } }),
-                      allowedContentTypes: [.folder]) { result in
-            if case .success(let url) = result, let role = picking { session.choose(url, for: role) }
-            picking = nil
-        }
     }
 
     private var optionsForm: some View {
@@ -80,14 +77,14 @@ struct SetupView: View {
             EmptyView()
         case .planned(let rows):
             HStack {
-                Label("A plan for these folders is ready (\(rows) items).", systemImage: "clock.arrow.circlepath")
+                Label("A plan for these folders is ready (\(Format.count(rows, "item"))).", systemImage: "clock.arrow.circlepath")
                 Button("Open Plan") { session.openPreviousPlan() }
             }
         case .applied(let logged, let planned):
             HStack {
                 Label(logged < planned
                       ? "A previous run stopped after \(logged) of \(planned) moves. Resume or undo it before scanning again."
-                      : "A previous run moved \(logged) items. Verify or undo it before scanning again.",
+                      : "A previous run moved \(Format.count(logged, "item")). Verify or undo it before scanning again.",
                       systemImage: "arrow.uturn.backward.circle")
                 Button(logged < planned ? "Resume or Undo…" : "Verify or Undo…") { session.openPreviousPlan() }
             }
@@ -104,11 +101,7 @@ struct SetupView: View {
             Label(session.rootMode ? "Files stay on this disk. Moves are instant renames, not copies."
                                    : "Same disk: yes. Moves are instant renames, not copies.", systemImage: "checkmark.circle")
         } else {
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(session.issues, id: \.self) { issue in
-                    Label(Self.message(issue), systemImage: "exclamationmark.triangle")
-                }
-            }
+            Text("Fix the problems above to scan.").foregroundStyle(.secondary)
         }
     }
 
@@ -127,11 +120,19 @@ private struct FolderRow: View {
     let title: String
     let placeholder: String
     let url: URL?
+    var message: String?
     let choose: () -> Void
     let drop: (URL) -> Void
     @State private var targeted = false
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            row
+            if let message { Label(message, systemImage: "exclamationmark.triangle").font(.callout) }
+        }
+    }
+
+    private var row: some View {
         HStack {
             Text(title).frame(width: 150, alignment: .leading)
             Text(url?.path ?? placeholder)

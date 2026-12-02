@@ -27,7 +27,6 @@ enum Stage: String, CaseIterable, Identifiable {
 @MainActor
 final class SessionModel: ObservableObject {
     @Published var stage: Stage = .setup
-    @Published var furthest: Stage = .setup
     @Published private(set) var source: URL?
     @Published private(set) var destination: URL?
     /// nil means the default work folder inside the app container.
@@ -101,6 +100,17 @@ final class SessionModel: ObservableObject {
         SetupCheck.issues(source: source, destination: rootMode ? nil : destination, workFolder: effectiveWorkFolder)
     }
 
+    /// The setup problem that belongs next to a field, in plain words.
+    func message(for role: FolderRole) -> String? {
+        let mine: [SetupIssue]
+        switch role {
+        case .source: mine = [.sourceNotAFolder]
+        case .destination: mine = [.destinationInsideSource, .differentVolume]
+        case .work: mine = [.workFolderInsideSource]
+        }
+        return issues.first { mine.contains($0) }.map(SetupView.message)
+    }
+
     var canScan: Bool { source != nil && (rootMode || destination != nil) && issues.isEmpty && !scanning && !blockedByPreviousRun }
 
     /// A move log from a related run means moves may be pending or undoable; a new scan would hide that.
@@ -112,9 +122,15 @@ final class SessionModel: ObservableObject {
     var hasPlan: Bool { !rows.isEmpty }
     var problemCount: Int { problemsBySource.values.reduce(0) { $0 + $1.count } + generalProblems.count }
 
-    func canOpen(_ target: Stage) -> Bool {
-        guard let t = Stage.allCases.firstIndex(of: target), let f = Stage.allCases.firstIndex(of: furthest) else { return false }
-        return t <= f
+    func canOpen(_ target: Stage) -> Bool { blockedReason(for: target) == nil }
+
+    /// Why a stage cannot be opened now, in plain words; nil when it can.
+    func blockedReason(for target: Stage) -> String? {
+        switch target {
+        case .setup: return nil
+        case .review, .apply: return hasPlan ? nil : "There is no plan yet. Scan a folder first."
+        case .verify: return hasLog ? nil : "Nothing has been moved yet."
+        }
     }
 
     func choose(_ url: URL, for role: FolderRole) {
@@ -130,7 +146,31 @@ final class SessionModel: ObservableObject {
         release(role)
         if started { accessed[role] = url }
         assign(url, to: role)
+        // Never keep a different folder than the one picked.
+        let shown = (role == .source ? source : role == .destination ? destination : workFolder)
+        if shown?.standardizedFileURL.path != url.standardizedFileURL.path {
+            reset(role)
+            pickError = "keepsort could not use that folder. Choose it again."
+            return
+        }
         refreshRestore()
+    }
+
+    /// Opens the folder panel for `role` and applies the result.
+    func pickFolder(for role: FolderRole) {
+        let message: String
+        switch role {
+        case .source: message = "Choose the folder to tidy"
+        case .destination: message = "Choose where the sorted files go"
+        case .work: message = "Choose the work folder"
+        }
+        guard let url = FolderPicker.pick(message: message) else { return }
+        var isDir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {
+            pickError = "That is not a folder. Choose a folder."
+            return
+        }
+        choose(url, for: role)
     }
 
     func reset(_ role: FolderRole) {
@@ -207,9 +247,8 @@ final class SessionModel: ObservableObject {
         validator = try PlanValidator(manifestURL: work.appendingPathComponent(Workflow.manifestName))
         editError = nil
         revalidate()
-        furthest = .review
         stage = .review
-        if case .applied = restore { furthest = .verify; stage = .apply }
+        if case .applied = restore { stage = .apply }
     }
 
     // MARK: edits
