@@ -58,7 +58,7 @@ Runs locally and makes no network calls. `manifest.csv`, `plan.csv` and `moves.l
 
 ## Requirements
 
-macOS and Python 3 (planned).
+macOS 13+ and Swift.
 
 ## License
 
