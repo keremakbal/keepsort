@@ -33,8 +33,8 @@ struct ContentView: View {
         switch session.stage {
         case .setup: SetupView()
         case .review: ReviewView()
-        case .apply: StagePlaceholder(title: "Apply", text: "Applying arrives in a later build stage.")
-        case .verify: StagePlaceholder(title: "Verify", text: "Verify and undo arrive in a later build stage.")
+        case .apply: ApplyView()
+        case .verify: VerifyView()
         }
     }
 
@@ -49,19 +49,5 @@ struct ContentView: View {
         .frame(height: 30)
         .background(.bar)
         .overlay(alignment: .top) { Divider() }
-    }
-}
-
-private struct StagePlaceholder: View {
-    let title: String
-    let text: String
-
-    var body: some View {
-        VStack(spacing: 8) {
-            Text(title).font(.title2).bold()
-            Text(text).foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .accessibilityElement(children: .combine)
     }
 }

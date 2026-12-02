@@ -27,7 +27,7 @@ enum Stage: String, CaseIterable, Identifiable {
 @MainActor
 final class SessionModel: ObservableObject {
     @Published var stage: Stage = .setup
-    @Published private(set) var furthest: Stage = .setup
+    @Published var furthest: Stage = .setup
     @Published private(set) var source: URL?
     @Published private(set) var destination: URL?
     /// nil means the default work folder inside the app container.
@@ -57,7 +57,26 @@ final class SessionModel: ObservableObject {
     // Previous run found in the work folder
     @Published private(set) var restore: SessionState = .fresh
 
+    // Apply, verify, undo
+    enum Busy: Equatable { case none, preparing, applying, verifying, undoing }
+    @Published var busy: Busy = .none
+    @Published var progress: (done: Int, total: Int) = (0, 0)
+    @Published var preparedApply: PreparedApply?
+    @Published var preparedUndo: PreparedUndo?
+    @Published var applyResult: ApplyResult?
+    @Published var undoResult: UndoResult?
+    @Published var verifyResult: VerifyResult?
+    @Published var runError: String?
+    var runCancel: RunCancelBox?
+
     private var accessed: [FolderRole: URL] = [:]
+
+    final class RunCancelBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var flag = false
+        var isCancelled: Bool { lock.lock(); defer { lock.unlock() }; return flag }
+        func cancel() { lock.lock(); flag = true; lock.unlock() }
+    }
 
     private final class CancelBox: @unchecked Sendable {
         private let lock = NSLock()
@@ -132,7 +151,10 @@ final class SessionModel: ObservableObject {
 
     /// Opens the previous plan when it matches the chosen folders.
     func openPreviousPlan() {
-        guard case .planned = restore else { return }
+        switch restore {
+        case .planned, .applied: break
+        default: return
+        }
         do { try loadPlan() } catch { scanError = error.localizedDescription }
     }
 
@@ -187,6 +209,7 @@ final class SessionModel: ObservableObject {
         revalidate()
         furthest = .review
         stage = .review
+        if case .applied = restore { furthest = .verify; stage = .apply }
     }
 
     // MARK: edits

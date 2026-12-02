@@ -84,10 +84,13 @@ struct SetupView: View {
                 Button("Open Plan") { session.openPreviousPlan() }
             }
         case .applied(let logged, let planned):
-            Label(logged < planned
-                  ? "A previous run stopped after \(logged) of \(planned) moves. Resume and undo arrive in a later build stage; scanning is blocked until then."
-                  : "A previous run moved \(logged) items. Verify and undo arrive in a later build stage; scanning is blocked until then.",
-                  systemImage: "arrow.uturn.backward.circle")
+            HStack {
+                Label(logged < planned
+                      ? "A previous run stopped after \(logged) of \(planned) moves. Resume or undo it before scanning again."
+                      : "A previous run moved \(logged) items. Verify or undo it before scanning again.",
+                      systemImage: "arrow.uturn.backward.circle")
+                Button(logged < planned ? "Resume or Undo…" : "Verify or Undo…") { session.openPreviousPlan() }
+            }
         case .unrelated(let reason):
             Label("Earlier files in the work folder belong to a different run. \(reason) Scanning starts fresh and replaces them.",
                   systemImage: "info.circle")

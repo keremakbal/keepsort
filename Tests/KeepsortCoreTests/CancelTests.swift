@@ -71,3 +71,21 @@ private final class Flag: @unchecked Sendable {
         #expect(!exists(sb.out.appendingPathComponent("manifest.csv").path))
     }
 }
+
+@Suite struct PreparedDropTests {
+    @Test func droppingPreparedApplyOrUndoReleasesTheLock() throws {
+        let sb = try Sandbox(); defer { sb.cleanup() }
+        try sb.standardTree()
+        _ = try sb.runPlan()
+        var prepared: PreparedApply? = try sb.prepare()
+        #expect(throws: KeepsortError.runAlreadyOpen) { try sb.prepare() }
+        prepared = nil // the app does this when the confirm sheet is cancelled
+        _ = prepared
+        _ = try Workflow.executeApply(try sb.prepare())
+        var undo: PreparedUndo? = try sb.prepareUndo()
+        #expect(throws: KeepsortError.runAlreadyOpen) { try sb.prepareUndo() }
+        undo = nil
+        _ = undo
+        #expect(try sb.prepareUndo().count > 0)
+    }
+}
