@@ -38,6 +38,9 @@ public enum Inventory {
         return entries
     }
 
+    /// Millisecond precision, so a change within the same second is still detected.
+    static func formatMtime(_ date: Date) -> String { date.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)) }
+
     private static func walk(dir: URL, rel: String, names: [String], into entries: inout [ManifestEntry], fm: FileManager) {
         for name in names.sorted() where name != ".DS_Store" {
             let url = dir.appendingPathComponent(name)
@@ -46,7 +49,7 @@ public enum Inventory {
                 entries.append(ManifestEntry(path: relPath, kind: .unreadable, note: "skipped: cannot stat"))
                 continue
             }
-            let mtime = (attrs[.modificationDate] as? Date).map { $0.formatted(Date.ISO8601FormatStyle()) } ?? ""
+            let mtime = (attrs[.modificationDate] as? Date).map(formatMtime) ?? ""
             switch attrs[.type] as? FileAttributeType {
             case .typeSymbolicLink:
                 entries.append(ManifestEntry(path: relPath, kind: .symlink, mtime: mtime, note: "skipped: symlink not followed"))

@@ -7,7 +7,7 @@ struct Keepsort: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "keepsort",
         abstract: "Safe, no-delete cleanup for overgrown macOS Downloads folders.",
-        subcommands: [InventoryCommand.self, PlanCommand.self]
+        subcommands: [InventoryCommand.self, PlanCommand.self, ApplyCommand.self, UndoCommand.self]
     )
 }
 
@@ -46,5 +46,65 @@ struct PlanCommand: ParsableCommand {
         let result = try Workflow.plan(source: url(source), dest: url(dest), outDir: out.map(url), replace: force)
         PlanSummary.lines(result.entries).forEach { print($0) }
         print("Written: \(result.planURL.path)")
+    }
+}
+
+struct ApplyCommand: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "apply",
+        abstract: "Validate plan.csv, then move files (move-only, never overwrites) and log every move."
+    )
+
+    @Option(help: "Plan file. Default: <out>/plan.csv") var plan: String?
+    @Option(help: "Manifest file. Default: <out>/manifest.csv") var manifest: String?
+    @Option(help: "Output directory holding moves.log. Default: ~/Library/Application Support/keepsort/") var out: String?
+    @Flag(help: "Continue an interrupted run: skip rows already in moves.log.") var resume = false
+
+    func run() throws {
+        let prepared = try Workflow.prepareApply(planURL: plan.map(url), manifestURL: manifest.map(url),
+                                                 outDir: out.map(url), resume: resume)
+        prepared.summaryLines().forEach { print($0) }
+        guard prepared.hasWork else { print("Nothing to do."); return }
+        if prepared.moveCount > 0 {
+            print("Type \(prepared.moveCount) to move \(prepared.moveCount) entries, anything else aborts: ", terminator: "")
+            guard Confirmation.matches(readLine(), expected: prepared.moveCount) else {
+                print("Aborted. Nothing moved.")
+                throw ExitCode.failure
+            }
+        }
+        let result = try Workflow.executeApply(prepared)
+        print("Moved \(result.moved), recovered \(result.recovered), \(result.bytes) bytes. Log: \(prepared.logURL.path)")
+    }
+}
+
+struct UndoCommand: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "undo",
+        abstract: "Reverse moves.log in reverse order. Never overwrites; skipped entries are reported."
+    )
+
+    @Option(help: "Move log. Default: <out>/moves.log") var log: String?
+    @Option(help: "Output directory holding moves.log. Default: ~/Library/Application Support/keepsort/") var out: String?
+
+    func run() throws {
+        let prepared = try Workflow.prepareUndo(logURL: log.map(url), outDir: out.map(url))
+        print("Undo: \(prepared.count) logged moves from \(prepared.logURL.path)")
+        if prepared.truncatedTail { print("  warning: incomplete last log line ignored") }
+        guard prepared.count > 0 else { print("Nothing to do."); return }
+        print("Type \(prepared.count) to continue, anything else aborts: ", terminator: "")
+        guard Confirmation.matches(readLine(), expected: prepared.count) else {
+            print("Aborted. Nothing moved.")
+            throw ExitCode.failure
+        }
+        let result = try Workflow.executeUndo(prepared)
+        print("Restored \(result.restored), skipped \(result.skipped.count)")
+        for skip in result.skipped { print("  skipped: \(skip.entry.source) (\(skip.reason))") }
+        if let renamed = result.renamedLog {
+            print("Log renamed to \(renamed.lastPathComponent)")
+        } else if result.skipped.contains(where: \.isConflict) {
+            print("Conflicts found: moves.log kept.")
+        } else if prepared.truncatedTail {
+            print("Incomplete log line: moves.log kept.")
+        }
     }
 }

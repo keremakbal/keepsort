@@ -13,9 +13,9 @@ A folder that has collected years of mixed files is risky to clean with tools th
 1. **Inventory** (read-only): scans recursively and writes `manifest.csv` (path, kind, size, modified time, SHA-256, flags).
 2. **Plan** (dry run): writes `plan.csv` (source, destination, rule). Nothing moves.
 3. **Review**: you read and edit the plan.
-4. **Apply**: move-only. Never overwrites; a name clash gets a suffix. Every move is written to `moves.log`.
+4. **Apply**: validates the whole plan first and moves nothing if anything is wrong. Then move-only: never overwrites (atomic no-overwrite rename), a name clash gets a suffix at plan time. Every move is appended to `moves.log` and flushed right away. You must type the entry count to start.
 5. **Verify**: hashes match at the destination and counts reconcile with the manifest.
-6. **Undo**: reverses `moves.log`.
+6. **Undo**: reverses `moves.log` in reverse order, only where the destination exists and the source does not. A fully undone log is renamed to `moves.undone-<timestamp>.log`; on any conflict it is kept.
 
 ## Design principles
 
@@ -45,12 +45,12 @@ Categories and rules are meant to be configurable.
 ```bash
 keepsort inventory ~/Downloads/old --out ~/keepsort-work
 keepsort plan ~/Downloads/old --dest ~/Downloads/sorted --out ~/keepsort-work
-keepsort apply
+keepsort apply --out ~/keepsort-work            # [--plan] [--manifest] [--resume]
+keepsort undo --out ~/keepsort-work             # [--log]
 keepsort verify
-keepsort undo
 ```
 
-`inventory` and `plan` are implemented (dry run, nothing moves). `--out` defaults to `~/Library/Application Support/keepsort/`. An existing `manifest.csv` or `plan.csv` is only replaced with `--force`. `apply`, `verify` and `undo` are not implemented yet. Command names may change before the first release.
+`inventory`, `plan`, `apply` and `undo` are implemented; `verify` is not yet. `--out` defaults to `~/Library/Application Support/keepsort/`. An existing `manifest.csv` or `plan.csv` is only replaced with `--force`. `apply` refuses to start if `moves.log` exists; `--resume` continues an interrupted run. Command names may change before the first release.
 
 ## Privacy
 

@@ -157,6 +157,17 @@ public struct Planner: Sendable {
 public enum PlanFile {
     static let header = ["source", "destination", "rule", "size", "sha256", "note"]
 
+    public static func decode(_ text: String) throws -> [PlanEntry] {
+        let rows = try CSV.parse(text)
+        guard rows.first == header else { throw KeepsortError.planInvalid("unexpected header") }
+        return try rows.dropFirst().enumerated().map { index, r in
+            guard r.count == header.count, let rule = PlanRule(rawValue: r[2]) else {
+                throw KeepsortError.planInvalid("bad row \(index + 2)")
+            }
+            return PlanEntry(source: r[0], destination: r[1], rule: rule, size: Int64(r[3]), sha256: r[4], note: r[5])
+        }
+    }
+
     public static func encode(_ entries: [PlanEntry]) -> String {
         CSV.encode([header] + entries.map {
             [$0.source, $0.destination, $0.rule.rawValue, $0.size.map(String.init) ?? "", $0.sha256, $0.note]
