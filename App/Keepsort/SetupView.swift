@@ -1,60 +1,65 @@
 import KeepsortCore
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct SetupView: View {
     @EnvironmentObject private var session: SessionModel
+    @EnvironmentObject private var localizer: Localizer
 
     var body: some View {
+        let l = localizer.strings
         VStack(alignment: .leading, spacing: 16) {
-            Text("Tidy a folder").font(.title2).bold()
+            Text(l.t("setup.title")).font(.title2).bold()
 
-            FolderRow(title: "Folder to tidy", placeholder: "Choose the folder to sort", url: session.source,
-                      message: session.message(for: .source),
+            FolderRow(title: l.t("setup.source"), placeholder: l.t("setup.source.placeholder"), chooseLabel: l.t("setup.choose"),
+                      url: session.source, message: session.message(for: .source).map(l.setupIssue),
                       choose: { session.pickFolder(for: .source) }, drop: { session.choose($0, for: .source) })
-            Picker("Sort into", selection: $session.rootMode) {
-                Text("Folders inside this folder").tag(true)
-                Text("Another folder").tag(false)
+            Picker(l.t("setup.sortInto"), selection: $session.rootMode) {
+                Text(l.t("setup.inPlace")).tag(true)
+                Text(l.t("setup.another")).tag(false)
             }
             .pickerStyle(.radioGroup)
             .onChange(of: session.rootMode) { _ in session.refreshRestore() }
 
             if session.rootMode {
-                optionsForm
+                Form {
+                    TextField(l.t("setup.exclude"), text: $session.excludeText)
+                    TextField(l.t("setup.olderThan"), text: $session.olderThanText)
+                }
+                .frame(maxWidth: 560)
             } else {
-                FolderRow(title: "Move sorted files to", placeholder: "Choose where the sorted files go", url: session.destination,
-                          message: session.message(for: .destination),
+                FolderRow(title: l.t("setup.dest"), placeholder: l.t("setup.dest.placeholder"), chooseLabel: l.t("setup.choose"),
+                          url: session.destination, message: session.message(for: .destination).map(l.setupIssue),
                           choose: { session.pickFolder(for: .destination) }, drop: { session.choose($0, for: .destination) })
             }
 
             HStack {
-                Text("Work folder").frame(width: 150, alignment: .leading)
-                Text(session.workFolder?.path ?? "App container (default)").foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                Text(l.t("setup.work")).frame(width: 190, alignment: .leading)
+                Text(session.workFolder?.path ?? l.t("setup.work.default")).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                 Spacer()
-                Button("Change…") { session.pickFolder(for: .work) }
-                if session.workFolder != nil { Button("Use Default") { session.reset(.work) } }
+                Button(l.t("setup.change")) { session.pickFolder(for: .work) }
+                if session.workFolder != nil { Button(l.t("setup.useDefault")) { session.reset(.work) } }
             }
-            if let m = session.message(for: .work) { Label(m, systemImage: "exclamationmark.triangle").font(.callout) }
+            if let m = session.message(for: .work) { Label(l.setupIssue(m), systemImage: "exclamationmark.triangle").font(.callout) }
 
-            statusLine
+            statusLine(l)
 
-            if let error = session.pickError { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.primary) }
+            if let error = session.pickError { Label(l.render(error), systemImage: "exclamationmark.triangle") }
 
-            restoreNotice
+            restoreNotice(l)
 
-            if let error = session.scanError { Label(error, systemImage: "exclamationmark.triangle") }
+            if let error = session.scanError { Label(l.render(error), systemImage: "exclamationmark.triangle") }
 
             HStack(spacing: 12) {
                 if session.scanning {
                     ProgressView().controlSize(.small)
-                    Text(session.scanProgress).foregroundStyle(.secondary)
-                    Button("Cancel") { session.cancelScan() }
+                    Text(l.scanProgress(session.scanProgress)).foregroundStyle(.secondary)
+                    Button(l.t("setup.cancel")) { session.cancelScan() }
                 } else {
-                    Button("Scan") { session.scan() }
+                    Button(l.t("setup.scan")) { session.scan() }
                         .buttonStyle(.borderedProminent)
                         .keyboardShortcut(.defaultAction)
                         .disabled(!session.canScan)
-                    Text("Scanning only reads. Nothing moves.").font(.callout).foregroundStyle(.secondary)
+                    Text(l.t("setup.scanNote")).font(.callout).foregroundStyle(.secondary)
                 }
             }
             Spacer()
@@ -63,70 +68,48 @@ struct SetupView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private var optionsForm: some View {
-        Form {
-            TextField("Leave out (names, comma separated)", text: $session.excludeText)
-            TextField("Only items older than (days)", text: $session.olderThanText)
-        }
-        .frame(maxWidth: 520)
-    }
-
-    @ViewBuilder private var restoreNotice: some View {
+    @ViewBuilder private func restoreNotice(_ l: Strings) -> some View {
         switch session.restore {
         case .fresh, .scanned:
             EmptyView()
         case .planned(let rows):
             HStack {
-                Label("A plan for these folders is ready (\(Format.count(rows, "item"))).", systemImage: "clock.arrow.circlepath")
-                Button("Open Plan") { session.openPreviousPlan() }
+                Label(l.t("restore.planned", rows), systemImage: "clock.arrow.circlepath")
+                Button(l.t("restore.openPlan")) { session.openPreviousPlan() }
             }
         case .applied(let logged, let planned):
             HStack {
-                Label(logged < planned
-                      ? "A previous run stopped after \(logged) of \(planned) moves. Resume or undo it before scanning again."
-                      : "A previous run moved \(Format.count(logged, "item")). Verify or undo it before scanning again.",
+                Label(logged < planned ? l.t("restore.stopped", logged, planned) : l.t("restore.done", logged),
                       systemImage: "arrow.uturn.backward.circle")
-                Button(logged < planned ? "Resume or Undo…" : "Verify or Undo…") { session.openPreviousPlan() }
+                Button(logged < planned ? l.t("restore.resumeOrUndo") : l.t("restore.verifyOrUndo")) { session.openPreviousPlan() }
             }
         case .unrelated(let reason):
             if session.logPresent {
                 HStack {
-                    Label("The work folder holds a move log from a different run. \(reason.english) Undo it before scanning; a scan would replace the manifest and plan that verify and resume need.",
-                          systemImage: "arrow.uturn.backward.circle")
-                    Button("Undo…") { session.stage = .verify }
+                    Label(l.t("restore.unrelatedLog", l.unrelated(reason)), systemImage: "arrow.uturn.backward.circle")
+                    Button(l.t("undo.button")) { session.stage = .verify }
                 }
             } else {
-                Label("The work folder holds manifest.csv and plan.csv from a different run. \(reason.english) A new scan replaces those two files. Nothing in your folders changes.",
-                      systemImage: "info.circle")
+                Label(l.t("restore.unrelatedFiles", l.unrelated(reason)), systemImage: "info.circle")
             }
         }
     }
 
-    @ViewBuilder private var statusLine: some View {
+    @ViewBuilder private func statusLine(_ l: Strings) -> some View {
         if session.source == nil || (!session.rootMode && session.destination == nil) {
-            Text("Choose the folders to continue.").foregroundStyle(.secondary)
+            Text(l.t("setup.chooseFolders")).foregroundStyle(.secondary)
         } else if session.issues.isEmpty {
-            Label(session.rootMode ? "Files stay on this disk. Moves are instant renames, not copies."
-                                   : "Same disk: yes. Moves are instant renames, not copies.", systemImage: "checkmark.circle")
+            Label(session.rootMode ? l.t("setup.disk.inPlace") : l.t("setup.disk.same"), systemImage: "checkmark.circle")
         } else {
-            Text("Fix the problems above to scan.").foregroundStyle(.secondary)
-        }
-    }
-
-    static func message(_ issue: SetupIssue) -> String {
-        switch issue {
-        case .sourceNotAFolder: return "The folder to tidy cannot be read. Choose it again."
-        case .destinationInsideSource: return "The destination must not be inside the folder you are tidying. Choose another folder."
-        case .differentVolume: return "The destination is on a different disk. Choose a folder on the same disk as the source."
-        case .workFolderInsideSource: return "The work folder must not be inside the folder you are tidying. Choose another folder."
+            Text(l.t("setup.fixAbove")).foregroundStyle(.secondary)
         }
     }
 }
 
-
 private struct FolderRow: View {
     let title: String
     let placeholder: String
+    let chooseLabel: String
     let url: URL?
     var message: String?
     let choose: () -> Void
@@ -142,12 +125,12 @@ private struct FolderRow: View {
 
     private var row: some View {
         HStack {
-            Text(title).frame(width: 150, alignment: .leading)
+            Text(title).frame(width: 190, alignment: .leading)
             Text(url?.path ?? placeholder)
                 .foregroundStyle(url == nil ? .secondary : .primary)
                 .lineLimit(1).truncationMode(.middle)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Button("Choose…", action: choose)
+            Button(chooseLabel, action: choose)
         }
         .padding(10)
         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(targeted ? Color.accentColor : Color.secondary.opacity(0.5),
@@ -158,6 +141,6 @@ private struct FolderRow: View {
             return true
         } isTargeted: { targeted = $0 }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("\(title): \(url?.path ?? "none chosen")")
+        .accessibilityLabel("\(title): \(url?.path ?? "")")
     }
 }

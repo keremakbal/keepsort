@@ -1,6 +1,6 @@
 import Foundation
 
-public enum PlanProblemCode: Equatable, Sendable {
+public enum PlanProblemCode: Equatable, Hashable, Sendable {
     case skippedRowHasDestination
     case multipleSourceFolders(Int)
     case pathsNotAbsolute

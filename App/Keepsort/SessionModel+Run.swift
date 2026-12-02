@@ -6,39 +6,29 @@ import KeepsortCore
 extension SessionModel {
     var isResume: Bool { if case .applied(let logged, let planned) = restore { return logged < planned } else { return false } }
     var hasLog: Bool { logPresent }
-    var canApply: Bool { applyBlockedReason == nil }
+    var canApply: Bool { applyBlock == nil }
 
-    /// The line shown at the bottom of every screen. It follows what has actually happened.
-    var footerText: String {
-        let never = "keepsort never deletes or overwrites."
-        if busy == .applying { return "Moving items. \(never)" }
-        if busy == .undoing { return "Moving items back. \(never)" }
+    /// What the bottom bar reports. It follows what has actually happened.
+    var footerState: FooterState {
+        if busy == .applying { return .moving }
+        if busy == .undoing { return .movingBack }
         if let u = undoResult {
             let conflicts = u.skipped.filter(\.isConflict).count
-            return conflicts == 0 ? "Everything is restored. \(never)"
-                : "Restored \(Format.count(u.restored, "item")); \(Format.count(conflicts, "item")) could not be restored and \(conflicts == 1 ? "was" : "were") left alone. \(never)"
+            return conflicts == 0 ? .restored : .restoredPartial(restored: u.restored, leftAlone: conflicts)
         }
         if case .applied(let logged, let planned) = restore {
-            let done = logged < planned ? "Stopped after \(logged) of \(Format.count(planned, "move"))." : "Moved \(Format.count(logged, "item"))."
-            return "\(done) \(never) Undo is available."
+            return logged < planned ? .stopped(done: logged, planned: planned) : .moved(logged)
         }
-        if logPresent { return "An earlier run can still be undone. \(never)" }
-        return "Dry run: nothing has moved. \(never)"
+        if logPresent { return .earlierRun }
+        return .dryRun
     }
 
     /// Why Apply cannot start now; nil when it can.
-    var applyBlockedReason: String? {
-        if !hasPlan { return "There is no plan yet. Scan a folder first." }
-        if problemCount > 0 {
-            let rows = problemsBySource.count
-            let general = generalProblems.count
-            var parts: [String] = []
-            if rows > 0 { parts.append(Format.count(rows, "row") + (rows == 1 ? " has" : " have") + " problems") }
-            if general > 0 { parts.append(Format.count(general, "plan-wide problem")) }
-            return parts.joined(separator: " and ").capitalizedFirst + ". Fix them in Review first."
-        }
-        if hasLog, !isResume { return "This run is already applied. Verify it or undo it." }
-        if busy != .none { return "Another step is running." }
+    var applyBlock: ApplyBlock? {
+        if !hasPlan { return .noPlan }
+        if problemCount > 0 { return .problems(rows: problemsBySource.count, general: generalProblems.count) }
+        if hasLog, !isResume { return .applied }
+        if busy != .none { return .busy }
         return nil
     }
 
@@ -62,7 +52,7 @@ extension SessionModel {
         busy = .none
         switch outcome {
         case .success(let p): preparedApply = p
-        case .failure(let e): runError = e.localizedDescription
+        case .failure(let e): runError = .error(e)
         }
     }
 
@@ -90,7 +80,7 @@ extension SessionModel {
         runCancel = nil
         switch outcome {
         case .success(let r): applyResult = r
-        case .failure(let e): runError = e.localizedDescription
+        case .failure(let e): runError = .error(e)
         }
         refreshRestore()
     }
@@ -124,7 +114,7 @@ extension SessionModel {
         case .success(let r): verifyResult = r
         case .failure(let e):
             if case KeepsortError.cancelled = e { break }
-            runError = e.localizedDescription
+            runError = .error(e)
         }
     }
 
@@ -145,7 +135,7 @@ extension SessionModel {
         busy = .none
         switch outcome {
         case .success(let p): preparedUndo = p
-        case .failure(let e): runError = e.localizedDescription
+        case .failure(let e): runError = .error(e)
         }
     }
 
@@ -165,12 +155,8 @@ extension SessionModel {
         busy = .none
         switch outcome {
         case .success(let r): undoResult = r; verifyResult = nil
-        case .failure(let e): runError = e.localizedDescription
+        case .failure(let e): runError = .error(e)
         }
         refreshRestore()
     }
-}
-
-extension String {
-    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
 }

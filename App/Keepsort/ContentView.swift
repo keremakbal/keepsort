@@ -2,24 +2,27 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var session: SessionModel
+    @EnvironmentObject private var localizer: Localizer
 
     var body: some View {
+        let l = localizer.strings
         NavigationSplitView {
             List(selection: stageSelection) {
-                Section("Stages") {
+                Section(l.t("stage.section")) {
                     ForEach(Stage.allCases) { stage in
-                        Label(stage.title, systemImage: stage.symbol)
+                        let block = session.blockedReason(for: stage).map(l.stageBlock)
+                        Label(l.stage(stage), systemImage: stage.symbol)
                             .tag(stage)
-                            .foregroundStyle(session.canOpen(stage) ? .primary : .secondary)
-                            .help(session.blockedReason(for: stage) ?? stage.title)
-                            .accessibilityHint(session.blockedReason(for: stage) ?? "")
+                            .foregroundStyle(block == nil ? .primary : .secondary)
+                            .help(block ?? l.stage(stage))
+                            .accessibilityHint(block ?? "")
                     }
                 }
             }
             .navigationSplitViewColumnWidth(min: 160, ideal: 180, max: 220)
         } detail: {
             detail
-                .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+                .safeAreaInset(edge: .bottom, spacing: 0) { footer(l) }
         }
     }
 
@@ -39,15 +42,15 @@ struct ContentView: View {
         }
     }
 
-    private var footer: some View {
+    private func footer(_ l: Strings) -> some View {
         HStack {
-            Text(session.footerText)
+            Text(l.footer(session.footerState))
                 .font(.callout)
                 .foregroundStyle(.secondary)
             Spacer()
         }
         .padding(.horizontal, 12)
-        .frame(height: 30)
+        .padding(.vertical, 6)
         .background(.bar)
         .overlay(alignment: .top) { Divider() }
     }

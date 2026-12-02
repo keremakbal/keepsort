@@ -61,6 +61,7 @@ final class SessionWiringTests: XCTestCase {
 
 @MainActor
 final class RunStateTests: XCTestCase {
+    private let en = Strings(language: .en)
     private var root: URL!
 
     override func setUp() async throws {
@@ -102,15 +103,15 @@ final class RunStateTests: XCTestCase {
     func testFooterFollowsTheRunAndScanIsBlockedWhileUndoIsPossible() throws {
         let run = try appliedRun()
         let s = session(run.src, run.dest, run.work)
-        XCTAssertTrue(s.footerText.contains("Moved 2 items"), s.footerText)
-        XCTAssertTrue(s.footerText.contains("never deletes or overwrites"))
-        XCTAssertTrue(s.footerText.contains("Undo is available"))
+        XCTAssertTrue(en.footer(s.footerState).contains("Moved 2 items"), en.footer(s.footerState))
+        XCTAssertTrue(en.footer(s.footerState).contains("never deletes or overwrites"))
+        XCTAssertTrue(en.footer(s.footerState).contains("Undo is available"))
         XCTAssertFalse(s.canScan)
         XCTAssertTrue(s.hasLog)
 
         _ = try Workflow.executeUndo(try Workflow.prepareUndo(logURL: nil, outDir: run.work))
         s.refreshRestore()
-        XCTAssertTrue(s.footerText.hasPrefix("Dry run: nothing has moved"), s.footerText)
+        XCTAssertTrue(en.footer(s.footerState).hasPrefix("Dry run: nothing has moved"), en.footer(s.footerState))
         XCTAssertTrue(s.canScan)
     }
 
@@ -121,11 +122,11 @@ final class RunStateTests: XCTestCase {
         if case .unrelated = s.restore {} else { XCTFail("expected an unrelated run, got \(s.restore)") }
         XCTAssertTrue(s.hasLog)
         XCTAssertFalse(s.canScan)
-        XCTAssertTrue(s.footerText.contains("can still be undone"), s.footerText)
+        XCTAssertTrue(en.footer(s.footerState).contains("can still be undone"), en.footer(s.footerState))
     }
 
     func testFreshSessionShowsTheDryRunLine() throws {
         let s = SessionModel()
-        XCTAssertTrue(s.footerText.hasPrefix("Dry run: nothing has moved. keepsort never deletes or overwrites."))
+        XCTAssertTrue(en.footer(s.footerState).hasPrefix("Dry run: nothing has moved. keepsort never deletes or overwrites."))
     }
 }

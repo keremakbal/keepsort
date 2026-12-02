@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Shared typed-count confirmation: the user must type the exact number of moves.
 private struct ConfirmSheet: View {
+    @EnvironmentObject private var localizer: Localizer
     let title: String
     let lines: [String]
     let count: Int
@@ -12,150 +13,158 @@ private struct ConfirmSheet: View {
     @State private var typed = ""
 
     var body: some View {
+        let l = localizer.strings
         VStack(alignment: .leading, spacing: 12) {
             Text(title).font(.headline)
             VStack(alignment: .leading, spacing: 2) {
                 ForEach(lines, id: \.self) { Text($0).font(.system(.callout, design: .monospaced)) }
             }
-            Text("Nothing is deleted or overwritten. Type \(count) to confirm.").foregroundStyle(.secondary)
-            TextField("Number of moves", text: $typed).frame(width: 160)
+            Text(l.t("apply.typeCount", count)).foregroundStyle(.secondary)
+            TextField(l.t("apply.field"), text: $typed).frame(width: 200)
                 .onSubmit { if Confirmation.matches(typed, expected: count) { onConfirm(typed) } }
             HStack {
                 Spacer()
-                Button("Cancel", role: .cancel, action: onCancel).keyboardShortcut(.cancelAction)
+                Button(l.t("apply.cancel"), role: .cancel, action: onCancel).keyboardShortcut(.cancelAction)
                 Button(action) { onConfirm(typed) }
                     .keyboardShortcut(.defaultAction)
                     .disabled(!Confirmation.matches(typed, expected: count))
             }
         }
-        .padding(20).frame(width: 460)
+        .padding(20).frame(width: 500)
     }
 }
 
 struct ApplyView: View {
     @EnvironmentObject private var session: SessionModel
+    @EnvironmentObject private var localizer: Localizer
 
     var body: some View {
+        let l = localizer.strings
         VStack(alignment: .leading, spacing: 14) {
-            Text(session.isResume ? "Resume" : "Apply").font(.title2).bold()
-            content
-            if let e = session.runError { Label(e, systemImage: "exclamationmark.triangle") }
+            Text(session.isResume ? l.t("resume.title") : l.t("apply.title")).font(.title2).bold()
+            content(l)
+            if let e = session.runError { Label(l.render(e), systemImage: "exclamationmark.triangle") }
             Spacer()
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .sheet(isPresented: Binding(get: { session.preparedApply != nil }, set: { if !$0 { session.discardPreparedApply() } })) {
             if let p = session.preparedApply {
-                ConfirmSheet(title: session.isResume ? "Resume this run?" : "Move these items?",
-                             lines: ["\(Format.count(p.moveCount, "move")), \(Format.size(p.totalBytes))"] + p.summaryLines().dropFirst(), count: p.moveCount,
-                             action: session.isResume ? "Resume" : "Move",
+                ConfirmSheet(title: session.isResume ? l.t("resume.confirmTitle") : l.t("apply.confirmTitle"),
+                             lines: l.applyLines(p), count: p.moveCount,
+                             action: session.isResume ? l.t("resume.confirm") : l.t("apply.move"),
                              onConfirm: session.confirmApply, onCancel: session.discardPreparedApply)
+                    .environmentObject(localizer)
             }
         }
     }
 
-    @ViewBuilder private var content: some View {
+    @ViewBuilder private func content(_ l: Strings) -> some View {
         switch session.busy {
         case .applying:
             ProgressView(value: Double(session.progress.done), total: Double(max(session.progress.total, 1)))
-            Text("Moved \(session.progress.done) of \(session.progress.total).").foregroundStyle(.secondary)
-            Button("Stop") { session.cancelRun() }
-            Text("Stopping takes effect between moves. Everything moved so far stays logged and can be resumed or undone.")
-                .font(.callout).foregroundStyle(.secondary)
+            Text(l.t("apply.progress", session.progress.done, session.progress.total)).foregroundStyle(.secondary)
+            Button(l.t("apply.stop")) { session.cancelRun() }
+            Text(l.t("apply.stopNote")).font(.callout).foregroundStyle(.secondary)
         case .preparing:
-            HStack { ProgressView().controlSize(.small); Text("Checking the plan…") }
+            HStack { ProgressView().controlSize(.small); Text(l.t("apply.checking")) }
         default:
-            idle
+            idle(l)
         }
     }
 
-    @ViewBuilder private var idle: some View {
+    @ViewBuilder private func idle(_ l: Strings) -> some View {
         if let r = session.applyResult {
             if r.cancelled {
-                Label("Stopped after \(Format.count(r.moved, "move")). Resume to finish, or undo.", systemImage: "pause.circle")
+                Label(l.t("apply.stopped", r.moved), systemImage: "pause.circle")
             } else {
-                Label("Moved \(Format.count(r.moved, "item")) (\(Format.size(r.bytes))).", systemImage: "checkmark.circle")
+                Label(l.t("apply.movedBytes", l.t("group.count", r.moved), Format.size(r.bytes)), systemImage: "checkmark.circle")
             }
         }
-        if session.hasLog, session.applyResult?.cancelled != false, !session.isResume, session.applyResult == nil {
-            Text("This run is complete. Verify it, or undo it.").foregroundStyle(.secondary)
+        if session.hasLog, !session.isResume, session.applyResult == nil {
+            Text(l.t("apply.complete")).foregroundStyle(.secondary)
         }
         if !session.hasPlan {
-            Text("There is no plan yet. Scan a folder first.").foregroundStyle(.secondary)
-        } else if let reason = session.applyBlockedReason, session.problemCount > 0 {
-            Label(reason, systemImage: "exclamationmark.triangle")
+            Text(l.t("apply.noPlan")).foregroundStyle(.secondary)
+        } else if let block = session.applyBlock, session.problemCount > 0 {
+            Label(l.applyBlock(block), systemImage: "exclamationmark.triangle")
         } else if session.isResume || !session.hasLog {
             HStack {
-                Button(session.isResume ? "Resume…" : "Apply…") { session.prepareApply() }
+                Button(session.isResume ? l.t("resume.button") : l.t("apply.button")) { session.prepareApply() }
                     .buttonStyle(.borderedProminent).disabled(!session.canApply)
-                Text("You will see a summary and confirm before anything moves.").font(.callout).foregroundStyle(.secondary)
+                Text(l.t("apply.note")).font(.callout).foregroundStyle(.secondary)
             }
         }
         if session.hasLog {
-            Button("Undo…") { session.stage = .verify; session.prepareUndo() }
+            Button(l.t("undo.button")) { session.stage = .verify; session.prepareUndo() }
         }
     }
 }
 
 struct VerifyView: View {
     @EnvironmentObject private var session: SessionModel
+    @EnvironmentObject private var localizer: Localizer
 
     var body: some View {
+        let l = localizer.strings
         VStack(alignment: .leading, spacing: 14) {
-            Text("Verify and undo").font(.title2).bold()
+            Text(l.t("verify.title")).font(.title2).bold()
             HStack(spacing: 12) {
-                Button("Verify") { session.verify() }.disabled(session.busy != .none || !session.hasLog)
-                Button("Undo…") { session.prepareUndo() }.disabled(session.busy != .none || !session.hasLog)
+                Button(l.t("verify.button")) { session.verify() }.disabled(session.busy != .none || !session.hasLog)
+                Button(l.t("undo.button")) { session.prepareUndo() }.disabled(session.busy != .none || !session.hasLog)
                 if session.busy == .verifying {
                     ProgressView().controlSize(.small)
-                    Text("Checked \(session.progress.done) of \(session.progress.total).").foregroundStyle(.secondary)
-                    Button("Cancel") { session.cancelRun() }
+                    Text(l.t("verify.checked", session.progress.done, session.progress.total)).foregroundStyle(.secondary)
+                    Button(l.t("setup.cancel")) { session.cancelRun() }
                 } else if session.busy == .undoing {
-                    ProgressView().controlSize(.small); Text("Restoring…").foregroundStyle(.secondary)
+                    ProgressView().controlSize(.small); Text(l.t("verify.restoring")).foregroundStyle(.secondary)
                 }
             }
-            if !session.hasLog && session.undoResult == nil { Text("Nothing has been moved yet.").foregroundStyle(.secondary) }
-            if let e = session.runError { Label(e, systemImage: "exclamationmark.triangle") }
-            if let v = session.verifyResult { verifyReport(v) }
-            if let u = session.undoResult { undoReport(u) }
+            if !session.hasLog && session.undoResult == nil { Text(l.t("stage.blocked.nothingMoved")).foregroundStyle(.secondary) }
+            if let e = session.runError { Label(l.render(e), systemImage: "exclamationmark.triangle") }
+            if let v = session.verifyResult { verifyReport(v, l) }
+            if let u = session.undoResult { undoReport(u, l) }
             Spacer()
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .sheet(isPresented: Binding(get: { session.preparedUndo != nil }, set: { if !$0 { session.discardPreparedUndo() } })) {
             if let p = session.preparedUndo {
-                ConfirmSheet(title: "Move these items back?",
-                             lines: ["Undo: \(Format.count(p.count, "move")) in reverse order"] + (p.truncatedTail ? ["The log ends with a partial line, which is ignored."] : []),
-                             count: p.count, action: "Undo", onConfirm: session.confirmUndo, onCancel: session.discardPreparedUndo)
+                ConfirmSheet(title: l.t("undo.confirmTitle"),
+                             lines: [l.t("undo.line", p.count)] + (p.truncatedTail ? [l.t("undo.truncated")] : []),
+                             count: p.count, action: l.t("undo.confirm"), onConfirm: session.confirmUndo, onCancel: session.discardPreparedUndo)
+                    .environmentObject(localizer)
             }
         }
     }
 
-    private func verifyReport(_ v: VerifyResult) -> some View {
+    private func verifyReport(_ v: VerifyResult, _ l: Strings) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(v.failed ? "Verify found problems." : "Verify passed.", systemImage: v.failed ? "exclamationmark.triangle" : "checkmark.seal")
+            Label(v.failed ? l.t("verify.failed") : l.t("verify.passed"), systemImage: v.failed ? "exclamationmark.triangle" : "checkmark.seal")
                 .font(.headline)
-            ForEach(v.summaryLines(), id: \.self) { Text($0).font(.system(.callout, design: .monospaced)) }
+            ForEach(l.verifyLines(v), id: \.self) { Text($0).font(.system(.callout, design: .monospaced)) }
             if !v.problems.isEmpty {
                 List(Array(v.problems.prefix(200).enumerated()), id: \.offset) { _, p in
-                    Text("\(p.kind.rawValue): \(p.path) \(p.detail)").font(.callout).lineLimit(2)
+                    Text("\(p.path): \(p.issues.map(l.verifyIssue).joined(separator: " "))").font(.callout).lineLimit(2)
                 }
                 .frame(minHeight: 120, maxHeight: 240)
-                if v.problems.count > 200 { Text("Showing 200 of \(v.problems.count). The full list is in the report file.").font(.callout).foregroundStyle(.secondary) }
+                if v.problems.count > 200 { Text(l.t("verify.showing", v.problems.count)).font(.callout).foregroundStyle(.secondary) }
             }
         }
     }
 
-    private func undoReport(_ u: UndoResult) -> some View {
+    private func undoReport(_ u: UndoResult, _ l: Strings) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label("Restored \(Format.count(u.restored, "item")).", systemImage: "arrow.uturn.backward.circle").font(.headline)
+            Label(l.t("undo.restored", u.restored), systemImage: "arrow.uturn.backward.circle").font(.headline)
             let conflicts = u.skipped.filter(\.isConflict)
             if conflicts.isEmpty {
-                Text(u.renamedLog != nil ? "Everything is back. You can scan again." : "Nothing needed restoring.").foregroundStyle(.secondary)
+                Text(u.renamedLog != nil ? l.t("undo.allBack") : l.t("undo.nothing")).foregroundStyle(.secondary)
             } else {
-                Text("\(Format.count(conflicts.count, "item")) could not be restored. They were left alone and the log was kept.")
-                List(Array(conflicts.enumerated()), id: \.offset) { _, c in Text("\(c.entry.source): \(c.reason)").font(.callout).lineLimit(2) }
-                    .frame(minHeight: 100, maxHeight: 200)
+                Text(l.t("undo.conflicts", conflicts.count))
+                List(Array(conflicts.enumerated()), id: \.offset) { _, c in
+                    Text("\(c.entry.source): \(l.undoSkip(c.kind))").font(.callout).lineLimit(2)
+                }
+                .frame(minHeight: 100, maxHeight: 200)
             }
         }
     }

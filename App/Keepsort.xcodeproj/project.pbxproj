@@ -10,6 +10,16 @@
 		A10000000000000000000010 /* KeepsortCore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000011 /* KeepsortCore */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		B10000000000000000000009 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1000000000000000000000A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000007;
+			remoteInfo = Keepsort;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		A10000000000000000000001 /* Keepsort.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Keepsort.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000002 /* Keepsort.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Keepsort.entitlements; sourceTree = "<group>"; };
@@ -140,6 +150,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				tr,
 				Base,
 			);
 			mainGroup = A10000000000000000000005;
@@ -174,16 +185,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXContainerItemProxy section */
-		B10000000000000000000009 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = A1000000000000000000000A /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = A10000000000000000000007;
-			remoteInfo = Keepsort;
-		};
-/* End PBXContainerItemProxy section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A10000000000000000000008 /* Sources */ = {

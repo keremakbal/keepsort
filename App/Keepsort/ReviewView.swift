@@ -3,23 +3,23 @@ import QuickLook
 import SwiftUI
 
 private enum PlanGroup: String, CaseIterable, Identifiable {
-    case attention = "Needs a look", documents = "Documents", media = "Media", archives = "Archives",
-         installers = "Installers", apps = "Apps", duplicates = "Duplicates", secrets = "Secrets", other = "Other"
+    case attention, documents, media, archives, installers, apps, duplicates, secrets, other
     var id: String { rawValue }
 }
 
 private enum RuleFilter: String, CaseIterable, Identifiable {
-    case all = "All", attention = "Needs a look", duplicates = "Duplicates", secrets = "Secrets", edited = "Changed", problems = "Problems"
+    case all, attention, duplicates, secrets, changed, problems
     var id: String { rawValue }
 }
 
 private enum Sorting: String, CaseIterable, Identifiable {
-    case name = "Name", size = "Size", destination = "Goes to"
+    case name, size, goesTo
     var id: String { rawValue }
 }
 
 struct ReviewView: View {
     @EnvironmentObject private var session: SessionModel
+    @EnvironmentObject private var localizer: Localizer
     @State private var selection: Set<String> = []
     @State private var filter: RuleFilter = .all
     @State private var search = ""
@@ -29,51 +29,51 @@ struct ReviewView: View {
     @State private var changing = false
 
     var body: some View {
+        let l = localizer.strings
         VStack(spacing: 0) {
             if session.rows.isEmpty {
-                Text("Nothing to move: this folder is already tidy.").foregroundStyle(.secondary)
+                Text(l.t("review.empty")).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 HSplitView {
-                    list.frame(minWidth: 520)
-                    inspector.frame(minWidth: 240, idealWidth: 280, maxWidth: 360)
+                    list(l).frame(minWidth: 520)
+                    inspector(l).frame(minWidth: 240, idealWidth: 280, maxWidth: 360)
                 }
-                statusBar
+                statusBar(l)
             }
         }
-        .searchable(text: $search, placement: .toolbar, prompt: "Search by name")
-        .toolbar { toolbar }
+        .searchable(text: $search, placement: .toolbar, prompt: l.t("review.search"))
+        .toolbar { toolbar(l) }
         .quickLookPreview($quickLook)
-        .sheet(isPresented: $changing) { ChangeDestinationSheet(sources: selection).environmentObject(session) }
+        .sheet(isPresented: $changing) { ChangeDestinationSheet(sources: selection) }
     }
 
     // MARK: data
 
-    private var shown: [PlanEntry] {
+    private func shown(_ l: Strings) -> [PlanEntry] {
         let q = search.trimmingCharacters(in: .whitespaces)
         let base = session.rows.filter { row in
             guard q.isEmpty || name(of: row).localizedCaseInsensitiveContains(q) else { return false }
             switch filter {
             case .all: return true
-            case .attention: return group(of: row) == .attention
+            case .attention: return row.needsAttention
             case .duplicates: return row.rule == .duplicate
             case .secrets: return row.rule == .credential
-            case .edited: return session.isEdited(row)
+            case .changed: return session.isEdited(row)
             case .problems: return session.problemsBySource[row.source] != nil
             }
         }
         switch sorting {
         case .name: return base.sorted { name(of: $0).localizedStandardCompare(name(of: $1)) == .orderedAscending }
         case .size: return base.sorted { ($0.size ?? 0) > ($1.size ?? 0) }
-        case .destination: return base.sorted { $0.destination.localizedStandardCompare($1.destination) == .orderedAscending }
+        case .goesTo: return base.sorted { $0.destination.localizedStandardCompare($1.destination) == .orderedAscending }
         }
     }
 
     private func name(of row: PlanEntry) -> String { URL(fileURLWithPath: row.source).lastPathComponent }
 
     private func group(of row: PlanEntry) -> PlanGroup {
-        if row.rule == .skipped || row.rule == .folder && row.note.contains("review")
-            || row.note.contains("renamed") || row.note.contains(PlanSummary.flagNote) { return .attention }
+        if row.needsAttention { return .attention }
         let parts = URL(fileURLWithPath: row.destination).deletingLastPathComponent().pathComponents.reversed()
         for p in parts {
             switch p {
@@ -90,38 +90,20 @@ struct ReviewView: View {
         return .other
     }
 
-    private func reason(of row: PlanEntry) -> String {
-        var text: String
-        switch row.rule {
-        case .skipped: return row.note
-        case .credential: text = "Looks like a credential"
-        case .duplicate:
-            text = row.note.hasPrefix("duplicate of existing") ? "Same content already in the destination"
-                : (row.note.isEmpty ? "Duplicate" : row.note.capitalizedFirst)
-        case .folder: text = row.note.contains("review") ? "Folder: review before moving" : "Whole folder"
-        case .byExtension: text = "By file type"
-        case .other: text = "No matching type"
-        }
-        if row.note.contains("renamed: name clash") {
-            text += "; renamed to \"\(URL(fileURLWithPath: row.destination).lastPathComponent)\" (name taken)"
-        }
-        return text
-    }
-
-    private func goesTo(_ row: PlanEntry) -> String {
-        guard !row.destination.isEmpty, let root = session.destinationRoot?.path else { return "Stays where it is" }
+    private func goesTo(_ row: PlanEntry, _ l: Strings) -> String {
+        guard !row.destination.isEmpty, let root = session.destinationRoot?.path else { return l.t("insp.stays") }
         let p = row.destination
         return p.hasPrefix(root + "/") ? String(p.dropFirst(root.count + 1)) : p
     }
 
     // MARK: views
 
-    private var header: some View {
+    private func header(_ l: Strings) -> some View {
         HStack(spacing: 10) {
-            Text("Name").frame(minWidth: 120, maxWidth: .infinity, alignment: .leading)
-            Text("Goes to").frame(minWidth: 110, idealWidth: 180, maxWidth: .infinity, alignment: .leading)
-            Text("Why").frame(minWidth: 140, idealWidth: 220, maxWidth: .infinity, alignment: .leading)
-            Text("Size").frame(width: 80, alignment: .trailing)
+            Text(l.t("col.name")).frame(minWidth: 120, maxWidth: .infinity, alignment: .leading)
+            Text(l.t("col.goesTo")).frame(minWidth: 110, idealWidth: 180, maxWidth: .infinity, alignment: .leading)
+            Text(l.t("col.why")).frame(minWidth: 140, idealWidth: 220, maxWidth: .infinity, alignment: .leading)
+            Text(l.t("col.size")).frame(width: 80, alignment: .trailing)
             Color.clear.frame(width: 16, height: 1)
         }
         .font(.caption).foregroundStyle(.secondary)
@@ -130,17 +112,17 @@ struct ReviewView: View {
         .accessibilityHidden(true)
     }
 
-    private var list: some View {
-        VStack(spacing: 0) { header; listBody }
+    private func list(_ l: Strings) -> some View {
+        VStack(spacing: 0) { header(l); listBody(l) }
     }
 
-    private var listBody: some View {
-        let rows = shown
+    private func listBody(_ l: Strings) -> some View {
+        let rows = shown(l)
         return List(selection: $selection) {
             if rows.isEmpty {
                 VStack(spacing: 6) {
-                    Text("No items match")
-                    Button("Clear Filters") { filter = .all; search = "" }
+                    Text(l.t("review.noMatch"))
+                    Button(l.t("review.clearFilters")) { filter = .all; search = "" }
                 }
                 .frame(maxWidth: .infinity).padding(.top, 24)
             } else if grouped {
@@ -148,40 +130,42 @@ struct ReviewView: View {
                     let members = rows.filter { group(of: $0) == g }
                     if !members.isEmpty {
                         DisclosureGroup {
-                            ForEach(members, id: \.source) { rowView($0) }
+                            ForEach(members, id: \.source) { rowView($0, l) }
                         } label: {
-                            Text("\(g.rawValue)  ").bold() + Text("\(Format.count(members.count, "item")), \(sizeText(members))").foregroundColor(.secondary)
+                            Text("\(l.t("group." + g.rawValue))  ").bold()
+                                + Text("\(l.t("group.count", members.count)), \(sizeText(members))").foregroundColor(.secondary)
                         }
                     }
                 }
             } else {
-                ForEach(rows, id: \.source) { rowView($0) }
+                ForEach(rows, id: \.source) { rowView($0, l) }
             }
         }
         .contextMenu(forSelectionType: String.self) { sources in
-            Button("Change Destination…") { selection = sources; changing = true }.disabled(sources.isEmpty)
-            Button("Revert to Suggested") { session.revert(sources) }.disabled(sources.isEmpty)
+            Button(l.t("ctx.change")) { selection = sources; changing = true }.disabled(sources.isEmpty)
+            Button(l.t("ctx.revert")) { session.revert(sources) }.disabled(sources.isEmpty)
             Divider()
             if let one = sources.first, sources.count == 1 {
-                Button("Reveal in Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: one)]) }
+                Button(l.t("ctx.reveal")) { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: one)]) }
             }
         }
     }
 
-    private func rowView(_ row: PlanEntry) -> some View {
+    private func rowView(_ row: PlanEntry, _ l: Strings) -> some View {
         let problems = session.problemsBySource[row.source] ?? []
+        let why = l.why(row)
         return HStack(spacing: 10) {
             Text(name(of: row)).lineLimit(2).truncationMode(.middle).help(name(of: row))
                 .frame(minWidth: 120, maxWidth: .infinity, alignment: .leading)
-            Text(goesTo(row)).lineLimit(2).truncationMode(.middle).foregroundStyle(.secondary).help(row.destination)
+            Text(goesTo(row, l)).lineLimit(2).truncationMode(.middle).foregroundStyle(.secondary).help(row.destination)
                 .frame(minWidth: 110, idealWidth: 180, maxWidth: .infinity, alignment: .leading)
-            Text(reason(of: row)).lineLimit(2).foregroundStyle(.secondary).help(reason(of: row))
+            Text(why).lineLimit(2).foregroundStyle(.secondary).help(why)
                 .frame(minWidth: 140, idealWidth: 220, maxWidth: .infinity, alignment: .leading)
             Text(row.size.map(Format.size) ?? "").monospacedDigit().foregroundStyle(.secondary)
                 .frame(width: 80, alignment: .trailing)
             Group {
-                if !problems.isEmpty { Image(systemName: "exclamationmark.triangle").accessibilityLabel("Problem") }
-                else if session.isEdited(row) { Image(systemName: "pencil").accessibilityLabel("Changed") }
+                if !problems.isEmpty { Image(systemName: "exclamationmark.triangle").accessibilityLabel(l.t("a11y.problem")) }
+                else if session.isEdited(row) { Image(systemName: "pencil").accessibilityLabel(l.t("a11y.changed")) }
                 else { Color.clear }
             }
             .frame(width: 16)
@@ -190,24 +174,24 @@ struct ReviewView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var inspector: some View {
+    private func inspector(_ l: Strings) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             if selection.count == 1, let row = session.rows.first(where: { $0.source == selection.first }) {
                 Text(name(of: row)).font(.headline).lineLimit(2)
-                detail("Path", row.source)
-                detail("Size", row.size.map(Format.size) ?? "n/a")
-                if !row.sha256.isEmpty { detail("Hash", String(row.sha256.prefix(12)) + "…") }
-                detail("Why", reason(of: row))
-                detail("Goes to", row.destination.isEmpty ? "Stays where it is" : row.destination)
-                ForEach(session.problemsBySource[row.source] ?? [], id: \.message) { p in
-                    Label(p.message, systemImage: "exclamationmark.triangle").font(.callout)
+                detail(l.t("insp.path"), row.source)
+                detail(l.t("insp.size"), row.size.map(Format.size) ?? l.t("insp.na"))
+                if !row.sha256.isEmpty { detail(l.t("insp.hash"), String(row.sha256.prefix(12)) + "…") }
+                detail(l.t("insp.why"), l.why(row))
+                detail(l.t("insp.goesTo"), row.destination.isEmpty ? l.t("insp.stays") : row.destination)
+                ForEach(session.problemsBySource[row.source] ?? [], id: \.code) { p in
+                    Label(l.problem(p.code), systemImage: "exclamationmark.triangle").font(.callout)
                 }
                 Spacer()
             } else if selection.count > 1 {
-                Text("\(selection.count) items selected").font(.headline)
+                Text(l.t("insp.multi", selection.count)).font(.headline)
                 Spacer()
             } else {
-                Text("Select an item to see details.").foregroundStyle(.secondary)
+                Text(l.t("insp.selectOne")).foregroundStyle(.secondary)
                 Spacer()
             }
         }
@@ -222,37 +206,37 @@ struct ReviewView: View {
         }
     }
 
-    private var statusBar: some View {
+    private func statusBar(_ l: Strings) -> some View {
         HStack {
-            Text("\(shown.count) of \(session.rows.count) shown").foregroundStyle(.secondary)
+            Text(l.t("status.shown", shown(l).count, session.rows.count)).foregroundStyle(.secondary)
             Spacer()
-            if let e = session.editError { Text(e).foregroundStyle(.secondary) }
-            if let reason = session.applyBlockedReason {
-                Label(reason, systemImage: "exclamationmark.triangle")
-                if session.problemCount > 0 { Button("Show Problems") { filter = .problems } }
+            if let e = session.editError { Text(l.render(e)).foregroundStyle(.secondary) }
+            if let block = session.applyBlock {
+                Label(l.applyBlock(block), systemImage: "exclamationmark.triangle")
+                if session.problemCount > 0 { Button(l.t("status.showProblems")) { filter = .problems } }
             } else {
-                Label("Ready to apply. Open Apply in the sidebar.", systemImage: "checkmark.circle")
+                Label(l.t("status.ready"), systemImage: "checkmark.circle")
             }
         }
         .font(.callout)
-        .padding(.horizontal, 12).frame(height: 28)
+        .padding(.horizontal, 12).padding(.vertical, 5)
         .background(.bar).overlay(alignment: .top) { Divider() }
     }
 
-    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+    @ToolbarContentBuilder private func toolbar(_ l: Strings) -> some ToolbarContent {
         ToolbarItemGroup {
-            Picker("Show", selection: $filter) { ForEach(RuleFilter.allCases) { Text($0.rawValue).tag($0) } }
-                .help("Show only some items")
-            Picker("Sort by", selection: $sorting) { ForEach(Sorting.allCases) { Text($0.rawValue).tag($0) } }
-                .help("Sort order")
-            Toggle(isOn: $grouped) { Label("Group", systemImage: "rectangle.3.group") }.help("Group by what needs attention")
-            Button { changing = true } label: { Label("Change Destination", systemImage: "folder.badge.gearshape") }
-                .help("Change where the selected items go").disabled(selection.isEmpty)
+            Picker(l.t("toolbar.show"), selection: $filter) { ForEach(RuleFilter.allCases) { Text(l.t("filter." + $0.rawValue)).tag($0) } }
+                .help(l.t("help.show"))
+            Picker(l.t("toolbar.sortBy"), selection: $sorting) { ForEach(Sorting.allCases) { Text(l.t("sort." + $0.rawValue)).tag($0) } }
+                .help(l.t("help.sort"))
+            Toggle(isOn: $grouped) { Label(l.t("toolbar.group"), systemImage: "rectangle.3.group") }.help(l.t("help.group"))
+            Button { changing = true } label: { Label(l.t("toolbar.change"), systemImage: "folder.badge.gearshape") }
+                .help(l.t("help.change")).disabled(selection.isEmpty)
             Button { quickLook = selection.count == 1 ? selection.first.map { URL(fileURLWithPath: $0) } : nil } label: {
-                Label("Quick Look", systemImage: "eye")
+                Label(l.t("toolbar.quickLook"), systemImage: "eye")
             }
             .keyboardShortcut("y", modifiers: .command)
-            .help("Quick Look (⌘Y)")
+            .help(l.t("help.quickLook"))
             .disabled(selection.count != 1)
         }
     }
@@ -262,6 +246,7 @@ struct ReviewView: View {
 
 private struct ChangeDestinationSheet: View {
     @EnvironmentObject private var session: SessionModel
+    @EnvironmentObject private var localizer: Localizer
     @Environment(\.dismiss) private var dismiss
     let sources: Set<String>
     @State private var folder = ""
@@ -277,23 +262,24 @@ private struct ChangeDestinationSheet: View {
     private var subfolderProblem: SubfolderProblem? { subfolder.isEmpty ? nil : PlanEdit.subfolderProblem(subfolder) }
 
     var body: some View {
+        let l = localizer.strings
         VStack(alignment: .leading, spacing: 14) {
-            Text("Change destination for \(Format.count(sources.count, "item"))").font(.headline)
+            Text(l.t("change.title", sources.count)).font(.headline)
             if choices.isEmpty {
-                Text("The selection mixes items that can go to different folders. Select them separately.").foregroundStyle(.secondary)
+                Text(l.t("change.mixed")).foregroundStyle(.secondary)
             } else {
-                Picker("Folder", selection: $folder) { ForEach(choices, id: \.self) { Text($0).tag($0) } }
+                Picker(l.t("change.folder"), selection: $folder) { ForEach(choices, id: \.self) { Text($0).tag($0) } }
                 if session.rootMode {
-                    Text("When tidying in place, items go directly into the category folders.").font(.callout).foregroundStyle(.secondary)
+                    Text(l.t("change.inPlace")).font(.callout).foregroundStyle(.secondary)
                 } else {
-                    TextField("New subfolder (optional)", text: $subfolder)
-                    if let p = subfolderProblem { Label(p.english, systemImage: "exclamationmark.triangle").font(.callout) }
+                    TextField(l.t("change.subfolder"), text: $subfolder)
+                    if let p = subfolderProblem { Label(l.subfolder(p), systemImage: "exclamationmark.triangle").font(.callout) }
                 }
             }
             HStack {
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Change") {
+                Button(l.t("change.cancel"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(l.t("change.confirm")) {
                     session.setDestination(of: sources, folder: folder, subfolder: subfolder.isEmpty ? nil : subfolder)
                     dismiss()
                 }
@@ -301,7 +287,7 @@ private struct ChangeDestinationSheet: View {
                 .disabled(choices.isEmpty || subfolderProblem != nil || folder.isEmpty)
             }
         }
-        .padding(20).frame(width: 400)
+        .padding(20).frame(width: 420)
         .onAppear { folder = choices.first ?? "" }
     }
 }

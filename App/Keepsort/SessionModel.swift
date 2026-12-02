@@ -6,14 +6,6 @@ enum Stage: String, CaseIterable, Identifiable {
     case setup, review, apply, verify
 
     var id: String { rawValue }
-    var title: String {
-        switch self {
-        case .setup: return "Setup"
-        case .review: return "Review"
-        case .apply: return "Apply"
-        case .verify: return "Verify"
-        }
-    }
     var symbol: String {
         switch self {
         case .setup: return "folder"
@@ -32,7 +24,7 @@ final class SessionModel: ObservableObject {
     @Published private(set) var destination: URL?
     /// nil means the default work folder inside the app container.
     @Published private(set) var workFolder: URL?
-    @Published private(set) var pickError: String?
+    @Published private(set) var pickError: Message?
 
     // Setup options
     /// Tidy inside the source folder (Downloads root mode) instead of moving to another folder.
@@ -42,15 +34,15 @@ final class SessionModel: ObservableObject {
 
     // Scan
     @Published private(set) var scanning = false
-    @Published private(set) var scanProgress = ""
-    @Published private(set) var scanError: String?
+    @Published private(set) var scanProgress = ScanProgress.none
+    @Published private(set) var scanError: Message?
     private var cancelBox: CancelBox?
 
     // Review
     @Published private(set) var rows: [PlanEntry] = []
     @Published private(set) var problemsBySource: [String: [PlanProblem]] = [:]
     @Published private(set) var generalProblems: [PlanProblem] = []
-    @Published private(set) var editError: String?
+    @Published private(set) var editError: Message?
     private var suggested: [String: String] = [:]
     private var validator: PlanValidator?
 
@@ -68,12 +60,15 @@ final class SessionModel: ObservableObject {
     @Published var applyResult: ApplyResult?
     @Published var undoResult: UndoResult?
     @Published var verifyResult: VerifyResult?
-    @Published var runError: String?
+    @Published var runError: Message?
     var runCancel: RunCancelBox?
 
     private var accessed: [FolderRole: URL] = [:]
     /// The folder panel; replaced in tests.
     var folderPicker: (String) -> URL? = { FolderPicker.pick(message: $0) }
+    /// Set by the app; only used for the folder panel's text.
+    weak var localizer: Localizer?
+    var strings: Strings { localizer?.strings ?? Strings(language: .system) }
 
     final class RunCancelBox: @unchecked Sendable {
         private let lock = NSLock()
@@ -106,14 +101,14 @@ final class SessionModel: ObservableObject {
     }
 
     /// The setup problem that belongs next to a field, in plain words.
-    func message(for role: FolderRole) -> String? {
+    func message(for role: FolderRole) -> SetupIssue? {
         let mine: [SetupIssue]
         switch role {
         case .source: mine = [.sourceNotAFolder]
         case .destination: mine = [.destinationInsideSource, .differentVolume]
         case .work: mine = [.workFolderInsideSource]
         }
-        return issues.first { mine.contains($0) }.map(SetupView.message)
+        return issues.first { mine.contains($0) }
     }
 
     var canScan: Bool { source != nil && (rootMode || destination != nil) && issues.isEmpty && !scanning && !blockedByPreviousRun }
@@ -130,11 +125,11 @@ final class SessionModel: ObservableObject {
     func canOpen(_ target: Stage) -> Bool { blockedReason(for: target) == nil }
 
     /// Why a stage cannot be opened now, in plain words; nil when it can.
-    func blockedReason(for target: Stage) -> String? {
+    func blockedReason(for target: Stage) -> StageBlock? {
         switch target {
         case .setup: return nil
-        case .review, .apply: return hasPlan ? nil : "There is no plan yet. Scan a folder first."
-        case .verify: return hasLog ? nil : "Nothing has been moved yet."
+        case .review, .apply: return hasPlan ? nil : .noPlan
+        case .verify: return hasLog ? nil : .nothingMoved
         }
     }
 
@@ -148,7 +143,7 @@ final class SessionModel: ObservableObject {
             try BookmarkStore.save(url, for: role)
         } catch {
             if started { url.stopAccessingSecurityScopedResource() }
-            pickError = "keepsort could not keep access to that folder. Choose it again."
+            pickError = .key("pick.noAccess")
             return
         }
         release(role)
@@ -158,7 +153,7 @@ final class SessionModel: ObservableObject {
         let shown = (role == .source ? source : role == .destination ? destination : workFolder)
         if shown?.standardizedFileURL.path != url.standardizedFileURL.path {
             reset(role)
-            pickError = "keepsort could not use that folder. Choose it again."
+            pickError = .key("pick.mismatch")
             return
         }
         Self.log.notice("chosen role=\(role.rawValue, privacy: .public) source=\(self.source?.path ?? "-", privacy: .public) destination=\(self.destination?.path ?? "-", privacy: .public) work=\(self.workFolder?.path ?? "-", privacy: .public)")
@@ -169,14 +164,14 @@ final class SessionModel: ObservableObject {
     func pickFolder(for role: FolderRole) {
         let message: String
         switch role {
-        case .source: message = "Choose the folder to tidy"
-        case .destination: message = "Choose where the sorted files go"
-        case .work: message = "Choose the work folder"
+        case .source: message = strings.t("panel.source")
+        case .destination: message = strings.t("panel.dest")
+        case .work: message = strings.t("panel.work")
         }
         guard let url = folderPicker(message) else { return }
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {
-            pickError = "That is not a folder. Choose a folder."
+            pickError = .key("pick.notFolder")
             return
         }
         choose(url, for: role)
@@ -205,7 +200,7 @@ final class SessionModel: ObservableObject {
         case .planned, .applied: break
         default: return
         }
-        do { try loadPlan() } catch { scanError = error.localizedDescription }
+        do { try loadPlan() } catch { scanError = .error(error) }
     }
 
     // MARK: scan
@@ -223,9 +218,9 @@ final class SessionModel: ObservableObject {
         cancelBox = box
         scanning = true
         scanError = nil
-        scanProgress = "Reading the folder…"
+        scanProgress = .reading
         let control = RunControl(isCancelled: { box.isCancelled }, progress: { [weak self] done, _ in
-            if done % 25 == 0 { Task { @MainActor in self?.scanProgress = "Scanned \(done) items…" } }
+            if done % 25 == 0 { Task { @MainActor in self?.scanProgress = .scanned(done) } }
         })
         Task.detached { [weak self] in
             let outcome: Result<Void, Error> = Result {
@@ -244,9 +239,9 @@ final class SessionModel: ObservableObject {
         cancelBox = nil
         switch outcome {
         case .success:
-            do { try loadPlan() } catch { scanError = error.localizedDescription }
+            do { try loadPlan() } catch { scanError = .error(error) }
         case .failure(let error):
-            if case KeepsortError.cancelled = error { scanError = nil } else { scanError = error.localizedDescription }
+            if case KeepsortError.cancelled = error { scanError = nil } else { scanError = .error(error) }
         }
         refreshRestore()
     }
@@ -276,7 +271,7 @@ final class SessionModel: ObservableObject {
                 updated[i].destination = try PlanEdit.destination(for: updated[i], destinationRoot: root, folder: folder, subfolder: subfolder)
             }
         } catch {
-            editError = error.localizedDescription
+            editError = .error(error)
             return
         }
         commit(updated)
@@ -290,7 +285,7 @@ final class SessionModel: ObservableObject {
 
     private func commit(_ updated: [PlanEntry]) {
         rows = updated
-        do { try PlanEdit.save(updated, outDir: effectiveWorkFolder) } catch { editError = error.localizedDescription }
+        do { try PlanEdit.save(updated, outDir: effectiveWorkFolder) } catch { editError = .error(error) }
         revalidate()
     }
 
