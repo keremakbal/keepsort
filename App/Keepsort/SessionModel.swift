@@ -34,7 +34,37 @@ final class SessionModel: ObservableObject {
     @Published private(set) var workFolder: URL?
     @Published private(set) var pickError: String?
 
+    // Setup options
+    /// Tidy inside the source folder (Downloads root mode) instead of moving to another folder.
+    @Published var rootMode = true
+    @Published var excludeText = ""
+    @Published var olderThanText = ""
+
+    // Scan
+    @Published private(set) var scanning = false
+    @Published private(set) var scanProgress = ""
+    @Published private(set) var scanError: String?
+    private var cancelBox: CancelBox?
+
+    // Review
+    @Published private(set) var rows: [PlanEntry] = []
+    @Published private(set) var problemsBySource: [String: [PlanProblem]] = [:]
+    @Published private(set) var generalProblems: [PlanProblem] = []
+    @Published private(set) var editError: String?
+    private var suggested: [String: String] = [:]
+    private var validator: PlanValidator?
+
+    // Previous run found in the work folder
+    @Published private(set) var restore: SessionState = .fresh
+
     private var accessed: [FolderRole: URL] = [:]
+
+    private final class CancelBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var flag = false
+        var isCancelled: Bool { lock.lock(); defer { lock.unlock() }; return flag }
+        func cancel() { lock.lock(); flag = true; lock.unlock() }
+    }
 
     init() {
         for role in FolderRole.allCases {
@@ -43,15 +73,25 @@ final class SessionModel: ObservableObject {
                 assign(url, to: role)
             }
         }
+        refreshRestore()
     }
 
     var effectiveWorkFolder: URL { workFolder ?? Workflow.defaultOutDirectory() }
 
     var issues: [SetupIssue] {
-        SetupCheck.issues(source: source, destination: destination, workFolder: effectiveWorkFolder)
+        SetupCheck.issues(source: source, destination: rootMode ? nil : destination, workFolder: effectiveWorkFolder)
     }
 
-    var canScan: Bool { source != nil && destination != nil && issues.isEmpty }
+    var canScan: Bool { source != nil && (rootMode || destination != nil) && issues.isEmpty && !scanning && !blockedByPreviousRun }
+
+    /// A move log from a related run means moves may be pending or undoable; a new scan would hide that.
+    var blockedByPreviousRun: Bool { if case .applied = restore { return true } else { return false } }
+
+    /// Where sorted files go: the source itself in root mode.
+    var destinationRoot: URL? { rootMode ? source : destination }
+
+    var hasPlan: Bool { !rows.isEmpty }
+    var problemCount: Int { problemsBySource.values.reduce(0) { $0 + $1.count } + generalProblems.count }
 
     func canOpen(_ target: Stage) -> Bool {
         guard let t = Stage.allCases.firstIndex(of: target), let f = Stage.allCases.firstIndex(of: furthest) else { return false }
@@ -71,12 +111,120 @@ final class SessionModel: ObservableObject {
         release(role)
         if started { accessed[role] = url }
         assign(url, to: role)
+        refreshRestore()
     }
 
     func reset(_ role: FolderRole) {
         release(role)
         BookmarkStore.clear(role)
         assign(nil, to: role)
+        refreshRestore()
+    }
+
+    // MARK: restore
+
+    /// Compares what the work folder holds with the folders chosen now.
+    func refreshRestore() {
+        guard let source else { restore = .fresh; return }
+        restore = Workflow.inspectSession(workFolder: effectiveWorkFolder, source: source,
+                                          destination: destinationRoot, root: rootMode)
+    }
+
+    /// Opens the previous plan when it matches the chosen folders.
+    func openPreviousPlan() {
+        guard case .planned = restore else { return }
+        do { try loadPlan() } catch { scanError = error.localizedDescription }
+    }
+
+    // MARK: scan
+
+    func scan() {
+        guard canScan, let source else { return }
+        let work = effectiveWorkFolder
+        let root = rootMode
+        let dest = destination
+        let exclude = excludeText.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let days = Int(olderThanText.trimmingCharacters(in: .whitespaces))
+        let box = CancelBox()
+        cancelBox = box
+        scanning = true
+        scanError = nil
+        scanProgress = "Reading the folder…"
+        let control = RunControl(isCancelled: { box.isCancelled }, progress: { [weak self] done, _ in
+            if done % 25 == 0 { Task { @MainActor in self?.scanProgress = "Scanned \(done) items…" } }
+        })
+        Task.detached { [weak self] in
+            let outcome: Result<Void, Error> = Result {
+                _ = try Workflow.inventory(source: source, outDir: work, replace: true, root: root, exclude: exclude, control: control)
+                _ = try Workflow.plan(source: source, dest: root ? nil : dest, outDir: work, replace: true,
+                                      root: root, exclude: exclude, olderThanDays: days)
+            }
+            await self?.finishScan(outcome)
+        }
+    }
+
+    func cancelScan() { cancelBox?.cancel() }
+
+    private func finishScan(_ outcome: Result<Void, Error>) {
+        scanning = false
+        cancelBox = nil
+        switch outcome {
+        case .success:
+            do { try loadPlan() } catch { scanError = error.localizedDescription }
+        case .failure(let error):
+            if case KeepsortError.cancelled = error { scanError = nil } else { scanError = error.localizedDescription }
+        }
+        refreshRestore()
+    }
+
+    private func loadPlan() throws {
+        let work = effectiveWorkFolder
+        let text = try String(contentsOf: work.appendingPathComponent(Workflow.planName), encoding: .utf8)
+        rows = try PlanFile.decode(text)
+        suggested = Dictionary(rows.map { ($0.source, $0.destination) }, uniquingKeysWith: { a, _ in a })
+        validator = try PlanValidator(manifestURL: work.appendingPathComponent(Workflow.manifestName))
+        editError = nil
+        revalidate()
+        furthest = .review
+        stage = .review
+    }
+
+    // MARK: edits
+
+    func isEdited(_ row: PlanEntry) -> Bool { suggested[row.source] != row.destination }
+
+    func setDestination(of sources: Set<String>, folder: String, subfolder: String?) {
+        guard let root = destinationRoot else { return }
+        editError = nil
+        var updated = rows
+        do {
+            for i in updated.indices where sources.contains(updated[i].source) && updated[i].rule != .skipped {
+                updated[i].destination = try PlanEdit.destination(for: updated[i], destinationRoot: root, folder: folder, subfolder: subfolder)
+            }
+        } catch {
+            editError = error.localizedDescription
+            return
+        }
+        commit(updated)
+    }
+
+    func revert(_ sources: Set<String>) {
+        var updated = rows
+        for i in updated.indices where sources.contains(updated[i].source) { updated[i].destination = suggested[updated[i].source] ?? updated[i].destination }
+        commit(updated)
+    }
+
+    private func commit(_ updated: [PlanEntry]) {
+        rows = updated
+        do { try PlanEdit.save(updated, outDir: effectiveWorkFolder) } catch { editError = error.localizedDescription }
+        revalidate()
+    }
+
+    private func revalidate() {
+        guard let validator else { return }
+        let all = validator.problems(for: rows)
+        problemsBySource = Dictionary(grouping: all.filter { $0.source != nil }, by: { $0.source! })
+        generalProblems = all.filter { $0.source == nil }
     }
 
     private func assign(_ url: URL?, to role: FolderRole) {

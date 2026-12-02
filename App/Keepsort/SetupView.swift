@@ -12,8 +12,19 @@ struct SetupView: View {
 
             FolderRow(title: "Folder to tidy", placeholder: "Choose the folder to sort", url: session.source,
                       choose: { picking = .source }, drop: { session.choose($0, for: .source) })
-            FolderRow(title: "Move sorted files to", placeholder: "Choose where the sorted files go", url: session.destination,
-                      choose: { picking = .destination }, drop: { session.choose($0, for: .destination) })
+            Picker("Sort into", selection: $session.rootMode) {
+                Text("Folders inside this folder").tag(true)
+                Text("Another folder").tag(false)
+            }
+            .pickerStyle(.radioGroup)
+            .onChange(of: session.rootMode) { _ in session.refreshRestore() }
+
+            if session.rootMode {
+                optionsForm
+            } else {
+                FolderRow(title: "Move sorted files to", placeholder: "Choose where the sorted files go", url: session.destination,
+                          choose: { picking = .destination }, drop: { session.choose($0, for: .destination) })
+            }
 
             HStack {
                 Text("Work folder").frame(width: 150, alignment: .leading)
@@ -27,13 +38,22 @@ struct SetupView: View {
 
             if let error = session.pickError { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.primary) }
 
+            restoreNotice
+
+            if let error = session.scanError { Label(error, systemImage: "exclamationmark.triangle") }
+
             HStack(spacing: 12) {
-                Button("Scan") {}
-                    .buttonStyle(.borderedProminent)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(true)
-                Text("Scanning only reads. Nothing moves. Scanning arrives in the next build stage.")
-                    .font(.callout).foregroundStyle(.secondary)
+                if session.scanning {
+                    ProgressView().controlSize(.small)
+                    Text(session.scanProgress).foregroundStyle(.secondary)
+                    Button("Cancel") { session.cancelScan() }
+                } else {
+                    Button("Scan") { session.scan() }
+                        .buttonStyle(.borderedProminent)
+                        .keyboardShortcut(.defaultAction)
+                        .disabled(!session.canScan)
+                    Text("Scanning only reads. Nothing moves.").font(.callout).foregroundStyle(.secondary)
+                }
             }
             Spacer()
         }
@@ -46,11 +66,40 @@ struct SetupView: View {
         }
     }
 
+    private var optionsForm: some View {
+        Form {
+            TextField("Leave out (names, comma separated)", text: $session.excludeText)
+            TextField("Only items older than (days)", text: $session.olderThanText)
+        }
+        .frame(maxWidth: 520)
+    }
+
+    @ViewBuilder private var restoreNotice: some View {
+        switch session.restore {
+        case .fresh, .scanned:
+            EmptyView()
+        case .planned(let rows):
+            HStack {
+                Label("A plan for these folders is ready (\(rows) items).", systemImage: "clock.arrow.circlepath")
+                Button("Open Plan") { session.openPreviousPlan() }
+            }
+        case .applied(let logged, let planned):
+            Label(logged < planned
+                  ? "A previous run stopped after \(logged) of \(planned) moves. Resume and undo arrive in a later build stage; scanning is blocked until then."
+                  : "A previous run moved \(logged) items. Verify and undo arrive in a later build stage; scanning is blocked until then.",
+                  systemImage: "arrow.uturn.backward.circle")
+        case .unrelated(let reason):
+            Label("Earlier files in the work folder belong to a different run. \(reason) Scanning starts fresh and replaces them.",
+                  systemImage: "info.circle")
+        }
+    }
+
     @ViewBuilder private var statusLine: some View {
-        if session.source == nil || session.destination == nil {
-            Text("Choose both folders to continue.").foregroundStyle(.secondary)
+        if session.source == nil || (!session.rootMode && session.destination == nil) {
+            Text("Choose the folders to continue.").foregroundStyle(.secondary)
         } else if session.issues.isEmpty {
-            Label("Same disk: yes. Moves are instant renames, not copies.", systemImage: "checkmark.circle")
+            Label(session.rootMode ? "Files stay on this disk. Moves are instant renames, not copies."
+                                   : "Same disk: yes. Moves are instant renames, not copies.", systemImage: "checkmark.circle")
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(session.issues, id: \.self) { issue in

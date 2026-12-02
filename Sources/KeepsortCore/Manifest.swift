@@ -33,12 +33,13 @@ public struct ManifestEntry: Sendable, Equatable {
 public enum Inventory {
     /// Read-only recursive scan. Symlinks are recorded, never followed. `.DS_Store` is ignored.
     /// `root`: Downloads root mode. `exclude` names are matched case-insensitively and only at the top level.
-    public static func scan(source: URL, root: Bool = false, exclude: Set<String> = []) throws -> [ManifestEntry] {
+    public static func scan(source: URL, root: Bool = false, exclude: Set<String> = [], control: RunControl = .none) throws -> [ManifestEntry] {
         let fm = FileManager.default
         var entries: [ManifestEntry] = []
         let rootNames = try fm.contentsOfDirectory(atPath: source.path)
         let ctx = root ? ScanContext(exclude: Set(exclude.map(RootMode.nameKey))) : nil
-        walk(dir: source, rel: "", names: rootNames, into: &entries, fm: fm, root: ctx)
+        try walk(dir: source, rel: "", names: rootNames, into: &entries, fm: fm, root: ctx, control: control)
+        control.progress(entries.count, entries.count)
         return entries
     }
 
@@ -47,8 +48,11 @@ public enum Inventory {
     /// Millisecond precision, so a change within the same second is still detected.
     static func formatMtime(_ date: Date) -> String { date.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)) }
 
-    private static func walk(dir: URL, rel: String, names: [String], into entries: inout [ManifestEntry], fm: FileManager, root: ScanContext? = nil) {
+    private static func walk(dir: URL, rel: String, names: [String], into entries: inout [ManifestEntry], fm: FileManager,
+                             root: ScanContext? = nil, control: RunControl) throws {
         for name in names.sorted() where name != ".DS_Store" {
+            if control.isCancelled() { throw KeepsortError.cancelled }
+            control.progress(entries.count, 0)
             let url = dir.appendingPathComponent(name)
             let relPath = rel.isEmpty ? name : rel + "/" + name
             guard let attrs = try? fm.attributesOfItem(atPath: url.path) else {
@@ -68,7 +72,7 @@ public enum Inventory {
             case .typeDirectory:
                 if let children = try? fm.contentsOfDirectory(atPath: url.path) {
                     entries.append(ManifestEntry(path: relPath, kind: .dir, mtime: mtime))
-                    walk(dir: url, rel: relPath, names: children, into: &entries, fm: fm)
+                    try walk(dir: url, rel: relPath, names: children, into: &entries, fm: fm, control: control)
                 } else {
                     entries.append(ManifestEntry(path: relPath, kind: .unreadable, mtime: mtime, note: "skipped: cannot list directory"))
                 }

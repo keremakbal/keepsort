@@ -2,6 +2,7 @@ import Foundation
 
 public enum KeepsortError: Error, LocalizedError, Equatable {
     case notADirectory(String)
+    case cancelled
     case destinationInsideSource
     case outputInsideSource
     case crossVolume
@@ -28,6 +29,7 @@ public enum KeepsortError: Error, LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
+        case .cancelled: return "Cancelled. Nothing was changed."
         case .notADirectory(let p): return "Not a directory: \(p)"
         case .destinationInsideSource: return "Destination root must not be inside the source folder."
         case .outputInsideSource: return "Output directory must not be inside the source folder."

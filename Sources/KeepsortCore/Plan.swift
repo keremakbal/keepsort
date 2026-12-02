@@ -193,7 +193,7 @@ public enum PlanFile {
 }
 
 public enum PlanSummary {
-    static let flagNote = "contains credential-like files"
+    public static let flagNote = "contains credential-like files"
 
     /// Header, one line per rule, renames, flagged folders: 9 lines.
     public static func lines(_ entries: [PlanEntry]) -> [String] {

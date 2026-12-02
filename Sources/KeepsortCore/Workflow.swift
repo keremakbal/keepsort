@@ -21,7 +21,7 @@ public enum Workflow {
             .appendingPathComponent("keepsort", isDirectory: true)
     }
 
-    public static func inventory(source: URL, outDir: URL?, replace: Bool, root: Bool = false, exclude: [String] = []) throws -> InventoryResult {
+    public static func inventory(source: URL, outDir: URL?, replace: Bool, root: Bool = false, exclude: [String] = [], control: RunControl = .none) throws -> InventoryResult {
         if !root, !exclude.isEmpty { throw KeepsortError.rootOnlyOption("--exclude") }
         let src = try resolveSource(source)
         let out = PathUtil.resolvedLenient(outDir ?? defaultOutDirectory())
@@ -32,7 +32,7 @@ public enum Workflow {
         defer { lock?.release() }
         try OutputFile.ensureWritable(manifestURL, replace: replace)
 
-        let entries = try Inventory.scan(source: src, root: root, exclude: Set(exclude))
+        let entries = try Inventory.scan(source: src, root: root, exclude: Set(exclude), control: control)
         try OutputFile.write(ManifestFile.encode(entries, mode: root ? .root : .normal), to: manifestURL, replace: replace)
         return InventoryResult(manifestURL: manifestURL, entries: entries)
     }

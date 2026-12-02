@@ -32,7 +32,7 @@ struct ContentView: View {
     @ViewBuilder private var detail: some View {
         switch session.stage {
         case .setup: SetupView()
-        case .review: StagePlaceholder(title: "Review", text: "The plan review arrives in the next build stage.")
+        case .review: ReviewView()
         case .apply: StagePlaceholder(title: "Apply", text: "Applying arrives in a later build stage.")
         case .verify: StagePlaceholder(title: "Verify", text: "Verify and undo arrive in a later build stage.")
         }

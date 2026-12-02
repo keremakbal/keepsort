@@ -43,7 +43,7 @@ extension Workflow {
     public static let reportName = "verify-report.csv"
 
     /// Read-only except for the report in the out dir.
-    public static func verify(manifestURL: URL?, logURL: URL?, outDir: URL?) throws -> VerifyResult {
+    public static func verify(manifestURL: URL?, logURL: URL?, outDir: URL?, control: RunControl = .none) throws -> VerifyResult {
         let out = PathUtil.resolvedLenient(outDir ?? defaultOutDirectory())
         let manifestURL = manifestURL ?? out.appendingPathComponent(manifestName)
         let logURL = logURL ?? out.appendingPathComponent(logName)
@@ -77,7 +77,9 @@ extension Workflow {
             problems.append(VerifyProblem(kind: .mismatch, path: e.source, detail: "logged move is not in the manifest"))
         }
 
-        for m in manifest {
+        for (index, m) in manifest.enumerated() {
+            if control.isCancelled() { throw KeepsortError.cancelled }
+            control.progress(index, manifest.count)
             let top = m.path.split(separator: "/", maxSplits: 1).first.map(String.init) ?? m.path
             let sourcePath = sourceRoot.appendingPathComponent(m.path)
             if let mv = logged[top], PathUtil.exists(URL(fileURLWithPath: mv.destination)) {

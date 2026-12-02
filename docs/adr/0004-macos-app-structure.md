@@ -12,3 +12,9 @@ Status: accepted (owner approved)
 
 ## Consequences
 - Bundle id and signing are the owner's to set; distribution is item 4.
+
+## Stage 2 decisions (owner approved)
+- Core takes an optional `RunControl` (progress callback, cancel poll) on inventory, apply and verify. Defaults do nothing, so the CLI is unchanged. Cancel is polled only between entries. Apply stops between moves with every completed move already logged (fsync per move), reports `cancelled`, and the run can be resumed (`--resume`) or undone. Inventory and verify throw `cancelled` and leave no output.
+- Setup offers "Folders inside this folder" (root mode, default) or "Another folder", with leave-out names and an age filter in root mode.
+- At launch and on every folder change the work folder is inspected (`Workflow.inspectSession`). The manifest and plan must match the chosen source, destination and mode (manifest mode, listed items present in the source, plan source parent and destination root), otherwise the files are shown as an unrelated previous run and a scan starts fresh. A related move log blocks scanning until resume or undo exists in the UI.
+- Destination overrides use `PlanEdit` (credential rows only to `_secrets`, validated subfolder names) and every edit runs `PlanValidator`, which runs the same `PlanChecker` as apply. In root mode apply only allows `<source>/<category>/<name>`, so the picker offers no subfolder there.
