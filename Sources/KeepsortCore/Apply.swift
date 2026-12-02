@@ -16,6 +16,7 @@ public struct PreparedApply: Sendable {
     let appendToExistingLog: Bool
     /// Held from prepare until the run finishes (or this value is dropped).
     let lock: WorkFolderLock?
+    let rootMode: Bool
 
     /// The number the user must type.
     public var moveCount: Int { rows.count }
@@ -94,6 +95,7 @@ extension Workflow {
         let plan = try PlanFile.decode(planText)
         var manifest: [String: ManifestEntry] = [:]
         for e in try ManifestFile.decode(manText) where !e.path.contains("/") { manifest[e.path] = e }
+        let rootMode = ManifestFile.mode(of: manText) == .root
 
         var logBySource: [String: MoveLogEntry] = [:]
         if resume, logPresent {
@@ -172,9 +174,23 @@ extension Workflow {
         if let sourceRoot {
             var deviceByParent: [String: Int] = [:]
             let srcDevice = try? deviceOf(sourceRoot)
+            let sourcePath = parents.sorted().first ?? ""
             for r in moving where r.destination.hasPrefix("/") {
                 let dst = PathUtil.resolvedLenient(URL(fileURLWithPath: r.destination))
-                if PathUtil.isInside(dst, of: sourceRoot) {
+                if rootMode {
+                    // Root mode: the only destination inside the source is <source>/<reserved folder>/<name>, a real directory.
+                    let rawParent = URL(fileURLWithPath: r.destination).deletingLastPathComponent()
+                    let okShape = rawParent.deletingLastPathComponent().path.lowercased() == sourcePath.lowercased()
+                        && RootMode.isReserved(rawParent.lastPathComponent)
+                    if !okShape {
+                        problems.append("destination must be directly inside a reserved category folder of the source: \(r.destination)")
+                        continue
+                    }
+                    if (try? RootMode.requireRealDirectory(rawParent)) == nil {
+                        problems.append("reserved category name is not a real folder (symlink or file): \(rawParent.path)")
+                        continue
+                    }
+                } else if PathUtil.isInside(dst, of: sourceRoot) {
                     problems.append("destination is inside the source folder: \(r.destination)")
                     continue
                 }
@@ -197,7 +213,7 @@ extension Workflow {
 
         if !problems.isEmpty { throw KeepsortError.validationFailed(problems) }
         return PreparedApply(rows: pending, recovered: recovered, alreadyDone: alreadyDone, skippedRows: skippedRows,
-                             logURL: logURL, appendToExistingLog: resume && logPresent, lock: lock)
+                             logURL: logURL, appendToExistingLog: resume && logPresent, lock: lock, rootMode: rootMode)
     }
 
     public static func executeApply(_ prepared: PreparedApply) throws -> ApplyResult {
@@ -215,6 +231,7 @@ extension Workflow {
             try hooks.beforeMove(i)
             let src = URL(fileURLWithPath: r.source), dst = URL(fileURLWithPath: r.destination)
             try Mover.ensureParent(of: dst)
+            if p.rootMode { try RootMode.requireRealDirectory(dst.deletingLastPathComponent()) } // re-checked right before each move
             try Mover.moveNoOverwrite(from: src, to: dst)
             try hooks.afterMoveBeforeLog(i)
             try writer.append(logEntry(r))

@@ -52,6 +52,23 @@ keepsort verify --out ~/keepsort-work           # [--manifest] [--log]; read-onl
 
 `inventory`, `plan`, `apply`, `undo` and `verify` are implemented. `--out` defaults to `~/Library/Application Support/keepsort/`. An existing `manifest.csv` or `plan.csv` is only replaced with `--force`. `apply` refuses to start if `moves.log` exists; `--resume` continues an interrupted run. Command names may change before the first release.
 
+### Downloads root mode
+
+For a Downloads folder you want to tidy in place, with the category folders created inside it:
+
+```bash
+keepsort inventory ~/Downloads --root --exclude old --out ~/keepsort-work
+keepsort plan ~/Downloads --root --older-than 30 --out ~/keepsort-work
+keepsort apply --out ~/keepsort-work
+```
+
+Only the top level is looked at. The category folders (`dmg`, `pkg`, `zip`, `doc`, `media`, `app`, `other`, `_duplicates`, `_secrets`) are never scanned or moved, and each must be a real folder, not a symlink. Hidden entries, partial downloads (`.crdownload`, `.download`, `.part`, `.partial`, `.opdownload`), `--exclude` names and, with `--older-than <days>`, recently modified entries stay where they are, with the reason in `plan.csv`. Duplicates are only looked for among the items that will move. It is a one-off run, not a background service.
+
+## Accepted risks
+
+- Duplicates inside the category folders are not detected. In root mode only a same-name clash with identical content is recognized.
+- A folder is checked against its own modified time before apply; changes deeper inside show up in `verify`.
+
 ## Privacy
 
 Runs locally and makes no network calls. These generated files contain your file names, so they are git-ignored: `manifest.csv`, `plan.csv`, `moves.log`, `moves.undone-*.log` and `verify-report.csv`. Do not publish them.

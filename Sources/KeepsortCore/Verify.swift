@@ -55,6 +55,7 @@ extension Workflow {
             throw KeepsortError.manifestMissing(manifestURL.path)
         }
         let manifest = try ManifestFile.decode(manText)
+        let rootMode = ManifestFile.mode(of: manText) == .root
         guard PathUtil.exists(logURL) else { throw KeepsortError.logMissing(logURL.path) }
         let (entries, _) = try MoveLog.read(logURL)
         guard let first = entries.first else { throw KeepsortError.logInvalid("no entries; nothing to verify") }
@@ -103,7 +104,7 @@ extension Workflow {
                     }
                 case (.dir, .typeDirectory?), (.symlink, .typeSymbolicLink?):
                     break
-                case (.other, _), (.unreadable, _):
+                case (.other, _), (.unreadable, _), (.skipped, _):
                     break
                 default:
                     issues.append("kind is \(type?.rawValue ?? "unknown"), manifest says \(m.kind.rawValue)")
@@ -117,9 +118,21 @@ extension Workflow {
         }
 
         // Files in the source that the manifest does not know.
+        // Not-descended entries (skipped, symlinks) hide their subtree; root mode also ignores reserved category folders.
         let known = Set(manifest.map(\.path))
+        let opaque = Set(manifest.filter { $0.kind != .dir }.map(\.path))
+        func hidden(_ rel: String) -> Bool {
+            let parts = rel.split(separator: "/").map(String.init)
+            if rootMode, let first = parts.first, RootMode.isReserved(first) { return true }
+            var prefix = ""
+            for part in parts.dropLast() {
+                prefix = prefix.isEmpty ? part : prefix + "/" + part
+                if opaque.contains(prefix) { return true }
+            }
+            return false
+        }
         if let subpaths = try? FileManager.default.subpathsOfDirectory(atPath: sourceRoot.path) {
-            for rel in subpaths.sorted() where !known.contains(rel) && (rel as NSString).lastPathComponent != ".DS_Store" {
+            for rel in subpaths.sorted() where !known.contains(rel) && (rel as NSString).lastPathComponent != ".DS_Store" && !hidden(rel) {
                 problems.append(VerifyProblem(kind: .extra, path: sourceRoot.appendingPathComponent(rel).path, detail: "in source, not in manifest"))
             }
         }

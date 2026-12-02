@@ -24,12 +24,15 @@ public struct Planner: Sendable {
     let exists: @Sendable (URL) -> Bool
     /// SHA-256 of an existing regular file in the destination, nil if it is not one. Called only on a name clash.
     let existingHash: @Sendable (URL) -> String?
+    let filters: PlanFilters
 
     public init(sourceRoot: URL, destRoot: URL,
                 exists: (@Sendable (URL) -> Bool)? = nil,
-                existingHash: (@Sendable (URL) -> String?)? = nil) {
+                existingHash: (@Sendable (URL) -> String?)? = nil,
+                filters: PlanFilters = PlanFilters()) {
         self.sourceRoot = sourceRoot
         self.destRoot = destRoot
+        self.filters = filters
         self.exists = exists ?? { PathUtil.exists($0) }
         self.existingHash = existingHash ?? { url in
             guard let type = try? FileManager.default.attributesOfItem(atPath: url.path)[.type] as? FileAttributeType,
@@ -54,7 +57,8 @@ public struct Planner: Sendable {
 
         // Duplicate groups among top-level, non-credential files. Keeper: no copy marker, shortest name, sorted path.
         var groups: [String: [String]] = [:]
-        for e in top where e.kind == .file && !e.sha256.isEmpty && !isCredential(e) {
+        // Only items that will move take part: skipped entries (age, exclude, hidden...) never count as keepers or duplicates.
+        for e in top where e.kind == .file && !e.sha256.isEmpty && !isCredential(e) && skipNote(e) == nil {
             groups[e.sha256, default: []].append(e.path)
         }
         var keeperByHash: [String: String] = [:]
@@ -72,8 +76,8 @@ public struct Planner: Sendable {
 
         for e in top {
             let source = sourceRoot.appendingPathComponent(e.path).path
-            if e.isSkipped {
-                plan.append(PlanEntry(source: source, destination: "", rule: .skipped, size: e.size, sha256: e.sha256, note: e.note))
+            if let note = skipNote(e) {
+                plan.append(PlanEntry(source: source, destination: "", rule: .skipped, size: e.size, sha256: e.sha256, note: note))
                 continue
             }
 
@@ -127,6 +131,19 @@ public struct Planner: Sendable {
                                   sha256: e.sha256, note: notes.joined(separator: "; ")))
         }
         return plan
+    }
+
+    /// Reason a top-level entry stays where it is, or nil if it moves.
+    private func skipNote(_ e: ManifestEntry) -> String? {
+        if e.isSkipped { return e.note }
+        if filters.exclude.contains(RootMode.nameKey(e.path)) { return "skipped: excluded by option" }
+        if let days = filters.olderThanDays {
+            guard let modified = try? Date(e.mtime, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true)) else {
+                return "skipped: modified time unknown"
+            }
+            if modified > filters.now.addingTimeInterval(-Double(days) * 86_400) { return "skipped: newer than \(days) days" }
+        }
+        return nil
     }
 
     private func isCredential(_ e: ManifestEntry) -> Bool {

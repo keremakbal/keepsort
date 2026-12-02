@@ -35,7 +35,7 @@ extension Sandbox {
     func logEntries() throws -> [MoveLogEntry] { try MoveLog.read(logURL).entries }
 }
 
-private func problems(_ body: () throws -> Void) -> [String] {
+func problems(_ body: () throws -> Void) -> [String] {
     do { try body(); return [] } catch KeepsortError.validationFailed(let p) { return p } catch { return ["unexpected: \(error)"] }
 }
 

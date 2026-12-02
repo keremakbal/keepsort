@@ -19,6 +19,11 @@ public enum KeepsortError: Error, LocalizedError, Equatable {
     case moveFailed(source: String, destination: String, reason: String)
     case logWriteFailed(String)
     case runAlreadyOpen
+    case destinationRequired
+    case rootDestinationMustBeSource
+    case rootOnlyOption(String)
+    case modeMismatch(String)
+    case reservedFolderNotDirectory(String)
     case lockFailed(String)
 
     public var errorDescription: String? {
@@ -44,6 +49,11 @@ public enum KeepsortError: Error, LocalizedError, Equatable {
         case .moveFailed(let s, let d, let r): return "Move failed (\(r)): \(s) -> \(d). Fix the cause and run apply --resume."
         case .logWriteFailed(let why): return "Cannot write the move log: \(why)"
         case .runAlreadyOpen: return "A run is already open in this work folder"
+        case .destinationRequired: return "--dest is required unless --root is used."
+        case .rootDestinationMustBeSource: return "With --root the destination is the source folder itself; omit --dest or pass the same folder."
+        case .rootOnlyOption(let o): return "\(o) only works with --root."
+        case .modeMismatch(let why): return why
+        case .reservedFolderNotDirectory(let p): return "Reserved category name is not a real folder (symlink or file): \(p). Rename or remove it, then try again."
         case .lockFailed(let why): return "Cannot lock the work folder: \(why)"
         }
     }

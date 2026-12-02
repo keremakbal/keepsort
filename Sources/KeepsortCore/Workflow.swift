@@ -21,7 +21,8 @@ public enum Workflow {
             .appendingPathComponent("keepsort", isDirectory: true)
     }
 
-    public static func inventory(source: URL, outDir: URL?, replace: Bool) throws -> InventoryResult {
+    public static func inventory(source: URL, outDir: URL?, replace: Bool, root: Bool = false, exclude: [String] = []) throws -> InventoryResult {
+        if !root, !exclude.isEmpty { throw KeepsortError.rootOnlyOption("--exclude") }
         let src = try resolveSource(source)
         let out = PathUtil.resolvedLenient(outDir ?? defaultOutDirectory())
         guard !PathUtil.isInside(out, of: src) else { throw KeepsortError.outputInsideSource }
@@ -31,19 +32,34 @@ public enum Workflow {
         defer { lock?.release() }
         try OutputFile.ensureWritable(manifestURL, replace: replace)
 
-        let entries = try Inventory.scan(source: src)
-        try OutputFile.write(ManifestFile.encode(entries), to: manifestURL, replace: replace)
+        let entries = try Inventory.scan(source: src, root: root, exclude: Set(exclude))
+        try OutputFile.write(ManifestFile.encode(entries, mode: root ? .root : .normal), to: manifestURL, replace: replace)
         return InventoryResult(manifestURL: manifestURL, entries: entries)
     }
 
     public static func plan(
-        source: URL, dest: URL, outDir: URL?, replace: Bool,
+        source: URL, dest: URL?, outDir: URL?, replace: Bool,
+        root: Bool = false, exclude: [String] = [], olderThanDays: Int? = nil, now: Date = Date(),
         deviceOf: (URL) throws -> Int = VolumeCheck.device(of:)
     ) throws -> PlanResult {
+        if !root {
+            if !exclude.isEmpty { throw KeepsortError.rootOnlyOption("--exclude") }
+            if olderThanDays != nil { throw KeepsortError.rootOnlyOption("--older-than") }
+        }
         let src = try resolveSource(source)
-        let dst = PathUtil.resolvedLenient(dest)
+        let dst: URL
+        if root {
+            if let dest, PathUtil.resolvedLenient(dest).path.lowercased() != src.path.lowercased() {
+                throw KeepsortError.rootDestinationMustBeSource
+            }
+            dst = src
+            try RootMode.checkReservedFolders(in: src)
+        } else {
+            guard let dest else { throw KeepsortError.destinationRequired }
+            dst = PathUtil.resolvedLenient(dest)
+            guard !PathUtil.isInside(dst, of: src) else { throw KeepsortError.destinationInsideSource }
+        }
         let out = PathUtil.resolvedLenient(outDir ?? defaultOutDirectory())
-        guard !PathUtil.isInside(dst, of: src) else { throw KeepsortError.destinationInsideSource }
         guard !PathUtil.isInside(out, of: src) else { throw KeepsortError.outputInsideSource }
         try VolumeCheck.ensureSameVolume(sourceDevice: deviceOf(src), destDevice: deviceOf(dst))
 
@@ -57,11 +73,19 @@ public enum Workflow {
             throw KeepsortError.manifestMissing(manifestURL.path)
         }
         let manifest = try ManifestFile.decode(text)
+        let manifestMode = ManifestFile.mode(of: text)
+        if manifestMode == .root, !root {
+            throw KeepsortError.modeMismatch("This manifest was made with --root. Pass --root to plan, or run inventory again without it.")
+        }
+        if manifestMode == .normal, root {
+            throw KeepsortError.modeMismatch("This manifest was not made with --root. Run inventory --root first.")
+        }
         for e in manifest where !e.path.contains("/") {
             guard PathUtil.exists(src.appendingPathComponent(e.path)) else { throw KeepsortError.staleManifest(e.path) }
         }
 
-        let entries = Planner(sourceRoot: src, destRoot: dst).build(manifest: manifest)
+        let filters = PlanFilters(exclude: Set(exclude), olderThanDays: olderThanDays, now: now)
+        let entries = Planner(sourceRoot: src, destRoot: dst, filters: filters).build(manifest: manifest)
         try OutputFile.write(PlanFile.encode(entries), to: planURL, replace: replace)
         return PlanResult(planURL: planURL, entries: entries)
     }

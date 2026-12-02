@@ -2,6 +2,8 @@ import Foundation
 
 public enum EntryKind: String, Sendable {
     case file, dir, symlink, other, unreadable
+    /// Top-level entry deliberately not scanned (root mode: reserved, hidden, partial, excluded). Reason in `note`.
+    case skipped
 }
 
 public struct ManifestEntry: Sendable, Equatable {
@@ -25,23 +27,27 @@ public struct ManifestEntry: Sendable, Equatable {
 
     public var hasCredentialContent: Bool { flags == Rules.contentFlag }
 
-    public var isSkipped: Bool { kind == .symlink || kind == .other || kind == .unreadable }
+    public var isSkipped: Bool { kind == .symlink || kind == .other || kind == .unreadable || kind == .skipped }
 }
 
 public enum Inventory {
     /// Read-only recursive scan. Symlinks are recorded, never followed. `.DS_Store` is ignored.
-    public static func scan(source: URL) throws -> [ManifestEntry] {
+    /// `root`: Downloads root mode. `exclude` names are matched case-insensitively and only at the top level.
+    public static func scan(source: URL, root: Bool = false, exclude: Set<String> = []) throws -> [ManifestEntry] {
         let fm = FileManager.default
         var entries: [ManifestEntry] = []
         let rootNames = try fm.contentsOfDirectory(atPath: source.path)
-        walk(dir: source, rel: "", names: rootNames, into: &entries, fm: fm)
+        let ctx = root ? ScanContext(exclude: Set(exclude.map(RootMode.nameKey))) : nil
+        walk(dir: source, rel: "", names: rootNames, into: &entries, fm: fm, root: ctx)
         return entries
     }
+
+    private struct ScanContext { let exclude: Set<String> }
 
     /// Millisecond precision, so a change within the same second is still detected.
     static func formatMtime(_ date: Date) -> String { date.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)) }
 
-    private static func walk(dir: URL, rel: String, names: [String], into entries: inout [ManifestEntry], fm: FileManager) {
+    private static func walk(dir: URL, rel: String, names: [String], into entries: inout [ManifestEntry], fm: FileManager, root: ScanContext? = nil) {
         for name in names.sorted() where name != ".DS_Store" {
             let url = dir.appendingPathComponent(name)
             let relPath = rel.isEmpty ? name : rel + "/" + name
@@ -50,7 +56,13 @@ public enum Inventory {
                 continue
             }
             let mtime = (attrs[.modificationDate] as? Date).map(formatMtime) ?? ""
-            switch attrs[.type] as? FileAttributeType {
+            let type = attrs[.type] as? FileAttributeType
+            if let root, rel.isEmpty,
+               let reason = RootMode.scanSkipReason(name: name, isDirectory: type == .typeDirectory, exclude: root.exclude) {
+                entries.append(ManifestEntry(path: relPath, kind: .skipped, mtime: mtime, note: "skipped: \(reason)"))
+                continue
+            }
+            switch type {
             case .typeSymbolicLink:
                 entries.append(ManifestEntry(path: relPath, kind: .symlink, mtime: mtime, note: "skipped: symlink not followed"))
             case .typeDirectory:
@@ -79,7 +91,18 @@ public enum Inventory {
 public enum ManifestFile {
     static let header = ["path", "kind", "size", "mtime", "sha256", "note", "flags"]
 
-    public static func encode(_ entries: [ManifestEntry]) -> String {
+    static let modePrefix = "#keepsort mode="
+
+    /// First line `#keepsort mode=root` marks a root-mode manifest; normal manifests have no marker.
+    public static func mode(of text: String) -> RunMode {
+        text.hasPrefix(modePrefix + RunMode.root.rawValue) ? .root : .normal
+    }
+
+    public static func encode(_ entries: [ManifestEntry], mode: RunMode = .normal) -> String {
+        (mode == .root ? modePrefix + "root\n" : "") + encodeRows(entries)
+    }
+
+    private static func encodeRows(_ entries: [ManifestEntry]) -> String {
         let rows = [header] + entries.map {
             [$0.path, $0.kind.rawValue, $0.size.map(String.init) ?? "", $0.mtime, $0.sha256, $0.note, $0.flags]
         }
@@ -87,7 +110,9 @@ public enum ManifestFile {
     }
 
     public static func decode(_ text: String) throws -> [ManifestEntry] {
-        let rows = try CSV.parse(text)
+        var body = Substring(text)
+        if body.hasPrefix(modePrefix), let nl = body.firstIndex(of: "\n") { body = body[body.index(after: nl)...] }
+        let rows = try CSV.parse(String(body))
         guard rows.first == header else { throw KeepsortError.manifestInvalid("unexpected header") }
         return try rows.dropFirst().enumerated().map { index, r in
             guard r.count == header.count, let kind = EntryKind(rawValue: r[1]) else {

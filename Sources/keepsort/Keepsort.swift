@@ -24,9 +24,15 @@ struct InventoryCommand: ParsableCommand {
     @Argument(help: "Folder to scan.") var source: String
     @Option(help: "Output directory. Default: ~/Library/Application Support/keepsort/") var out: String?
     @Flag(help: "Replace an existing manifest.csv.") var force = false
+    @Flag(help: "Downloads root mode: the folder is also the destination. Category folders, hidden and partial downloads are not scanned.") var root = false
+    @Option(help: "Top-level name to leave alone and not scan (repeatable). Needs --root.") var exclude: [String] = []
+
+    func validate() throws {
+        if !root, !exclude.isEmpty { throw ValidationError("--exclude needs --root.") }
+    }
 
     func run() throws {
-        let result = try Workflow.inventory(source: url(source), outDir: out.map(url), replace: force)
+        let result = try Workflow.inventory(source: url(source), outDir: out.map(url), replace: force, root: root, exclude: exclude)
         print("Manifest: \(result.entries.count) entries, \(result.skipped) skipped -> \(result.manifestURL.path)")
     }
 }
@@ -38,12 +44,23 @@ struct PlanCommand: ParsableCommand {
     )
 
     @Argument(help: "Folder that was inventoried.") var source: String
-    @Option(help: "Destination root for the category folders.") var dest: String
+    @Option(help: "Destination root for the category folders. Not needed with --root.") var dest: String?
     @Option(help: "Output directory (must contain manifest.csv). Default: ~/Library/Application Support/keepsort/") var out: String?
     @Flag(help: "Replace an existing plan.csv.") var force = false
+    @Flag(help: "Downloads root mode: category folders are created inside the source folder. Needs a manifest made with --root.") var root = false
+    @Option(help: "Top-level name to leave alone (repeatable). Needs --root.") var exclude: [String] = []
+    @Option(name: .customLong("older-than"), help: "Only move entries last modified more than this many days ago. Needs --root.") var olderThan: Int?
+
+    func validate() throws {
+        if !root, dest == nil { throw ValidationError("--dest is required unless --root is used.") }
+        if !root, !exclude.isEmpty { throw ValidationError("--exclude needs --root.") }
+        if !root, olderThan != nil { throw ValidationError("--older-than needs --root.") }
+        if let olderThan, olderThan < 0 { throw ValidationError("--older-than must be 0 or more.") }
+    }
 
     func run() throws {
-        let result = try Workflow.plan(source: url(source), dest: url(dest), outDir: out.map(url), replace: force)
+        let result = try Workflow.plan(source: url(source), dest: dest.map(url), outDir: out.map(url), replace: force,
+                                       root: root, exclude: exclude, olderThanDays: olderThan)
         PlanSummary.lines(result.entries).forEach { print($0) }
         print("Written: \(result.planURL.path)")
     }
