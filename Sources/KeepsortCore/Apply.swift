@@ -21,6 +21,15 @@ public struct PreparedApply: Sendable {
     /// The number the user must type.
     public var moveCount: Int { rows.count }
     public var totalBytes: Int64 { rows.reduce(0) { $0 + ($1.size ?? 0) } }
+    /// Moves per plan rule, for display.
+    public var ruleCounts: [(rule: PlanRule, count: Int)] {
+        PlanRule.allCases.filter { $0 != .skipped }.compactMap { r in
+            let n = rows.filter { $0.rule == r }.count
+            return n > 0 ? (r, n) : nil
+        }
+    }
+    /// Moves that happened but were not logged (a crash); resume logs them.
+    public var recoveredCount: Int { recovered.count }
     public var hasWork: Bool { !rows.isEmpty || !recovered.isEmpty }
 
     public func summaryLines() -> [String] {
@@ -59,6 +68,7 @@ public struct PreparedUndo: Sendable {
 public struct UndoSkip: Sendable {
     public let entry: MoveLogEntry
     public let reason: String
+    public let kind: UndoSkipKind
     /// True when the skip is a real conflict; false when the entry was already restored.
     public let isConflict: Bool
 }
@@ -165,22 +175,22 @@ extension Workflow {
         for e in p.entries.reversed() {
             let src = URL(fileURLWithPath: e.source), dst = URL(fileURLWithPath: e.destination)
             if !PathUtil.exists(dst) {
-                skipped.append(UndoSkip(entry: e, reason: "destination missing (already restored?)", isConflict: false))
+                skipped.append(UndoSkip(entry: e, reason: "destination missing (already restored?)", kind: .destinationMissing, isConflict: false))
                 continue
             }
             if PathUtil.exists(src) {
-                skipped.append(UndoSkip(entry: e, reason: "source exists again", isConflict: true))
+                skipped.append(UndoSkip(entry: e, reason: "source exists again", kind: .sourceExists, isConflict: true))
                 continue
             }
             guard isDirectory(src.deletingLastPathComponent()) else {
-                skipped.append(UndoSkip(entry: e, reason: "source folder missing", isConflict: true))
+                skipped.append(UndoSkip(entry: e, reason: "source folder missing", kind: .sourceFolderMissing, isConflict: true))
                 continue
             }
             do {
                 try Mover.moveNoOverwrite(from: dst, to: src)
                 restored += 1
             } catch {
-                skipped.append(UndoSkip(entry: e, reason: error.localizedDescription, isConflict: true))
+                skipped.append(UndoSkip(entry: e, reason: error.localizedDescription, kind: .failed(error.localizedDescription), isConflict: true))
             }
         }
         var renamed: URL?

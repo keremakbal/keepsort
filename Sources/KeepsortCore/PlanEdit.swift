@@ -8,15 +8,15 @@ public enum PlanEdit {
         return Category.allCases.map(\.rawValue) + ["_duplicates"]
     }
 
-    /// Nil when `name` is usable as one new subfolder name; otherwise the reason in plain words.
-    public static func subfolderProblem(_ name: String) -> String? {
-        if name.isEmpty { return "Enter a folder name." }
-        if name == "." || name == ".." { return "That is not a valid folder name." }
-        if name.contains("/") || name.contains(":") || name.contains("\0") { return "A folder name cannot contain / or :." }
-        if name.hasPrefix(".") { return "A folder name cannot start with a dot." }
-        if name != name.trimmingCharacters(in: .whitespacesAndNewlines) { return "A folder name cannot start or end with a space." }
-        if name.utf8.count > 255 { return "That name is too long." }
-        if RootMode.isReserved(name) { return "That name is reserved." }
+    /// Nil when `name` is usable as one new subfolder name; otherwise what is wrong with it.
+    public static func subfolderProblem(_ name: String) -> SubfolderProblem? {
+        if name.isEmpty { return .empty }
+        if name == "." || name == ".." { return .invalid }
+        if name.contains("/") || name.contains(":") || name.contains("\0") { return .badCharacters }
+        if name.hasPrefix(".") { return .startsWithDot }
+        if name != name.trimmingCharacters(in: .whitespacesAndNewlines) { return .edgeSpace }
+        if name.utf8.count > 255 { return .tooLong }
+        if RootMode.isReserved(name) { return .reserved }
         return nil
     }
 
@@ -27,7 +27,7 @@ public enum PlanEdit {
         }
         var url = destinationRoot.appendingPathComponent(folder, isDirectory: true)
         if let subfolder, !subfolder.isEmpty {
-            if let reason = subfolderProblem(subfolder) { throw KeepsortError.validationFailed([reason]) }
+            if let reason = subfolderProblem(subfolder) { throw KeepsortError.validationFailed([reason.english]) }
             url.appendPathComponent(subfolder, isDirectory: true)
         }
         return url.appendingPathComponent(URL(fileURLWithPath: row.destination).lastPathComponent).path

@@ -274,7 +274,7 @@ private struct ChangeDestinationSheet: View {
         return common.sorted()
     }
 
-    private var subfolderProblem: String? { subfolder.isEmpty ? nil : PlanEdit.subfolderProblem(subfolder) }
+    private var subfolderProblem: SubfolderProblem? { subfolder.isEmpty ? nil : PlanEdit.subfolderProblem(subfolder) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -287,7 +287,7 @@ private struct ChangeDestinationSheet: View {
                     Text("When tidying in place, items go directly into the category folders.").font(.callout).foregroundStyle(.secondary)
                 } else {
                     TextField("New subfolder (optional)", text: $subfolder)
-                    if let p = subfolderProblem { Label(p, systemImage: "exclamationmark.triangle").font(.callout) }
+                    if let p = subfolderProblem { Label(p.english, systemImage: "exclamationmark.triangle").font(.callout) }
                 }
             }
             HStack {

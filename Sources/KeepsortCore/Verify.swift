@@ -5,6 +5,12 @@ public struct VerifyProblem: Sendable, Equatable {
     public let kind: Kind
     public let path: String
     public let detail: String
+    /// The same information as `detail`, as values a UI can format itself.
+    public let issues: [VerifyIssue]
+
+    init(kind: Kind, path: String, detail: String, issues: [VerifyIssue] = []) {
+        self.kind = kind; self.path = path; self.detail = detail; self.issues = issues
+    }
 }
 
 public struct VerifyResult: Sendable {
@@ -74,7 +80,7 @@ extension Workflow {
         var atDestination = 0, inSource = 0, hashed = 0
         let manifestTop = Set(manifest.filter { !$0.path.contains("/") }.map(\.path))
         for (name, e) in logged where !manifestTop.contains(name) {
-            problems.append(VerifyProblem(kind: .mismatch, path: e.source, detail: "logged move is not in the manifest"))
+            problems.append(VerifyProblem(kind: .mismatch, path: e.source, detail: "logged move is not in the manifest", issues: [.notInManifest]))
         }
 
         for (index, m) in manifest.enumerated() {
@@ -86,36 +92,37 @@ extension Workflow {
                 let rest = m.path == top ? "" : String(m.path.dropFirst(top.count))
                 let loc = URL(fileURLWithPath: mv.destination + rest)
                 guard let attrs = try? FileManager.default.attributesOfItem(atPath: loc.path) else {
-                    problems.append(VerifyProblem(kind: .missing, path: loc.path, detail: "not at destination"))
+                    problems.append(VerifyProblem(kind: .missing, path: loc.path, detail: "not at destination", issues: [.notAtDestination]))
                     continue
                 }
                 atDestination += 1
                 var issues: [String] = []
+                var codes: [VerifyIssue] = []
                 let type = attrs[.type] as? FileAttributeType
                 switch (m.kind, type) {
                 case (.file, .typeRegular?):
                     let size = (attrs[.size] as? NSNumber)?.int64Value
-                    if size != m.size { issues.append("size \(size.map(String.init) ?? "?") expected \(m.size.map(String.init) ?? "?")") }
+                    if size != m.size { issues.append("size \(size.map(String.init) ?? "?") expected \(m.size.map(String.init) ?? "?")"); codes.append(.sizeDiffers) }
                     let expected = (m.path == top && !mv.sha256.isEmpty) ? mv.sha256 : m.sha256
-                    if m.path == top, !mv.sha256.isEmpty, mv.sha256 != m.sha256 { issues.append("log sha256 differs from manifest") }
+                    if m.path == top, !mv.sha256.isEmpty, mv.sha256 != m.sha256 { issues.append("log sha256 differs from manifest"); codes.append(.logHashDiffers) }
                     hashed += 1
                     if let actual = try? Hashing.sha256Hex(of: loc) {
-                        if actual != expected { issues.append("sha256 \(actual) expected \(expected)") }
+                        if actual != expected { issues.append("sha256 \(actual) expected \(expected)"); codes.append(.hashDiffers) }
                     } else {
-                        issues.append("cannot read file")
+                        issues.append("cannot read file"); codes.append(.unreadable)
                     }
                 case (.dir, .typeDirectory?), (.symlink, .typeSymbolicLink?):
                     break
                 case (.other, _), (.unreadable, _), (.skipped, _):
                     break
                 default:
-                    issues.append("kind is \(type?.rawValue ?? "unknown"), manifest says \(m.kind.rawValue)")
+                    issues.append("kind is \(type?.rawValue ?? "unknown"), manifest says \(m.kind.rawValue)"); codes.append(.kindDiffers)
                 }
-                if !issues.isEmpty { problems.append(VerifyProblem(kind: .mismatch, path: loc.path, detail: issues.joined(separator: "; "))) }
+                if !issues.isEmpty { problems.append(VerifyProblem(kind: .mismatch, path: loc.path, detail: issues.joined(separator: "; "), issues: codes)) }
             } else if PathUtil.exists(sourcePath) {
                 inSource += 1
             } else {
-                problems.append(VerifyProblem(kind: .missing, path: m.path, detail: "neither at destination nor in source"))
+                problems.append(VerifyProblem(kind: .missing, path: m.path, detail: "neither at destination nor in source", issues: [.goneEverywhere]))
             }
         }
 
@@ -135,7 +142,7 @@ extension Workflow {
         }
         if let subpaths = try? FileManager.default.subpathsOfDirectory(atPath: sourceRoot.path) {
             for rel in subpaths.sorted() where !known.contains(rel) && (rel as NSString).lastPathComponent != ".DS_Store" && !hidden(rel) {
-                problems.append(VerifyProblem(kind: .extra, path: sourceRoot.appendingPathComponent(rel).path, detail: "in source, not in manifest"))
+                problems.append(VerifyProblem(kind: .extra, path: sourceRoot.appendingPathComponent(rel).path, detail: "in source, not in manifest", issues: [.extraInSource]))
             }
         }
 

@@ -91,12 +91,12 @@ struct SetupView: View {
         case .unrelated(let reason):
             if session.logPresent {
                 HStack {
-                    Label("The work folder holds a move log from a different run. \(reason) Undo it before scanning; a scan would replace the manifest and plan that verify and resume need.",
+                    Label("The work folder holds a move log from a different run. \(reason.english) Undo it before scanning; a scan would replace the manifest and plan that verify and resume need.",
                           systemImage: "arrow.uturn.backward.circle")
                     Button("Undo…") { session.stage = .verify }
                 }
             } else {
-                Label("The work folder holds manifest.csv and plan.csv from a different run. \(reason) A new scan replaces those two files. Nothing in your folders changes.",
+                Label("The work folder holds manifest.csv and plan.csv from a different run. \(reason.english) A new scan replaces those two files. Nothing in your folders changes.",
                       systemImage: "info.circle")
             }
         }

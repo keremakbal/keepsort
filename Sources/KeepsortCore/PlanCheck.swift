@@ -1,11 +1,65 @@
 import Foundation
 
+public enum PlanProblemCode: Equatable, Sendable {
+    case skippedRowHasDestination
+    case multipleSourceFolders(Int)
+    case pathsNotAbsolute
+    case notInManifest
+    /// The manifest marks the item as skipped (symlink, unreadable...); `kind` is the manifest kind.
+    case manifestSkipped(kind: String)
+    case logDestinationDiffers
+    case sourceGoneDestinationDiffers
+    case sourceMissing
+    case typeChanged
+    case sizeChanged
+    case modifiedChanged
+    case destinationExists(path: String)
+    case hashDiffers
+    case duplicateDestination(other: String, path: String)
+    case nestedDestination(path: String)
+    case notInReservedFolder(path: String)
+    case reservedNotRealFolder(path: String)
+    case insideSource(path: String)
+    case parentNotFolder(path: String)
+    case differentVolume(path: String)
+    case volumeUnknown(path: String)
+
+    /// The text the CLI prints.
+    public var english: String {
+        switch self {
+        case .skippedRowHasDestination: return "skipped row has a destination"
+        case .multipleSourceFolders(let n): return "plan rows come from \(n) different source folders"
+        case .pathsNotAbsolute: return "source and destination must be absolute paths"
+        case .notInManifest: return "not in the manifest"
+        case .manifestSkipped(let kind): return "manifest marks it skipped (\(kind))"
+        case .logDestinationDiffers: return "log says it went to a different destination than the plan"
+        case .sourceGoneDestinationDiffers: return "source is gone and the destination does not match the manifest"
+        case .sourceMissing: return "source missing"
+        case .typeChanged: return "type changed since the manifest"
+        case .sizeChanged: return "size changed since the manifest"
+        case .modifiedChanged: return "modified time changed since the manifest"
+        case .destinationExists(let p): return "destination exists: \(p)"
+        case .hashDiffers: return "sha256 differs from the manifest"
+        case .duplicateDestination(let o, let p): return "duplicate destination: \(o) and \(p)"
+        case .nestedDestination(let p): return "destination nested inside another destination: \(p)"
+        case .notInReservedFolder(let p): return "destination must be directly inside a reserved category folder of the source: \(p)"
+        case .reservedNotRealFolder(let p): return "reserved category name is not a real folder (symlink or file): \(p)"
+        case .insideSource(let p): return "destination is inside the source folder: \(p)"
+        case .parentNotFolder(let p): return "destination parent is not a folder: \(p)"
+        case .differentVolume(let p): return "different volume: \(p)"
+        case .volumeUnknown(let p): return "cannot determine the volume for \(p)"
+        }
+    }
+}
+
 public struct PlanProblem: Sendable, Equatable {
     /// The plan row (source path) this applies to, when there is one.
     public let source: String?
-    /// Plain description without the item name.
-    public let message: String
+    public let code: PlanProblemCode
     let label: String
+
+    /// Plain English description without the item name.
+    public var message: String { code.english }
 
     /// Flat text, as shown by the CLI.
     var text: String { label.isEmpty ? message : "\(label): \(message)" }
@@ -27,38 +81,38 @@ enum PlanChecker {
         deviceOf: (URL) throws -> Int
     ) -> PlanCheckResult {
         var result = PlanCheckResult()
-        func add(_ message: String, source: String? = nil, label: String = "") {
-            result.problems.append(PlanProblem(source: source, message: message, label: label))
+        func add(_ code: PlanProblemCode, source: String? = nil, label: String = "") {
+            result.problems.append(PlanProblem(source: source, code: code, label: label))
         }
 
         let moving = plan.filter { $0.rule != .skipped }
         for r in plan where r.rule == .skipped {
             result.skippedRows += 1
-            if !r.destination.isEmpty { add("skipped row has a destination", source: r.source, label: r.source) }
+            if !r.destination.isEmpty { add(.skippedRowHasDestination, source: r.source, label: r.source) }
         }
 
         // Source root: every moving row must be a direct child of one folder.
         let parents = Set(moving.map { URL(fileURLWithPath: $0.source).deletingLastPathComponent().path })
-        if parents.count > 1 { add("plan rows come from \(parents.count) different source folders") }
+        if parents.count > 1 { add(.multipleSourceFolders(parents.count)) }
         let sourcePath = parents.sorted().first ?? ""
         let sourceRoot = parents.sorted().first.map { PathUtil.resolvedLenient(URL(fileURLWithPath: $0)) }
 
         for r in moving {
             let label = URL(fileURLWithPath: r.source).lastPathComponent
             guard r.source.hasPrefix("/"), r.destination.hasPrefix("/") else {
-                add("source and destination must be absolute paths", source: r.source, label: label)
+                add(.pathsNotAbsolute, source: r.source, label: label)
                 continue
             }
-            guard let m = manifest[label] else { add("not in the manifest", source: r.source, label: label); continue }
+            guard let m = manifest[label] else { add(.notInManifest, source: r.source, label: label); continue }
             guard m.kind == .file || m.kind == .dir else {
-                add("manifest marks it skipped (\(m.kind.rawValue))", source: r.source, label: label)
+                add(.manifestSkipped(kind: m.kind.rawValue), source: r.source, label: label)
                 continue
             }
             let src = URL(fileURLWithPath: r.source), dst = URL(fileURLWithPath: r.destination)
 
             if let logged = logBySource[r.source] {
                 if logged.destination != r.destination {
-                    add("log says it went to a different destination than the plan", source: r.source, label: label)
+                    add(.logDestinationDiffers, source: r.source, label: label)
                     continue
                 }
                 if PathUtil.exists(dst), !PathUtil.exists(src) { result.alreadyDone += 1; continue }
@@ -68,15 +122,15 @@ enum PlanChecker {
                 if movedButUnlogged(dst: dst, manifest: m) {
                     result.recovered.append(r)
                 } else {
-                    add("source is gone and the destination does not match the manifest", source: r.source, label: label)
+                    add(.sourceGoneDestinationDiffers, source: r.source, label: label)
                 }
                 continue
             }
 
             let before = result.problems.count
-            for message in sourceProblems(src, manifest: m) { add(message, source: r.source, label: label) }
-            if PathUtil.exists(dst) { add("destination exists: \(r.destination)", source: r.source, label: label) }
-            if r.sha256 != m.sha256 { add("sha256 differs from the manifest", source: r.source, label: label) }
+            for code in sourceProblems(src, manifest: m) { add(code, source: r.source, label: label) }
+            if PathUtil.exists(dst) { add(.destinationExists(path: r.destination), source: r.source, label: label) }
+            if r.sha256 != m.sha256 { add(.hashDiffers, source: r.source, label: label) }
             if result.problems.count == before { result.pending.append(r) }
         }
 
@@ -85,7 +139,7 @@ enum PlanChecker {
         for r in moving {
             let k = normalizedKey(r.destination)
             if let other = seen[k] {
-                add("duplicate destination: \(other) and \(r.source) -> \(r.destination)", source: r.source)
+                add(.duplicateDestination(other: other, path: "\(r.source) -> \(r.destination)"), source: r.source)
             } else {
                 seen[k] = r.source
             }
@@ -95,7 +149,7 @@ enum PlanChecker {
             comps.removeLast()
             while !comps.isEmpty {
                 if seen["/" + comps.joined(separator: "/")] != nil {
-                    add("destination nested inside another destination: \(k)", source: owner)
+                    add(.nestedDestination(path: k), source: owner)
                     break
                 }
                 comps.removeLast()
@@ -112,20 +166,20 @@ enum PlanChecker {
                     let okShape = rawParent.deletingLastPathComponent().path.lowercased() == sourcePath.lowercased()
                         && RootMode.isReserved(rawParent.lastPathComponent)
                     if !okShape {
-                        add("destination must be directly inside a reserved category folder of the source: \(r.destination)", source: r.source)
+                        add(.notInReservedFolder(path: r.destination), source: r.source)
                         continue
                     }
                     if (try? RootMode.requireRealDirectory(rawParent)) == nil {
-                        add("reserved category name is not a real folder (symlink or file): \(rawParent.path)", source: r.source)
+                        add(.reservedNotRealFolder(path: rawParent.path), source: r.source)
                         continue
                     }
                 } else if PathUtil.isInside(dst, of: sourceRoot) {
-                    add("destination is inside the source folder: \(r.destination)", source: r.source)
+                    add(.insideSource(path: r.destination), source: r.source)
                     continue
                 }
                 let parent = dst.deletingLastPathComponent()
                 if let anc = nearestExisting(parent), !isDirectory(anc) {
-                    add("destination parent is not a folder: \(anc.path)", source: r.source)
+                    add(.parentNotFolder(path: anc.path), source: r.source)
                 }
                 let dev: Int?
                 if let cached = deviceByParent[parent.path] { dev = cached } else {
@@ -133,9 +187,9 @@ enum PlanChecker {
                     if let dev { deviceByParent[parent.path] = dev }
                 }
                 if let srcDevice, let dev {
-                    if srcDevice != dev { add("different volume: \(r.destination)", source: r.source) }
+                    if srcDevice != dev { add(.differentVolume(path: r.destination), source: r.source) }
                 } else {
-                    add("cannot determine the volume for \(r.destination)", source: r.source)
+                    add(.volumeUnknown(path: r.destination), source: r.source)
                 }
             }
         }
@@ -160,19 +214,19 @@ enum PlanChecker {
     }
 
     /// Source must exist, have the manifest's type, size (files) and mtime.
-    private static func sourceProblems(_ src: URL, manifest m: ManifestEntry) -> [String] {
-        guard let attrs = try? FileManager.default.attributesOfItem(atPath: src.path) else { return ["source missing"] }
-        var out: [String] = []
+    private static func sourceProblems(_ src: URL, manifest m: ManifestEntry) -> [PlanProblemCode] {
+        guard let attrs = try? FileManager.default.attributesOfItem(atPath: src.path) else { return [.sourceMissing] }
+        var out: [PlanProblemCode] = []
         switch (m.kind, attrs[.type] as? FileAttributeType) {
         case (.file, .typeRegular?):
-            if (attrs[.size] as? NSNumber)?.int64Value != m.size { out.append("size changed since the manifest") }
+            if (attrs[.size] as? NSNumber)?.int64Value != m.size { out.append(.sizeChanged) }
         case (.dir, .typeDirectory?):
             break
         default:
-            return ["type changed since the manifest"]
+            return [.typeChanged]
         }
         let mtime = (attrs[.modificationDate] as? Date).map(Inventory.formatMtime) ?? ""
-        if mtime != m.mtime { out.append("modified time changed since the manifest") }
+        if mtime != m.mtime { out.append(.modifiedChanged) }
         return out
     }
 

@@ -10,7 +10,7 @@ public enum SessionState: Sendable, Equatable {
     /// A move log exists: `logged` moves done of `planned` moving rows. logged < planned means interrupted.
     case applied(logged: Int, planned: Int)
     /// Files from a different run. Shown as such; the app starts fresh and never reuses them.
-    case unrelated(reason: String)
+    case unrelated(reason: UnrelatedReason)
 }
 
 extension Workflow {
@@ -26,42 +26,42 @@ extension Workflow {
 
         guard hasManifest, let mdata = try? Data(contentsOf: manifestURL), let mtext = String(data: mdata, encoding: .utf8),
               let manifest = try? ManifestFile.decode(mtext) else {
-            return .unrelated(reason: "The previous run's manifest is missing or unreadable.")
+            return .unrelated(reason: .manifestUnreadable)
         }
         if (ManifestFile.mode(of: mtext) == .root) != root {
-            return .unrelated(reason: root ? "The previous run did not tidy in place." : "The previous run tidied a folder in place.")
+            return .unrelated(reason: root ? .previousWasNotInPlace : .previousWasInPlace)
         }
         for e in manifest where !e.path.contains("/") {
             if !PathUtil.exists(src.appendingPathComponent(e.path)) && !hasLog {
-                return .unrelated(reason: "The previous run listed items that are not in this folder.")
+                return .unrelated(reason: .itemsNotInFolder)
             }
         }
-        guard hasPlan else { return hasLog ? .unrelated(reason: "A move log exists without a plan.") : .scanned }
+        guard hasPlan else { return hasLog ? .unrelated(reason: .logWithoutPlan) : .scanned }
         guard let pdata = try? Data(contentsOf: planURL), let ptext = String(data: pdata, encoding: .utf8),
               let plan = try? PlanFile.decode(ptext) else {
-            return .unrelated(reason: "The previous run's plan is unreadable.")
+            return .unrelated(reason: .planUnreadable)
         }
         let moving = plan.filter { $0.rule != .skipped }
         let dst = destination.map { PathUtil.resolvedLenient($0) }
         for r in moving {
             let parent = PathUtil.resolvedLenient(URL(fileURLWithPath: r.source).deletingLastPathComponent())
-            guard parent.path == src.path else { return .unrelated(reason: "The previous run used a different source folder.") }
+            guard parent.path == src.path else { return .unrelated(reason: .differentSource) }
             if root {
                 let folder = URL(fileURLWithPath: r.destination).deletingLastPathComponent()
                 guard folder.deletingLastPathComponent().path.lowercased() == src.path.lowercased() else {
-                    return .unrelated(reason: "The previous run used a different destination.")
+                    return .unrelated(reason: .differentDestination)
                 }
             } else {
                 guard let dst, r.destination.hasPrefix(dst.path + "/") else {
-                    return .unrelated(reason: "The previous run used a different destination folder.")
+                    return .unrelated(reason: .differentDestination)
                 }
             }
         }
         if hasLog {
-            guard let log = try? MoveLog.read(logURL) else { return .unrelated(reason: "The previous run's move log is unreadable.") }
+            guard let log = try? MoveLog.read(logURL) else { return .unrelated(reason: .logUnreadable) }
             let planned = Set(moving.map(\.source))
             if log.entries.contains(where: { !planned.contains($0.source) }) {
-                return .unrelated(reason: "The move log does not belong to the previous plan.")
+                return .unrelated(reason: .logNotFromPlan)
             }
             return .applied(logged: Set(log.entries.map(\.source)).count, planned: moving.count)
         }
