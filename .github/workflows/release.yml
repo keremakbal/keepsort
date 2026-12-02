@@ -1,0 +1,31 @@
+name: release
+
+# Runs when a version tag is pushed. Builds and tests, then attaches the unsigned universal CLI archive
+# and its checksum to a GitHub Release. Signing and notarization are NOT part of this workflow
+# (blocked on Apple Developer credentials); see docs/distribution.md.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Test
+        run: swift test
+      - name: Check the tag matches the CLI version
+        run: test "v$(swift run -c release keepsort --version)" = "$GITHUB_REF_NAME"
+      - name: Build universal archive
+        run: scripts/build-release.sh "${GITHUB_REF_NAME#v}"
+      - name: Verify the checksum
+        run: cd dist && shasum -a 256 -c *.sha256
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.sha256 --title "$GITHUB_REF_NAME" --generate-notes

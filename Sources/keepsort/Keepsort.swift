@@ -7,6 +7,7 @@ struct Keepsort: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "keepsort",
         abstract: "Safe, no-delete cleanup for overgrown macOS Downloads folders.",
+        version: "0.1.0",
         subcommands: [InventoryCommand.self, PlanCommand.self, ApplyCommand.self, UndoCommand.self, VerifyCommand.self]
     )
 }
