@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>keepsort wireframes (grayscale, synthetic data)</title>
+<style>
+  :root { --bg:#ffffff; --panel:#f2f2f2; --line:#c4c4c4; --ink:#1f1f1f; --mute:#595959; --sel:#e0e0e0; --strong:#1f1f1f; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px; background:#e9e9e9; color:var(--ink); font:13px/1.4 -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  h2 { font-size:14px; margin:32px 0 8px; }
+  p.note { color:var(--mute); margin:4px 0 8px; max-width:960px; }
+  nav a { color:var(--ink); margin-right:12px; }
+  .win { width:960px; min-height:560px; background:var(--bg); border:1px solid #8a8a8a; border-radius:6px; display:flex; flex-direction:column; overflow:hidden; }
+  .bar { height:40px; background:var(--panel); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px; padding:0 12px; }
+  .dots span { display:inline-block; width:11px; height:11px; border-radius:50%; border:1px solid #8a8a8a; margin-right:5px; }
+  .title { font-weight:600; margin-left:8px; }
+  .grow { flex:1; }
+  .body { flex:1; display:flex; min-height:0; }
+  .side { width:180px; background:var(--panel); border-right:1px solid var(--line); padding:12px 8px; }
+  .side div { padding:5px 8px; border-radius:4px; color:var(--mute); }
+  .side div.on { background:var(--sel); color:var(--ink); font-weight:600; }
+  .side small { display:block; padding:12px 8px 4px; color:var(--mute); text-transform:uppercase; font-size:11px; letter-spacing:.04em; }
+  .main { flex:1; padding:16px; min-width:0; }
+  .insp { width:250px; border-left:1px solid var(--line); background:var(--panel); padding:12px; }
+  .foot { height:30px; border-top:1px solid var(--line); background:var(--panel); display:flex; align-items:center; padding:0 12px; color:var(--mute); }
+  button, .btn { font:inherit; padding:3px 12px; border:1px solid #8a8a8a; border-radius:5px; background:#fff; color:var(--ink); }
+  .btn.pri { background:var(--strong); color:#fff; border-color:var(--strong); }
+  .btn.off { color:#767676; border-color:var(--line); background:#f7f7f7; }
+  .field { border:1px solid #8a8a8a; border-radius:4px; background:#fff; padding:3px 8px; min-width:200px; display:inline-block; }
+  .drop { border:1px dashed #8a8a8a; border-radius:4px; padding:14px; display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .drop b { width:140px; display:inline-block; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-weight:600; color:var(--mute); border-bottom:1px solid var(--line); padding:4px 8px; }
+  td { padding:4px 8px; border-bottom:1px solid #e4e4e4; }
+  tr.grp td { background:var(--panel); font-weight:600; }
+  tr.sel td { background:var(--sel); }
+  td.num, th.num { text-align:right; white-space:nowrap; }
+  .tag { border:1px solid #8a8a8a; border-radius:3px; padding:0 5px; font-size:11px; white-space:nowrap; }
+  .warn::before { content:"!"; display:inline-block; width:14px; height:14px; line-height:12px; text-align:center; border:1.5px solid var(--ink); border-radius:50%; font-weight:700; font-size:10px; margin-right:6px; }
+  .seg { display:inline-flex; border:1px solid #8a8a8a; border-radius:5px; overflow:hidden; }
+  .seg span { padding:2px 10px; border-right:1px solid #8a8a8a; background:#fff; }
+  .seg span:last-child { border-right:0; }
+  .seg span.on { background:var(--strong); color:#fff; }
+  .row { display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .meter { height:8px; border:1px solid #8a8a8a; border-radius:2px; background:#fff; width:100%; }
+  .meter i { display:block; height:100%; background:var(--strong); }
+  .sheet { width:520px; margin:70px auto; background:#fff; border:1px solid #8a8a8a; border-radius:8px; padding:20px; }
+  .sheet h3 { margin:0 0 8px; font-size:15px; }
+  .sheet .btns { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+  .dim { color:var(--mute); }
+  .center { text-align:center; padding-top:90px; }
+  .pop { position:absolute; width:250px; background:#fff; border:1px solid #8a8a8a; border-radius:6px; padding:10px; }
+  .anno { color:var(--mute); font-size:12px; margin:6px 0 0; max-width:960px; }
+  dl { margin:0; } dt { color:var(--mute); margin-top:8px; } dd { margin:0; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<h1>keepsort app wireframes</h1>
+<p class="note">Grayscale, low fidelity, synthetic sample data only. Real build uses system controls, SF Symbols and native Table and List styles; these boxes only show structure and states.</p>
+<nav aria-label="Screens"><a href="#s1">1 Setup</a><a href="#s2">2 Scanning</a><a href="#s3">3 Review</a><a href="#s3b">3b Override</a><a href="#s4">4 Confirm</a><a href="#s5">5 Verify</a><a href="#s6">6 Undo</a><a href="#s7">7 Empty and error</a></nav>
+
+<h2 id="s1">1 Setup</h2>
+<div class="win" role="group" aria-label="Setup screen">
+  <div class="bar"><span class="dots"><span></span><span></span><span></span></span><span class="title">keepsort</span></div>
+  <div class="body">
+    <div class="side"><small>Stages</small><div class="on">Setup</div><div>Review</div><div>Apply</div><div>Verify</div></div>
+    <div class="main">
+      <h3 style="margin-top:0">Tidy a folder</h3>
+      <div class="drop"><b>Folder to tidy</b><span class="field">Downloads/Sample Old Files</span><span class="btn">Choose…</span></div>
+      <div class="drop"><b>Move sorted files to</b><span class="field">Downloads/Sample Sorted</span><span class="btn">Choose…</span></div>
+      <p class="dim">Same disk: yes. Moves are instant renames, not copies.</p>
+      <p class="dim">Work folder: App container (default) <span class="btn">Change…</span> <span class="tag">pending decision</span></p>
+      <div class="row"><span class="btn pri">Scan</span><span class="dim">Scanning only reads. Nothing moves.</span></div>
+    </div>
+  </div>
+  <div class="foot">Dry run: nothing has moved. keepsort never deletes or overwrites.</div>
+</div>
+
+<h2 id="s2">2 Scanning</h2>
+<div class="win" role="group" aria-label="Scanning screen">
+  <div class="bar"><span class="dots"><span></span><span></span><span></span></span><span class="title">keepsort</span></div>
+  <div class="body">
+    <div class="side"><small>Stages</small><div class="on">Setup</div><div>Review</div><div>Apply</div><div>Verify</div></div>
+    <div class="main center">
+      <p><b>Scanning Sample Old Files…</b></p>
+      <div style="width:420px;margin:0 auto"><div class="meter" role="progressbar" aria-label="Scan progress" aria-valuetext="Indeterminate"><i style="width:35%"></i></div></div>
+      <p class="dim">1,204 items · 3.1 GB hashed</p>
+      <span class="btn">Cancel</span>
+      <p class="dim">Cancel writes nothing.</p>
+    </div>
+  </div>
+  <div class="foot">Dry run: nothing has moved.</div>
+</div>
+
+<h2 id="s3">3 Review (638 items)</h2>
+<div class="win" style="min-height:640px" role="group" aria-label="Review screen">
+  <div class="bar"><span class="dots"><span></span><span></span><span></span></span><span class="title">keepsort</span><span class="grow"></span>
+    <span class="seg" role="group" aria-label="Filter by group"><span class="on">All</span><span>Needs a look 14</span><span>Duplicates 41</span><span>Secrets 3</span></span>
+    <span class="field" style="min-width:150px;color:#595959">Search names</span><span class="btn pri">Move 638…</span></div>
+  <div class="body">
+    <div class="side"><small>Stages</small><div>Setup</div><div class="on">Review</div><div>Apply</div><div>Verify</div></div>
+    <div class="main">
+      <table aria-label="Plan">
+        <thead><tr><th>Name</th><th>Goes to</th><th>Reason</th><th class="num">Size</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td colspan="4">▾ Needs a look · 14 · 2.4 GB</td></tr>
+          <tr class="sel"><td>Project Alpha (folder)</td><td>other / Project Alpha</td><td><span class="warn"></span>Folder moves whole, review</td><td class="num">1.8 GB</td></tr>
+          <tr><td>Sample Site (folder)</td><td>other / Sample Site</td><td><span class="warn"></span>Holds credential-like files</td><td class="num">220 MB</td></tr>
+          <tr><td>report (1).pdf</td><td>doc / report (2).pdf</td><td><span class="warn"></span>Name already taken, renamed</td><td class="num">1.2 MB</td></tr>
+          <tr><td>shortcut-link</td><td>Stays in place</td><td>Link, skipped</td><td class="num">—</td></tr>
+          <tr class="grp"><td colspan="4">▸ Documents · 212 · 640 MB</td></tr>
+          <tr class="grp"><td colspan="4">▸ Media · 301 · 5.2 GB</td></tr>
+          <tr class="grp"><td colspan="4">▾ Duplicates · 41 · 310 MB</td></tr>
+          <tr><td>holiday-001 copy.jpg</td><td>_duplicates / holiday-001 copy.jpg</td><td>Same as holiday-001.jpg</td><td class="num">3.4 MB</td></tr>
+          <tr><td>notes (2).txt</td><td>_duplicates / notes (2).txt</td><td>Same as notes.txt</td><td class="num">8 KB</td></tr>
+          <tr class="grp"><td colspan="4">▾ Secrets · 3 · 12 KB</td></tr>
+          <tr><td>sample-key.pem</td><td>_secrets / sample-key.pem</td><td>Looks like a credential</td><td class="num">2 KB</td></tr>
+          <tr class="grp"><td colspan="4">▸ Archives, Installers, Apps, Other · 67</td></tr>
+        </tbody>
+      </table>
+      <p class="anno">Rows are lazy and groups collapse, so 600+ items stay scannable. Multi-select, then Change Destination applies to all selected rows.</p>
+    </div>
+    <div class="insp">
+      <b>Project Alpha</b>
+      <dl><dt>Path</dt><dd>Downloads/Sample Old Files/Project Alpha</dd>
+      <dt>Size</dt><dd>1.8 GB · 214 files</dd>
+      <dt>Why</dt><dd>Folders move whole and are never split. Check it before moving.</dd>
+      <dt>Goes to</dt><dd>other / Project Alpha</dd></dl>
+      <p><span class="btn">Change Destination…</span></p>
+      <p class="dim">Space: Quick Look · Context menu: Reveal in Finder</p>
+    </div>
+  </div>
+  <div class="foot">Showing 638 of 638 · 0 problems · Dry run: nothing has moved. keepsort never deletes or overwrites.</div>
+</div>
+
+<h2 id="s3b">3b Change destination (popover)</h2>
+<div class="win" style="min-height:480px;position:relative" role="group" aria-label="Override popover">
+  <div class="bar"><span class="title">Review</span></div>
+  <div class="body"><div class="main"><table><tbody><tr class="sel"><td>Project Alpha (folder)</td><td>other / Project Alpha</td></tr></tbody></table></div></div>
+  <div class="pop" style="left:340px;top:90px">
+    <b>Move to</b>
+    <div style="margin:8px 0">
+      <div>○ doc</div><div>○ media</div><div>○ zip</div><div>○ dmg</div><div>○ pkg</div><div>○ app</div><div>● other</div>
+    </div>
+    <div>New subfolder (optional)</div>
+    <span class="field" style="min-width:0;width:100%">Client Files</span>
+    <p class="dim" style="margin:6px 0">Checked like Apply: no clash, same disk.</p>
+    <span class="btn">Cancel</span> <span class="btn pri">Set</span>
+  </div>
+</div>
+
+<h2 id="s4">4 Confirm sheet</h2>
+<div class="win" style="min-height:420px" role="group" aria-label="Confirm sheet">
+  <div class="bar"><span class="title">Review</span></div>
+  <div class="sheet" role="dialog" aria-label="Move files">
+    <h3>Move 638 items (5.9 GB)?</h3>
+    <p class="dim">Documents 212 · Media 301 · Duplicates 41 · Secrets 3 · Folders 14 · Other 67</p>
+    <p>Nothing is deleted or overwritten. Every move is logged and can be undone.</p>
+    <p class="dim">If this folder matters, back it up first (Time Machine or a copy).</p>
+    <p>Type <b>638</b> to confirm: <span class="field" style="min-width:80px">&nbsp;</span></p>
+    <div class="btns"><span class="btn">Cancel</span><span class="btn off">Move</span></div>
+  </div>
+</div>
+
+<h2 id="s5">5 Verify result</h2>
+<div class="win" role="group" aria-label="Verify screen">
+  <div class="bar"><span class="dots"><span></span><span></span><span></span></span><span class="title">keepsort</span></div>
+  <div class="body">
+    <div class="side"><small>Stages</small><div>Setup</div><div>Review</div><div>Apply</div><div class="on">Verify</div></div>
+    <div class="main">
+      <h3 style="margin-top:0">Moved 638 items. Checked: 1 problem.</h3>
+      <p class="dim">1,204 entries · 1,204 found · 0 still in the source · 1 mismatch · counts reconcile: yes</p>
+      <table aria-label="Problems"><thead><tr><th>Problem</th><th>Item</th><th>Detail</th></tr></thead>
+        <tbody><tr><td><span class="warn"></span>Changed</td><td>media / holiday-014.jpg</td><td>Contents differ from the scan</td></tr></tbody></table>
+      <div class="row" style="margin-top:16px"><span class="btn">Reveal in Finder</span><span class="btn">Open report</span><span class="btn">Undo…</span></div>
+      <p class="dim">Undo moves everything back where it was. It never overwrites.</p>
+    </div>
+  </div>
+  <div class="foot">Undo is available.</div>
+</div>
+
+<h2 id="s6">6 Undo sheet</h2>
+<div class="win" style="min-height:380px" role="group" aria-label="Undo sheet">
+  <div class="bar"><span class="title">Verify</span></div>
+  <div class="sheet" role="dialog" aria-label="Undo">
+    <h3>Move 638 items back?</h3>
+    <p>Items return to their original folder. If a name is taken there again, that item is skipped and reported.</p>
+    <p>Type <b>638</b> to confirm: <span class="field" style="min-width:80px">&nbsp;</span></p>
+    <div class="btns"><span class="btn">Cancel</span><span class="btn off">Undo</span></div>
+  </div>
+</div>
+
+<h2 id="s7">7 Empty and error states</h2>
+<div class="win" style="min-height:300px" role="group" aria-label="Empty and error states">
+  <div class="bar"><span class="title">keepsort</span></div>
+  <div class="main">
+    <div class="drop"><b>Empty review</b><span>Nothing to move: this folder is already tidy.</span></div>
+    <div class="drop"><b>No search results</b><span>No items match “zzz”. <span class="btn">Clear Filters</span></span></div>
+    <div class="drop"><b>Other disk</b><span><span class="warn"></span>The destination is on a different disk. Choose a folder on the same disk as the source.</span></div>
+    <div class="drop"><b>Source changed</b><span><span class="warn"></span>Files changed since the scan. <span class="btn">Rescan</span></span></div>
+    <div class="drop"><b>Interrupted run</b><span>An earlier run did not finish. <span class="btn">Resume</span> <span class="btn">Undo…</span></span></div>
+  </div>
+</div>
+</body>
+</html>
