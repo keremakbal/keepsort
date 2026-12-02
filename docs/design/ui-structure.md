@@ -1,5 +1,5 @@
 # keepsort app: UI structure (phase 2, design only)
-Decided: sandboxed, notarized direct download; min window 960x640; single window, one session; typed count for apply and undo; override = category-folder picker plus new subfolder name, validated like apply. Grayscale, system controls, SF Symbols, native Table and List styles. No gradients, glow or blur, emoji icons, card grids, purple or blue-violet accents, large radii, decorative art.
+Decided: sandboxed, notarized direct download; min window 960x640; single window, one session; typed count for apply and undo; override = category-folder picker plus new subfolder name, validated like apply. Wireframes are grayscale; brand color is under Visual direction. System controls, SF Symbols, native Table and List styles. No gradients, glow or blur, emoji icons, card grids, purple or blue-violet accents, large radii, decorative art.
 
 ## Flow
 Setup -> Scanning -> Review -> Confirm sheet -> Applying -> Verify -> (Undo sheet). One window; a sidebar lists the stages (Setup, Review, Apply, Verify) with status and is only enabled up to the furthest stage reached. Undo is a button on Verify and in the File menu.
@@ -33,6 +33,14 @@ Under the sandbox the default out dir is the app container, so CLI logs are invi
 - C. Import: Open Existing Run copies manifest, plan and log into the container. Undo of a CLI run still needs fresh access grants to its source and destination.
 Decided: **B**.
 Concurrency: apply, undo and resume take an exclusive `flock` on `.lock` in the work folder (a small core addition used by the app and the CLI); a second writer stops with "A run is already open in this work folder" and changes nothing.
+
+## Visual direction
+- Accent: keepsort teal is the app's AccentColor asset, `#0F766E` in light and Mint `#5EEAD4` in dark. If the user's system accent is not Multicolor, theirs wins; the app never overrides it.
+- Everything else uses system colors: label and secondaryLabel for text (4.5:1), windowBackground, controlBackground and separator for surfaces. No custom grays, no custom corner radii.
+- Amber `#F2A93B` is not used in UI chrome in v1: it lives in the logo and app icon only. Any in-app use needs approval, never as text color or as the only signal.
+- Type: SF Pro through system text styles. Icons: SF Symbols, monochrome or hierarchical, never multicolor. The wordmark appears only as the outlined SVG (Setup header, About), never retyped.
+- Dark mode from day one: every screen is designed and checked in light and dark, with Increase Contrast variants for the accent.
+- App icon source: `docs/brand/keepsort-logo/keepsort-app-icon.svg`, with `-app-icon-small.svg` for the 16 and 32 pt renditions. Exported PNG sizes are generated, not committed by hand.
 
 ## Accessibility
 - Every action works by keyboard; logical focus order; sheets focus the count field, Esc cancels, Return does not confirm a destructive step unless the count matches.
