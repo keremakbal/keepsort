@@ -89,6 +89,11 @@ The app is an Xcode project in `App/` that links the same core library; there is
 
 The app's default work folder is inside its sandbox container, not the CLI's `~/Library/Application Support/keepsort/`. Pick a work folder in Setup to choose where the files live.
 
+## Guides
+- English: [user guide](docs/guide/en/user-guide.md), [how it works and test scenarios](docs/guide/en/how-it-works-and-tests.md)
+- Türkçe: [kullanım kılavuzu](docs/guide/tr/kullanim-kilavuzu.md), [nasıl çalışır ve testler](docs/guide/tr/nasil-calisir-ve-testler.md)
+- Synthetic test data for the scenarios: `docs/guide/make-test-folder.sh <new-folder>`
+
 ## Accepted risks
 
 - Duplicates inside the category folders are not detected. In root mode only a same-name clash with identical content is recognized.

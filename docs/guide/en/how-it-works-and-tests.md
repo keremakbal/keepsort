@@ -1,0 +1,65 @@
+# How keepsort works, and how to test it by hand
+
+## How it works
+The command line tool and the app share one core library, so both behave the same.
+
+**Flow.** Inventory (read-only scan) → Plan (dry run) → Review (you may change destinations) → Apply (moves) → Verify (read-only) → Undo (optional). In the app these are Scan, Review, Apply, Verify and Undo.
+
+**Safety contract.**
+- Never deletes, never overwrites: a move is an atomic no-overwrite rename. A name that is taken gets a suffix at plan time (`bundle (1).zip`).
+- Apply first checks every row against the scan (source unchanged, destination free, no two rows with the same destination, same disk, destination outside the source). One problem stops everything before the first move.
+- Every move is appended to `moves.log` and flushed to disk at once. A crash loses at most the line being written; resume recovers a move that happened but was not logged.
+- Undo moves an item back only if its destination exists and its source does not; it never overwrites.
+- One run at a time per work folder (a `.lock` file held while a step runs).
+
+**What happens on disk, by stage** (all in the work folder unless noted):
+| Stage | Reads | Writes |
+|---|---|---|
+| Scan | the folder, every file's content (SHA-256) | `manifest.csv`, then `plan.csv`. Nothing in your folder changes. |
+| Review | `plan.csv`, `manifest.csv` | `plan.csv` after each destination change |
+| Apply | plan, manifest, the folders | creates category folders at the destination; `moves.log` (one line per move) |
+| Verify | manifest, log, both folders | `verify-report.csv` |
+| Undo | `moves.log` | moves items back; renames a fully undone log to `moves.undone-<time>.log` |
+
+A scan replaces `manifest.csv` and `plan.csv`. It is refused while `moves.log` holds moves, so a run that can still be undone, verified or resumed is never lost. The default work folder is inside the app's sandbox container; the command line tool defaults to `~/Library/Application Support/keepsort/`.
+
+## Test scenarios
+Needs the app built from source. Make synthetic data first (nothing real is touched):
+`docs/guide/make-test-folder.sh ~/keepsort-lab` (add `--large` for scenario 20). It creates `Downloads-test`, `Sorted` and `work` inside `~/keepsort-lab`. Delete the folder afterwards. Expected counts below are for this data.
+
+### Setup and pickers
+1. Start the app. Expect: **Setup**, **Review**/**Apply**/**Verify** dimmed (tooltips say why), bottom bar "Dry run: nothing has moved. keepsort never deletes or overwrites."
+2. **Folder to tidy** → **Choose…** → `Downloads-test`. Expect: the path shows in the field; **Sort into** defaults to **Folders inside this folder**; **Scan** is enabled.
+3. Choose **Another folder**. Expect: **Move sorted files to** appears and **Scan** is disabled. **Choose…** a folder inside `Downloads-test`: a message under the field says the destination must not be inside the folder you tidy, and **Scan** stays disabled. Choose `Sorted`: the message goes away and "Same disk: yes…" shows.
+4. **Work folder** → **Change…** → `work`. Expect: the row shows that path. **Use Default** returns "App container (default)". Set it to `work` again.
+5. Drop a folder from Finder on the **Folder to tidy** field. Expect: the field shows it.
+
+### Scan and Review (use Another folder with `Sorted`)
+6. **Scan**. Expect: Review opens with 22 rows; the status bar says "Ready to apply…".
+7. Groups (each shows count and size): **Needs a look**: `keys-folder`, `project-notes`, `bundle.zip`, `shortcut-to-report`. **Documents**: `report-01.pdf`, `notes.txt`, `budget.xlsx`, `old-report.pdf`. **Media**: `photo-01.png`, `clip.mp4`. **Archives**: `data.tar.gz`. **Installers**: `setup.dmg`, `tool.pkg`. **Apps**: `Sample.app`. **Duplicates**: `report-01 copy.pdf`, `empty-b.dat`. **Secrets**: `id_rsa`, `service-account.json`. **Other**: `.hidden-note`, `empty-a.dat`, `readme-noext`, `video.mp4.crdownload`.
+8. Why column. Expect: `bundle.zip`: "By file type; Renamed to “bundle (1).zip” (name taken)". `shortcut-to-report`: "Skipped: shortcut (symlink) is not followed", Goes to "Stays where it is". `keys-folder`: "Folder: review before moving; Contains credential-like files". `id_rsa`: "Looks like a credential". `service-account.json`: "Contains credential-like content". `report-01 copy.pdf`: "Same content as report-01.pdf".
+9. **Show** → **Duplicates**: 2 rows, "Showing 2 of 22". Type `report` in the search field: 3 rows. Choose a filter with no match: "No items match" and **Clear Filters** restores. **Sort by** → **Size**; the **Group** button turns grouping off and on.
+10. Select `report-01.pdf`, press ⌘Y (or the **Quick Look** button). Expect: a preview of the text. The detail pane shows path, size, hash, why, goes to.
+
+### Destination changes
+11. Select `notes.txt` → **Change Destination…** → **Folder** `other`, **New subfolder (optional)** `Taxes` → **Change**. Expect: Goes to `other/Taxes/notes.txt`, a pencil icon, and **Show** → **Changed** lists it. Context menu **Revert to Suggested** restores `doc/notes.txt`.
+12. Rejected changes. Select `id_rsa`: the **Folder** list offers only `_secrets`. Select `id_rsa` and `notes.txt` together: "The selection mixes items that can go to different folders. Select them separately." Type `.x`, `a/b` or `doc` as subfolder: a message appears ("A folder name cannot start with a dot.", "…cannot contain / or :.", "That name is reserved.") and **Change** is disabled.
+13. Problems from outside. In Terminal create `Sorted/media/photo-01.png`. In Review change `clip.mp4` to `media`. Expect: `photo-01.png` shows a triangle; the bar says "1 row has problems. Fix them in Review first." with **Show Problems**; the detail pane says the destination already exists; the **Apply** screen shows the same reason and no **Apply…** button. Delete the file and change `clip.mp4` again (or revert): the problem clears.
+
+### Apply, Verify, Undo
+14. **Apply** → **Apply…**. Expect: a sheet "Move these items?" with "21 moves, <size>", counts per kind and the typed-count request. Type `5`: **Move** stays disabled. Click **Cancel**: nothing moved. Open again, type `21`, click **Move**. Expect: progress, then "Moved 21 items (<size>).". Bottom bar: "Moved 21 items. keepsort never deletes or overwrites. Undo is available." In Finder, files are in `Sorted`'s category folders.
+15. Go to **Setup**. Expect: **Scan** is disabled and a notice says a previous run moved 21 items; verify or undo first.
+16. **Verify** → **Verify**. Expect: "Verify passed." and the counts; `verify-report.csv` is in the work folder.
+17. Append a line to one moved file in `Sorted`, then **Verify**. Expect: "Verify found problems." naming that file with "The content differs from the scan."
+18. **Undo…**. Expect: "Undo: 21 moves in reverse order". Wrong number: **Undo** disabled. Right number: **Undo**. Expect: "Restored 21 items." and "Everything is back. You can scan again."; bottom bar "Everything is restored…"; **Scan** is enabled; the log was renamed to `moves.undone-…log`.
+19. Undo conflict. Apply again (rescan first), then create `Downloads-test/notes.txt` by hand and **Undo…**. Expect: "Restored: 20. Left alone: 1." in the bar, "1 item could not be restored…", the reason listed, `moves.log` kept. Remove the file and **Undo…** again: it restores the last item.
+
+### Interrupted run, cancel, restore
+20. Scan cancel (use `--large`). Choose the large test folder, click **Scan**, then **Cancel** while it runs. Expect: no error, no `manifest.csv` change in the work folder, **Scan** available again.
+21. Interrupted run. Scan and open the **Apply…** sheet. In Terminal run `mkdir Sorted/media && chmod 555 Sorted/media`. Type the count and **Move**. Expect: an error "A move failed…" and a partial result. Quit and restart the app. Expect: Setup says "A previous run stopped after N of 21 moves…". Run `chmod 755 Sorted/media`, click **Resume or Undo…**: the screen is titled **Resume**. **Resume…**, type the remaining count, **Move**: it finishes. The **Stop** button cannot be tried by hand (moves take milliseconds); the automated tests cover it.
+22. Session restore. Scan, quit, restart. Expect: "A plan for these folders is ready (22 items)." and **Open Plan** shows the same plan. Choose a different, empty destination: the notice says the work folder holds `manifest.csv` and `plan.csv` from a different run, names the reason and says a new scan replaces those two files.
+
+### In place, language, appearance
+23. Choose **Folders inside this folder** on a fresh `Downloads-test`. Enter `notes.txt` in **Leave out** and `30` in **Only items older than (days)**. Scan. Expect: only `old-report.pdf` moves; others show "Skipped: modified less than 30 days ago", `notes.txt` "Skipped: left out by option". Clear the age field and rescan: `.hidden-note` "Skipped: hidden item", `video.mp4.crdownload` "Skipped: partial download". After Apply the category folders are inside `Downloads-test`; **Change Destination** has no subfolder field.
+24. Language. Open **Settings** (⌘,), set **Language** to **Türkçe**. Expect: every label changes at once, including an open Review and the bottom bar ("Henüz hiçbir şey taşınmadı. keepsort hiçbir dosyayı silmez veya üzerine yazmaz."). Switch to **English**, then **System**. Restart: the choice is kept.
+25. Dark mode. Set **Appearance** to **Dark**. Walk through Setup, Review, the **Change Destination…** sheet, the Apply sheet, Verify and Undo. Expect: no unreadable text, icons or borders; **Scan** and **Apply…** have a teal fill with a white label. Repeat with **Light** and **System** (change System Settings → Appearance while the app runs).
