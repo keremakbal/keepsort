@@ -1,5 +1,6 @@
 import Foundation
 import KeepsortCore
+import os
 
 enum Stage: String, CaseIterable, Identifiable {
     case setup, review, apply, verify
@@ -55,6 +56,8 @@ final class SessionModel: ObservableObject {
 
     // Previous run found in the work folder
     @Published private(set) var restore: SessionState = .fresh
+    /// A move log with moves exists in the work folder: that run can still be undone.
+    @Published private(set) var logPresent = false
 
     // Apply, verify, undo
     enum Busy: Equatable { case none, preparing, applying, verifying, undoing }
@@ -69,6 +72,8 @@ final class SessionModel: ObservableObject {
     var runCancel: RunCancelBox?
 
     private var accessed: [FolderRole: URL] = [:]
+    /// The folder panel; replaced in tests.
+    var folderPicker: (String) -> URL? = { FolderPicker.pick(message: $0) }
 
     final class RunCancelBox: @unchecked Sendable {
         private let lock = NSLock()
@@ -113,8 +118,8 @@ final class SessionModel: ObservableObject {
 
     var canScan: Bool { source != nil && (rootMode || destination != nil) && issues.isEmpty && !scanning && !blockedByPreviousRun }
 
-    /// A move log from a related run means moves may be pending or undoable; a new scan would hide that.
-    var blockedByPreviousRun: Bool { if case .applied = restore { return true } else { return false } }
+    /// A move log means moves may be pending or undoable; a new scan would replace the manifest and plan that verify and resume need.
+    var blockedByPreviousRun: Bool { logPresent }
 
     /// Where sorted files go: the source itself in root mode.
     var destinationRoot: URL? { rootMode ? source : destination }
@@ -133,7 +138,10 @@ final class SessionModel: ObservableObject {
         }
     }
 
+    private static let log = Logger(subsystem: "keepsort", category: "folders")
+
     func choose(_ url: URL, for role: FolderRole) {
+        Self.log.notice("choose role=\(role.rawValue, privacy: .public) path=\(url.path, privacy: .public)")
         pickError = nil
         let started = url.startAccessingSecurityScopedResource()
         do {
@@ -153,6 +161,7 @@ final class SessionModel: ObservableObject {
             pickError = "keepsort could not use that folder. Choose it again."
             return
         }
+        Self.log.notice("chosen role=\(role.rawValue, privacy: .public) source=\(self.source?.path ?? "-", privacy: .public) destination=\(self.destination?.path ?? "-", privacy: .public) work=\(self.workFolder?.path ?? "-", privacy: .public)")
         refreshRestore()
     }
 
@@ -164,7 +173,7 @@ final class SessionModel: ObservableObject {
         case .destination: message = "Choose where the sorted files go"
         case .work: message = "Choose the work folder"
         }
-        guard let url = FolderPicker.pick(message: message) else { return }
+        guard let url = folderPicker(message) else { return }
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {
             pickError = "That is not a folder. Choose a folder."
@@ -184,6 +193,7 @@ final class SessionModel: ObservableObject {
 
     /// Compares what the work folder holds with the folders chosen now.
     func refreshRestore() {
+        logPresent = Workflow.hasOpenRun(in: effectiveWorkFolder)
         guard let source else { restore = .fresh; return }
         restore = Workflow.inspectSession(workFolder: effectiveWorkFolder, source: source,
                                           destination: destinationRoot, root: rootMode)
@@ -203,6 +213,8 @@ final class SessionModel: ObservableObject {
     func scan() {
         guard canScan, let source else { return }
         let work = effectiveWorkFolder
+        clearRunMessages()
+        verifyResult = nil
         let root = rootMode
         let dest = destination
         let exclude = excludeText.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }

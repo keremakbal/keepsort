@@ -1,0 +1,131 @@
+import KeepsortCore
+import XCTest
+@testable import Keepsort
+
+@MainActor
+final class SessionWiringTests: XCTestCase {
+    private var root: URL!
+    private var suite: String!
+
+    override func setUp() async throws {
+        suite = "keepsort-tests-\(UUID().uuidString)"
+        BookmarkStore.defaults = UserDefaults(suiteName: suite)!
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("keepsort-ui-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    }
+
+    override func tearDown() async throws {
+        UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
+        BookmarkStore.defaults = .standard
+        try? FileManager.default.removeItem(at: root)
+    }
+
+    private func folder(_ name: String) throws -> URL {
+        let url = root.appendingPathComponent(name)
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
+    func testPickingTheWorkFolderSetsOnlyTheWorkFolder() throws {
+        let src = try folder("src"), work = try folder("work")
+        let session = SessionModel()
+        session.choose(src, for: .source)
+        session.folderPicker = { _ in work }
+        session.pickFolder(for: .work)
+        XCTAssertEqual(session.workFolder?.standardizedFileURL.path, work.standardizedFileURL.path)
+        XCTAssertEqual(session.source?.standardizedFileURL.path, src.standardizedFileURL.path)
+        XCTAssertNil(session.destination)
+        XCTAssertEqual(session.effectiveWorkFolder.standardizedFileURL.path, work.standardizedFileURL.path)
+        XCTAssertNil(session.pickError)
+    }
+
+    func testPickingTheSourceDoesNotTouchTheWorkFolder() throws {
+        let src = try folder("src")
+        let session = SessionModel()
+        session.folderPicker = { _ in src }
+        session.pickFolder(for: .source)
+        XCTAssertEqual(session.source?.standardizedFileURL.path, src.standardizedFileURL.path)
+        XCTAssertNil(session.workFolder)
+    }
+
+    func testChoicesSurviveARelaunch() throws {
+        let src = try folder("src"), work = try folder("work")
+        let first = SessionModel()
+        first.choose(src, for: .source)
+        first.choose(work, for: .work)
+        let second = SessionModel()
+        XCTAssertEqual(second.source?.standardizedFileURL.path, src.standardizedFileURL.path)
+        XCTAssertEqual(second.workFolder?.standardizedFileURL.path, work.standardizedFileURL.path)
+    }
+}
+
+@MainActor
+final class RunStateTests: XCTestCase {
+    private var root: URL!
+
+    override func setUp() async throws {
+        let suite = "keepsort-tests-\(UUID().uuidString)"
+        BookmarkStore.defaults = UserDefaults(suiteName: suite)!
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("keepsort-ui-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    }
+
+    override func tearDown() async throws {
+        BookmarkStore.defaults = .standard
+        try? FileManager.default.removeItem(at: root)
+    }
+
+    private func dir(_ name: String) throws -> URL {
+        let url = root.appendingPathComponent(name)
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
+    /// Source with two files, planned and applied once into `dest`, work folder `work`.
+    private func appliedRun() throws -> (src: URL, dest: URL, work: URL) {
+        let src = try dir("src"), dest = try dir("dest"), work = try dir("work")
+        try Data("one".utf8).write(to: src.appendingPathComponent("a.pdf"))
+        try Data("two".utf8).write(to: src.appendingPathComponent("b.zip"))
+        _ = try Workflow.inventory(source: src, outDir: work, replace: false)
+        _ = try Workflow.plan(source: src, dest: dest, outDir: work, replace: false)
+        _ = try Workflow.executeApply(try Workflow.prepareApply(planURL: nil, manifestURL: nil, outDir: work, resume: false))
+        return (src, dest, work)
+    }
+
+    private func session(_ src: URL, _ dest: URL, _ work: URL) -> SessionModel {
+        let s = SessionModel()
+        s.rootMode = false
+        s.choose(src, for: .source); s.choose(dest, for: .destination); s.choose(work, for: .work)
+        return s
+    }
+
+    func testFooterFollowsTheRunAndScanIsBlockedWhileUndoIsPossible() throws {
+        let run = try appliedRun()
+        let s = session(run.src, run.dest, run.work)
+        XCTAssertTrue(s.footerText.contains("Moved 2 items"), s.footerText)
+        XCTAssertTrue(s.footerText.contains("never deletes or overwrites"))
+        XCTAssertTrue(s.footerText.contains("Undo is available"))
+        XCTAssertFalse(s.canScan)
+        XCTAssertTrue(s.hasLog)
+
+        _ = try Workflow.executeUndo(try Workflow.prepareUndo(logURL: nil, outDir: run.work))
+        s.refreshRestore()
+        XCTAssertTrue(s.footerText.hasPrefix("Dry run: nothing has moved"), s.footerText)
+        XCTAssertTrue(s.canScan)
+    }
+
+    func testAMoveLogFromAnUnrelatedRunStillBlocksScanning() throws {
+        let run = try appliedRun()
+        let other = try dir("other-src")
+        let s = session(other, run.dest, run.work)
+        if case .unrelated = s.restore {} else { XCTFail("expected an unrelated run, got \(s.restore)") }
+        XCTAssertTrue(s.hasLog)
+        XCTAssertFalse(s.canScan)
+        XCTAssertTrue(s.footerText.contains("can still be undone"), s.footerText)
+    }
+
+    func testFreshSessionShowsTheDryRunLine() throws {
+        let s = SessionModel()
+        XCTAssertTrue(s.footerText.hasPrefix("Dry run: nothing has moved. keepsort never deletes or overwrites."))
+    }
+}

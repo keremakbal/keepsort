@@ -5,8 +5,26 @@ import KeepsortCore
 /// and publishes progress and results.
 extension SessionModel {
     var isResume: Bool { if case .applied(let logged, let planned) = restore { return logged < planned } else { return false } }
-    var hasLog: Bool { if case .applied = restore { return true } else { return false } }
+    var hasLog: Bool { logPresent }
     var canApply: Bool { applyBlockedReason == nil }
+
+    /// The line shown at the bottom of every screen. It follows what has actually happened.
+    var footerText: String {
+        let never = "keepsort never deletes or overwrites."
+        if busy == .applying { return "Moving items. \(never)" }
+        if busy == .undoing { return "Moving items back. \(never)" }
+        if let u = undoResult {
+            let conflicts = u.skipped.filter(\.isConflict).count
+            return conflicts == 0 ? "Everything is restored. \(never)"
+                : "Restored \(Format.count(u.restored, "item")); \(Format.count(conflicts, "item")) could not be restored and \(conflicts == 1 ? "was" : "were") left alone. \(never)"
+        }
+        if case .applied(let logged, let planned) = restore {
+            let done = logged < planned ? "Stopped after \(logged) of \(Format.count(planned, "move"))." : "Moved \(Format.count(logged, "item"))."
+            return "\(done) \(never) Undo is available."
+        }
+        if logPresent { return "An earlier run can still be undone. \(never)" }
+        return "Dry run: nothing has moved. \(never)"
+    }
 
     /// Why Apply cannot start now; nil when it can.
     var applyBlockedReason: String? {

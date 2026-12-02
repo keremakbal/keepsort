@@ -41,7 +41,7 @@ struct ContentView: View {
 
     private var footer: some View {
         HStack {
-            Text("Dry run: nothing has moved. keepsort never deletes or overwrites.")
+            Text(session.footerText)
                 .font(.callout)
                 .foregroundStyle(.secondary)
             Spacer()

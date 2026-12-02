@@ -68,3 +68,15 @@ extension Workflow {
         return .planned(rows: plan.count)
     }
 }
+
+extension Workflow {
+    /// True when the work folder holds a move log with at least one move, or one that cannot be read.
+    /// Such a run may still be undone, verified or resumed, so its files must not be replaced by a new scan.
+    /// A log without moves (a run stopped before its first move) does not count.
+    public static func hasOpenRun(in workFolder: URL) -> Bool {
+        let log = PathUtil.resolvedLenient(workFolder).appendingPathComponent(logName)
+        guard PathUtil.exists(log) else { return false }
+        guard let read = try? MoveLog.read(log) else { return true }
+        return !read.entries.isEmpty
+    }
+}
