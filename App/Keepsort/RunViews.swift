@@ -91,7 +91,7 @@ struct ApplyView: View {
         } else if session.isResume || !session.hasLog {
             HStack {
                 Button(session.isResume ? l.t("resume.button") : l.t("apply.button")) { session.prepareApply() }
-                    .buttonStyle(.borderedProminent).disabled(!session.canApply)
+                    .buttonStyle(.borderedProminent).tint(Color("ButtonFill")).disabled(!session.canApply)
                 Text(l.t("apply.note")).font(.callout).foregroundStyle(.secondary)
             }
         }

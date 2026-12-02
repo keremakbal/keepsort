@@ -57,6 +57,7 @@ struct SetupView: View {
                 } else {
                     Button(l.t("setup.scan")) { session.scan() }
                         .buttonStyle(.borderedProminent)
+                        .tint(Color("ButtonFill"))
                         .keyboardShortcut(.defaultAction)
                         .disabled(!session.canScan)
                     Text(l.t("setup.scanNote")).font(.callout).foregroundStyle(.secondary)

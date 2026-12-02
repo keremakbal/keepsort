@@ -22,3 +22,9 @@ Source of truth is the SVG set in `keepsort-logo/`. All shapes are paths; the wo
 ## Rules
 - Amber only fills an area that teal (or mint) already defines. Never use it as a stand-alone shape, text color or background.
 - Use the small mark below 32 px. Do not recolor, stretch or add effects.
+
+## Dark mode (app)
+The app follows the system appearance; Settings has Appearance: System, Light, Dark. All UI colors come from system styles or the asset catalog, never hard-coded values.
+- `AccentColor`: Keep Teal `#0F766E` in light, Mint `#5EEAD4` in dark (text, icons, selection, focus). Teal is 3.05:1 on the dark window and fails there, which is why dark uses Mint (11.3:1 on `#1E1E1E`, 5.47:1 for teal on white).
+- `ButtonFill`: Keep Teal `#0F766E` in both appearances, for filled (prominent) buttons with a white label (5.47:1). White on Mint is 1.48:1 and fails, so the accent is not used as a button fill. The fill is 3.05:1 against the dark window and 4.63:1 against the light window.
+- `AppearanceTests` checks these ratios from the built asset catalog.
