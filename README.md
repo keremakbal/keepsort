@@ -38,7 +38,7 @@ A folder that has collected years of mixed files is risky to clean with tools th
 | `app`   | applications (top-level `.app`)       |
 | `other` | everything else                       |
 
-Categories and rules are meant to be configurable.
+Categories, extension map and rules are built in and not configurable yet. A small JSON rules file (extension map and reserved names; credential rules would stay fixed) is a possible later addition.
 
 ## Planned usage
 
