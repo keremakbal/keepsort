@@ -14,6 +14,8 @@ public struct PreparedApply: Sendable {
     public let skippedRows: Int
     public let logURL: URL
     let appendToExistingLog: Bool
+    /// Held from prepare until the run finishes (or this value is dropped).
+    let lock: WorkFolderLock?
 
     /// The number the user must type.
     public var moveCount: Int { rows.count }
@@ -46,6 +48,7 @@ public struct PreparedUndo: Sendable {
     public let entries: [MoveLogEntry]
     public let logURL: URL
     public let truncatedTail: Bool
+    var lock: WorkFolderLock? = nil
     /// The number the user must type.
     public var count: Int { entries.count }
 }
@@ -77,6 +80,7 @@ extension Workflow {
         let planURL = planURL ?? out.appendingPathComponent(planName)
         let manifestURL = manifestURL ?? out.appendingPathComponent(manifestName)
         let logURL = out.appendingPathComponent(logName)
+        let lock = try WorkFolderLock.acquire(in: out)
 
         let logPresent = PathUtil.exists(logURL)
         if logPresent, !resume { throw KeepsortError.logExists(logURL.path) }
@@ -193,7 +197,7 @@ extension Workflow {
 
         if !problems.isEmpty { throw KeepsortError.validationFailed(problems) }
         return PreparedApply(rows: pending, recovered: recovered, alreadyDone: alreadyDone, skippedRows: skippedRows,
-                             logURL: logURL, appendToExistingLog: resume && logPresent)
+                             logURL: logURL, appendToExistingLog: resume && logPresent, lock: lock)
     }
 
     public static func executeApply(_ prepared: PreparedApply) throws -> ApplyResult {
@@ -201,6 +205,7 @@ extension Workflow {
     }
 
     static func runApply(_ p: PreparedApply, hooks: ApplyHooks) throws -> ApplyResult {
+        defer { p.lock?.release() }
         let writer = try MoveLogWriter(url: p.logURL, appendToExisting: p.appendToExistingLog)
         defer { writer.close() }
         for r in p.recovered { try writer.append(logEntry(r)) }
@@ -224,14 +229,16 @@ extension Workflow {
     public static func prepareUndo(logURL: URL?, outDir: URL?) throws -> PreparedUndo {
         let out = PathUtil.resolvedLenient(outDir ?? defaultOutDirectory())
         let url = logURL ?? out.appendingPathComponent(logName)
+        let lock = try WorkFolderLock.acquire(in: url.deletingLastPathComponent())
         guard PathUtil.exists(url) else { throw KeepsortError.logMissing(url.path) }
         let (entries, truncated) = try MoveLog.read(url)
-        return PreparedUndo(entries: entries, logURL: url, truncatedTail: truncated)
+        return PreparedUndo(entries: entries, logURL: url, truncatedTail: truncated, lock: lock)
     }
 
     /// Reverse order. Moves back only if the destination exists and the source does not. Never overwrites; safe to repeat.
     /// When nothing conflicted, the log is renamed so a fresh apply can start; otherwise it is kept.
     public static func executeUndo(_ p: PreparedUndo) throws -> UndoResult {
+        defer { p.lock?.release() }
         var restored = 0
         var skipped: [UndoSkip] = []
         for e in p.entries.reversed() {

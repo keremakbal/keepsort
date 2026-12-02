@@ -26,6 +26,9 @@ public enum Workflow {
         let out = PathUtil.resolvedLenient(outDir ?? defaultOutDirectory())
         guard !PathUtil.isInside(out, of: src) else { throw KeepsortError.outputInsideSource }
         let manifestURL = out.appendingPathComponent(manifestName)
+        // Replacing outputs needs the work folder lock; a fresh write does not.
+        let lock = replace ? try WorkFolderLock.acquire(in: out) : nil
+        defer { lock?.release() }
         try OutputFile.ensureWritable(manifestURL, replace: replace)
 
         let entries = try Inventory.scan(source: src)
@@ -45,6 +48,8 @@ public enum Workflow {
         try VolumeCheck.ensureSameVolume(sourceDevice: deviceOf(src), destDevice: deviceOf(dst))
 
         let planURL = out.appendingPathComponent(planName)
+        let lock = replace ? try WorkFolderLock.acquire(in: out) : nil
+        defer { lock?.release() }
         try OutputFile.ensureWritable(planURL, replace: replace)
 
         let manifestURL = out.appendingPathComponent(manifestName)

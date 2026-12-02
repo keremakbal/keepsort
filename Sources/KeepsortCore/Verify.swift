@@ -48,6 +48,8 @@ extension Workflow {
         let manifestURL = manifestURL ?? out.appendingPathComponent(manifestName)
         let logURL = logURL ?? out.appendingPathComponent(logName)
         let reportURL = out.appendingPathComponent(reportName)
+        let lock = try WorkFolderLock.acquire(in: out)
+        defer { lock?.release() }
 
         guard let manData = try? Data(contentsOf: manifestURL), let manText = String(data: manData, encoding: .utf8) else {
             throw KeepsortError.manifestMissing(manifestURL.path)

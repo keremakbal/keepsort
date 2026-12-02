@@ -32,7 +32,7 @@ Under the sandbox the default out dir is the app container, so CLI logs are invi
 - B. Container by default, plus an optional "Work folder" chosen with an open panel (security-scoped bookmark). Point the CLI `--out` at the same folder and both see one history. Validated against the source (never inside it).
 - C. Import: Open Existing Run copies manifest, plan and log into the container. Undo of a CLI run still needs fresh access grants to its source and destination.
 Decided: **B**.
-Concurrency: apply, undo and resume take an exclusive `flock` on `.lock` in the work folder (a small core addition used by the app and the CLI); a second writer stops with "A run is already open in this work folder" and changes nothing.
+Concurrency: apply, undo and resume take an exclusive `flock` on `.lock` in the work folder (implemented in KeepsortCore, shared by the app and the CLI); a second writer stops with "A run is already open in this work folder" and changes nothing.
 
 ## Visual direction
 - Accent: keepsort teal is the app's AccentColor asset, `#0F766E` in light and Mint `#5EEAD4` in dark. If the user's system accent is not Multicolor, theirs wins; the app never overrides it.

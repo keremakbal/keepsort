@@ -12,3 +12,4 @@ plan.csv
 moves.log
 verify-report.csv
 moves.undone-*.log
+.lock

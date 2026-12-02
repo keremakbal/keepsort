@@ -11,3 +11,8 @@ Status: accepted (owner approved)
 
 ## Consequences
 - Folder moves are validated by the folder's own mtime; nested changes after inventory are reported by verify.
+
+## Work folder lock
+- `apply` (including `--resume`), `undo` and `verify` take an exclusive non-blocking `flock` on `<work folder>/.lock` before touching any output file. If it is held they stop with "A run is already open in this work folder" and change nothing.
+- The lock lives until the run finishes or the process dies; the OS drops it on a crash, so there is no stale-lock cleanup. `inventory` and `plan` are not blocked, but `--force` (replacing outputs) needs the lock.
+- A run in another work folder is unaffected. `.lock` is git-ignored.

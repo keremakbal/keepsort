@@ -18,6 +18,8 @@ public enum KeepsortError: Error, LocalizedError, Equatable {
     case logInvalid(String)
     case moveFailed(source: String, destination: String, reason: String)
     case logWriteFailed(String)
+    case runAlreadyOpen
+    case lockFailed(String)
 
     public var errorDescription: String? {
         switch self {
@@ -41,6 +43,8 @@ public enum KeepsortError: Error, LocalizedError, Equatable {
         case .logInvalid(let why): return "Invalid move log: \(why)"
         case .moveFailed(let s, let d, let r): return "Move failed (\(r)): \(s) -> \(d). Fix the cause and run apply --resume."
         case .logWriteFailed(let why): return "Cannot write the move log: \(why)"
+        case .runAlreadyOpen: return "A run is already open in this work folder"
+        case .lockFailed(let why): return "Cannot lock the work folder: \(why)"
         }
     }
 }
