@@ -11,15 +11,19 @@ public struct ManifestEntry: Sendable, Equatable {
     public var mtime: String
     public var sha256: String
     public var note: String
+    public var flags: String
 
-    public init(path: String, kind: EntryKind, size: Int64? = nil, mtime: String = "", sha256: String = "", note: String = "") {
+    public init(path: String, kind: EntryKind, size: Int64? = nil, mtime: String = "", sha256: String = "", note: String = "", flags: String = "") {
         self.path = path
         self.kind = kind
         self.size = size
         self.mtime = mtime
         self.sha256 = sha256
         self.note = note
+        self.flags = flags
     }
+
+    public var hasCredentialContent: Bool { flags == Rules.contentFlag }
 
     public var isSkipped: Bool { kind == .symlink || kind == .other || kind == .unreadable }
 }
@@ -56,7 +60,9 @@ public enum Inventory {
             case .typeRegular:
                 let size = (attrs[.size] as? NSNumber)?.int64Value
                 if let hash = try? Hashing.sha256Hex(of: url) {
-                    entries.append(ManifestEntry(path: relPath, kind: .file, size: size, mtime: mtime, sha256: hash))
+                    let flagged = Rules.isContentScanCandidate(name: name, size: size) && Rules.scanContent(at: url)
+                    entries.append(ManifestEntry(path: relPath, kind: .file, size: size, mtime: mtime, sha256: hash,
+                                                 flags: flagged ? Rules.contentFlag : ""))
                 } else {
                     entries.append(ManifestEntry(path: relPath, kind: .unreadable, size: size, mtime: mtime, note: "skipped: cannot read file"))
                 }
@@ -68,11 +74,11 @@ public enum Inventory {
 }
 
 public enum ManifestFile {
-    static let header = ["path", "kind", "size", "mtime", "sha256", "note"]
+    static let header = ["path", "kind", "size", "mtime", "sha256", "note", "flags"]
 
     public static func encode(_ entries: [ManifestEntry]) -> String {
         let rows = [header] + entries.map {
-            [$0.path, $0.kind.rawValue, $0.size.map(String.init) ?? "", $0.mtime, $0.sha256, $0.note]
+            [$0.path, $0.kind.rawValue, $0.size.map(String.init) ?? "", $0.mtime, $0.sha256, $0.note, $0.flags]
         }
         return CSV.encode(rows)
     }
@@ -84,7 +90,7 @@ public enum ManifestFile {
             guard r.count == header.count, let kind = EntryKind(rawValue: r[1]) else {
                 throw KeepsortError.manifestInvalid("bad row \(index + 2)")
             }
-            return ManifestEntry(path: r[0], kind: kind, size: Int64(r[2]), mtime: r[3], sha256: r[4], note: r[5])
+            return ManifestEntry(path: r[0], kind: kind, size: Int64(r[2]), mtime: r[3], sha256: r[4], note: r[5], flags: r[6])
         }
     }
 }

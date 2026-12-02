@@ -268,3 +268,202 @@ private func relDest(_ e: PlanEntry, dest: URL) -> String {
         #expect(PlanSummary.lines(try sb.runPlan().entries).count <= 10)
     }
 }
+
+// MARK: - Plan v2
+
+private let fakePEM = "-----BEGIN " + "RSA PRIVATE KEY-----\nFAKE-NOT-A-KEY\n-----END " + "RSA PRIVATE KEY-----\n"
+private let fakeServiceAccount = "{\n  \"type\": \"service_account\",\n  \"project_id\": \"synthetic\"\n}\n"
+
+private final class Counter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var n = 0
+    func hit() { lock.lock(); n += 1; lock.unlock() }
+    var value: Int { lock.lock(); defer { lock.unlock() }; return n }
+}
+
+@Suite struct CredentialNames {
+    @Test func newNamePatternsMatchCaseInsensitively() {
+        let yes = ["my-app-firebase-adminsdk-x1.json", "ADMINSDK.JSON", "Recovery-Codes.txt", "backup recovery codes.pdf",
+                   "recovery_codes", ".env", ".ENV", ".env.production", "id_rsa", "id_rsa.pub", "id_ed25519", "ID_ED25519.pub",
+                   "cert.pfx", "CERT.PFX", "old.p12"]
+        for n in yes { #expect(Rules.isCredentialLike(name: n), "\(n)") }
+        let no = ["adminsdk.txt", "environment.txt", "recovery.txt", "codes recovery.txt", "env", "my.env.txt", "id_dsa.txt", "notes.json"]
+        for n in no { #expect(!Rules.isCredentialLike(name: n), "\(n)") }
+    }
+
+    @Test func planRoutesNamePatternsToSecrets() throws {
+        let sb = try Sandbox(); defer { sb.cleanup() }
+        let names = ["proj-adminsdk-1.json", "Recovery Codes.txt", ".env", ".env.local", "id_rsa", "id_ed25519.pub", "x.pfx"]
+        for (i, n) in names.enumerated() { try sb.file(n, "c\(i)") }
+        let plan = byName(try sb.runPlan().entries, root: sb.root)
+        for n in names {
+            #expect(plan[n]?.rule == .credential, "\(n)")
+            #expect(relDest(plan[n]!, dest: sb.dest) == "_secrets/\(n)")
+        }
+    }
+}
+
+@Suite struct CredentialContent {
+    @Test func fakePEMAndServiceAccountAreDetectedByContent() throws {
+        let sb = try Sandbox(); defer { sb.cleanup() }
+        try sb.file("notes.txt", "hello\n" + fakePEM)
+        try sb.file("config.json", fakeServiceAccount)
+        try sb.file("compact.json", "{\"type\":\"service_account\"}")
+        try sb.file("deploy.yml", "key: |\n" + fakePEM)
+        try sb.file("app.properties", fakePEM)
+        try sb.file("harmless.txt", "just text")
+        try sb.file("cert.txt", "-----BEGIN " + "CERTIFICATE-----\nFAKE\n")
+        try sb.file("other.json", "{\"type\": \"user\"}")
+        let plan = byName(try sb.runPlan().entries, root: sb.root)
+        for n in ["notes.txt", "config.json", "compact.json", "deploy.yml", "app.properties"] {
+            #expect(plan[n]?.rule == .credential, "\(n)")
+            #expect(relDest(plan[n]!, dest: sb.dest) == "_secrets/\(n)")
+            #expect(plan[n]?.note == "credential-like content")
+        }
+        for n in ["harmless.txt", "cert.txt", "other.json"] { #expect(plan[n]?.rule != .credential, "\(n)") }
+    }
+
+    @Test func detectionLimits() throws {
+        let sb = try Sandbox(); defer { sb.cleanup() }
+        // wrong extension
+        try sb.file("a.md", fakePEM)
+        // marker past the first 64 KB
+        try sb.file("late.txt", String(repeating: "a", count: 70_000) + fakePEM)
+        // larger than 1 MB, marker at the start
+        try sb.file("big.txt", fakePEM + String(repeating: "a", count: 1_048_576))
+        // exactly at the size limit is still scanned
+        let atLimit = fakePEM + String(repeating: "b", count: 1_048_576 - fakePEM.utf8.count)
+        try sb.file("limit.txt", atLimit)
+        let plan = byName(try sb.runPlan().entries, root: sb.root)
+        for n in ["a.md", "late.txt", "big.txt"] { #expect(plan[n]?.rule == .byExtension, "\(n)") }
+        #expect(plan["limit.txt"]?.rule == .credential)
+    }
+
+    @Test func contentInsideFolderFlagsFolderWithoutSplitting() throws {
+        let sb = try Sandbox(); defer { sb.cleanup() }
+        try sb.file("proj/sub/service.json", fakeServiceAccount)
+        try sb.file("proj/readme.txt", "hi")
+        try sb.file("clean/readme.txt", "hi2")
+        let plan = try sb.runPlan().entries
+        #expect(plan.count == 2)
+        let proj = plan.first { $0.source.hasSuffix("/proj") }!
+        #expect(proj.rule == .folder)
+        #expect(relDest(proj, dest: sb.dest) == "other/proj")
+        #expect(proj.note == "review; contains credential-like files")
+        #expect(plan.first { $0.source.hasSuffix("/clean") }!.note == "review")
+    }
+
+    @Test func manifestCarriesContentFlag() throws {
+        let e = ManifestEntry(path: "a.txt", kind: .file, size: 1, sha256: "h", flags: Rules.contentFlag)
+        let back = try ManifestFile.decode(ManifestFile.encode([e]))
+        #expect(back == [e])
+        #expect(back[0].hasCredentialContent)
+    }
+}
+
+@Suite struct DuplicateKeeper {
+    @Test func copyMarkerDetection() {
+        for n in ["x copy.pdf", "x copy 2.pdf", "x copy 12.pdf", "x (3).pdf", "x Copy.pdf", "x COPY 2", "x (10)"] {
+            #expect(Rules.hasCopyMarker(name: n), "\(n)")
+        }
+        for n in ["copycat.pdf", "x (a).pdf", "x copy of.pdf", "x.pdf", "(1) x.pdf", "xcopy.pdf"] {
+            #expect(!Rules.hasCopyMarker(name: n), "\(n)")
+        }
+    }
+
+    @Test func prefersNoMarkerThenShortestThenSorted() throws {
+        let sb = try Sandbox(); defer { sb.cleanup() }
+        // marker beats sort order and length
+        for n in ["a copy.pdf", "a (1).pdf", "a copy 2.pdf", "report-final.pdf"] { try sb.file(n, "g1") }
+        // no markers: shortest wins even though it sorts later
+        for n in ["a-longer-name.pdf", "b.pdf"] { try sb.file(n, "g2") }
+        // no markers, equal length: sorted path
+        for n in ["y.pdf", "x.pdf"] { try sb.file(n, "g3") }
+        let plan = byName(try sb.runPlan().entries, root: sb.root)
+        #expect(plan["report-final.pdf"]?.rule == .byExtension)
+        for n in ["a copy.pdf", "a (1).pdf", "a copy 2.pdf"] {
+            #expect(plan[n]?.rule == .duplicate, "\(n)")
+            #expect(plan[n]?.note == "duplicate of report-final.pdf")
+        }
+        #expect(plan["b.pdf"]?.rule == .byExtension)
+        #expect(plan["a-longer-name.pdf"]?.note == "duplicate of b.pdf")
+        #expect(plan["x.pdf"]?.rule == .byExtension)
+        #expect(plan["y.pdf"]?.note == "duplicate of x.pdf")
+    }
+
+    @Test func allCopiesMarkedFallsBackToShortestThenSorted() throws {
+        let sb = try Sandbox(); defer { sb.cleanup() }
+        for n in ["r copy 2.pdf", "r (1).pdf", "r copy.pdf"] { try sb.file(n, "same") }
+        let plan = byName(try sb.runPlan().entries, root: sb.root)
+        #expect(plan["r (1).pdf"]?.rule == .byExtension)
+        #expect(plan["r copy.pdf"]?.note == "duplicate of r (1).pdf")
+    }
+}
+
+@Suite struct ExistingDestinationDuplicates {
+    @Test func identicalExistingFileRoutesToDuplicatesWithoutSuffix() throws {
+        let sb = try Sandbox(); defer { sb.cleanup() }
+        try sb.file("report.pdf", "same content")
+        let existing = try sb.file("doc/report.pdf", "same content", in: sb.dest)
+        let destBefore = try TreeSnapshot(of: sb.dest)
+        let e = try sb.runPlan().entries[0]
+        #expect(e.rule == .duplicate)
+        #expect(relDest(e, dest: sb.dest) == "_duplicates/report.pdf")
+        #expect(e.note == "duplicate of existing \(existing.path)")
+        #expect(try TreeSnapshot(of: sb.dest) == destBefore)
+    }
+
+    @Test func differentExistingContentKeepsSuffixRule() throws {
+        let sb = try Sandbox(); defer { sb.cleanup() }
+        try sb.file("report.pdf", "new")
+        try sb.file("doc/report.pdf", "old", in: sb.dest)
+        let e = try sb.runPlan().entries[0]
+        #expect(e.rule == .byExtension)
+        #expect(relDest(e, dest: sb.dest) == "doc/report (1).pdf")
+        #expect(e.note == "renamed: name clash")
+    }
+
+    @Test func duplicatesBucketClashStillGetsSuffix() throws {
+        let sb = try Sandbox(); defer { sb.cleanup() }
+        try sb.file("report.pdf", "same")
+        try sb.file("doc/report.pdf", "same", in: sb.dest)
+        try sb.file("_duplicates/report.pdf", "same", in: sb.dest)
+        let e = try sb.runPlan().entries[0]
+        #expect(e.rule == .duplicate)
+        #expect(relDest(e, dest: sb.dest) == "_duplicates/report (1).pdf")
+    }
+
+    @Test func credentialFileNeverLeavesSecretsEvenIfIdenticalExists() throws {
+        let sb = try Sandbox(); defer { sb.cleanup() }
+        try sb.file("id.pem", "same")
+        try sb.file("_secrets/id.pem", "same", in: sb.dest)
+        let e = try sb.runPlan().entries[0]
+        #expect(e.rule == .credential)
+        #expect(relDest(e, dest: sb.dest) == "_secrets/id (1).pem")
+    }
+
+    @Test func existingFileIsHashedOnlyOnClash() throws {
+        let counter = Counter()
+        let manifest = [
+            ManifestEntry(path: "clash.pdf", kind: .file, size: 1, sha256: "h1"),
+            ManifestEntry(path: "free.pdf", kind: .file, size: 1, sha256: "h2"),
+            ManifestEntry(path: "folder", kind: .dir),
+        ]
+        let planner = Planner(
+            sourceRoot: URL(fileURLWithPath: "/s"), destRoot: URL(fileURLWithPath: "/d"),
+            exists: { $0.lastPathComponent == "clash.pdf" && $0.path.contains("/doc/") },
+            existingHash: { _ in counter.hit(); return "h1" })
+        let plan = planner.build(manifest: manifest)
+        #expect(counter.value == 1)
+        #expect(plan.first { $0.source.hasSuffix("clash.pdf") }?.rule == .duplicate)
+        #expect(plan.first { $0.source.hasSuffix("free.pdf") }?.rule == .byExtension)
+    }
+
+    @Test func existingDirectoryOfSameNameFallsBackToSuffix() throws {
+        let sb = try Sandbox(); defer { sb.cleanup() }
+        try sb.file("report.pdf", "x")
+        try FileManager.default.createDirectory(at: sb.dest.appendingPathComponent("doc/report.pdf"), withIntermediateDirectories: true)
+        let e = try sb.runPlan().entries[0]
+        #expect(relDest(e, dest: sb.dest) == "doc/report (1).pdf")
+    }
+}

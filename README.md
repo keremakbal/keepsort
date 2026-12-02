@@ -10,7 +10,7 @@ A folder that has collected years of mixed files is risky to clean with tools th
 
 ## How it works
 
-1. **Inventory** (read-only): scans recursively and writes `manifest.csv` (path, size, modified time, SHA-256).
+1. **Inventory** (read-only): scans recursively and writes `manifest.csv` (path, kind, size, modified time, SHA-256, flags).
 2. **Plan** (dry run): writes `plan.csv` (source, destination, rule). Nothing moves.
 3. **Review**: you read and edit the plan.
 4. **Apply**: move-only. Never overwrites; a name clash gets a suffix. Every move is written to `moves.log`.
@@ -22,8 +22,8 @@ A folder that has collected years of mixed files is risky to clean with tools th
 - Never deletes anything.
 - Never overwrites an existing file.
 - Folders move as a whole; their contents are not scattered.
-- Exact duplicates (same hash) go to `_duplicates`, not removed.
-- Credential-like files (`.p8`, `.pem`, `.key`, `.jks`, `.p12`, `key.properties`) go to `_secrets`. Folders that contain them move whole and are flagged for review in the plan.
+- Exact duplicates (same hash) go to `_duplicates`, not removed. The copy that stays prefers a name without a ` copy`, ` copy N` or ` (N)` marker, then the shortest name, then sorted path. A file whose name clashes with an existing destination file of identical content also goes to `_duplicates`.
+- Credential-like files go to `_secrets`. They are found by name (`.p8`, `.pem`, `.key`, `.jks`, `.p12`, `.pfx`, `key.properties`, `.env`, `.env.*`, `id_rsa*`, `id_ed25519*`, `*adminsdk*.json`, `*recovery*codes*`) and by content (a private-key block or a service-account marker in the first 64 KB of small `json`, `txt`, `yml`, `yaml`, `env` and `properties` files). Folders that contain them move whole and are flagged for review in the plan.
 - Moves stay on the same volume, so they are renames, not copies.
 
 ## Default categories
