@@ -20,6 +20,10 @@ Relaunch with an unfinished moves.log shows a banner: Resume or Undo.
 - Table columns: Name, Goes to, Reason (plain words), Size. Inspector: full path, size, short hash, why, destination. Space opens Quick Look on the source file; the context menu has Reveal in Finder.
 - Override: "Change Destination" on one or many selected rows opens a picker listing the category folders under the destination root plus a New subfolder name field. Secrets can only go to _secrets subfolders. Every edit runs the apply validation (duplicate destination, existing file, same volume, inside source). An invalid row shows a symbol and text; Apply stays disabled and the toolbar counts the problems. "Revert to suggested" per row.
 
+## Sidebar and settings (see ADR 0005)
+- The sidebar has the four stages, then an "Earlier runs" section (finished runs from earlier sessions, each with an Undo screen), and a Settings button at the bottom (language, appearance).
+- Verify opens only for a run of the current session. Finish run is enabled after a verify report and returns to an empty Setup.
+
 ## Safety communication
 - Persistent footer in Setup and Review: "Dry run: nothing has moved. keepsort never deletes or overwrites."
 - Confirm sheet: what will happen, that every move is logged and undoable, and "Back up first (Time Machine or a copy) if this folder matters."

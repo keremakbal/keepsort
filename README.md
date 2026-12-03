@@ -82,10 +82,11 @@ Only the top level is looked at. The category folders (including `_duplicates` a
 
 The app is an Xcode project in `App/` that links the same core library; there is no prebuilt app. Open `App/Keepsort.xcodeproj` and run the `Keepsort` scheme (ad-hoc signed, placeholder bundle id `com.example.keepsort`). It is sandboxed and only reads and moves in folders you pick; those choices are remembered with security-scoped bookmarks.
 
-- **Setup**: choose the folder to tidy and either "folders inside this folder" (root mode, with leave-out names and an age filter) or another destination folder. It also shows what is left from an earlier run in the work folder: a ready plan, or an interrupted run to resume or undo. Earlier files that belong to different folders are shown as unrelated, and a new scan replaces them.
-- **Review**: the plan grouped by what needs attention, with filter, search, sort, a detail pane, Quick Look and Reveal in Finder. Change Destination moves one or many rows to a category folder, or to a new subfolder (not when tidying in place). Every edit is checked with the same rules as apply.
+- **Setup**: choose the folder to tidy and either "folders inside this folder" (root mode, with leave-out names and an age filter) or another destination folder. The app always opens clean: only an interrupted run is carried over, to resume or undo; folder choices are forgotten otherwise.
+- **Review**: the plan grouped by what needs attention, with filter, search, sort, a detail pane, Quick Look and Reveal in Finder. Change Destination moves one or many rows to a category folder, or to a new subfolder (not when tidying in place); Keep in Place leaves rows where they are. Every edit is checked with the same rules as apply, and Check again re-runs the checks after you fix something outside the app.
 - **Apply**: a summary and a typed count, then progress. Stop takes effect between moves.
-- **Verify** and **Undo**: the same checks and the same typed-count confirmation as the CLI.
+- **Verify** and **Undo**: the same checks and the same typed-count confirmation as the CLI. Finish run (after a verify report) puts the finished run away and resets Setup. Finished runs from earlier sessions are listed in the sidebar under Earlier runs, newest first, and can be undone; the app keeps access to their folders for that.
+- **Settings** (bottom of the sidebar): language (System, English, Türkçe) and appearance (System, Light, Dark), applied at once. Texts live in `App/Keepsort/Localizable.xcstrings`; see `docs/i18n/README.md`.
 
 The app's default work folder is inside its sandbox container, not the CLI's `~/Library/Application Support/keepsort/`. Pick a work folder in Setup to choose where the files live.
 
@@ -104,7 +105,7 @@ The app's default work folder is inside its sandbox container, not the CLI's `~/
 
 ## Privacy
 
-Runs locally and makes no network calls. The generated files contain your file names: `manifest.csv`, `plan.csv`, `moves.log`, `moves.undone-*.log` and `verify-report.csv`. They are git-ignored in this repository; do not publish them.
+Runs locally and makes no network calls. The generated files contain your file names: `manifest.csv`, `plan.csv`, `moves.log`, `moves.undone-*.log`, `moves.completed-*.log` and `verify-report.csv`. They are git-ignored in this repository; do not publish them.
 
 ## Contributing and design notes
 

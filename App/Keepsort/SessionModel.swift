@@ -1,6 +1,5 @@
 import Foundation
 import KeepsortCore
-import os
 
 enum Stage: String, CaseIterable, Identifiable {
     case setup, review, apply, verify
@@ -108,10 +107,7 @@ final class SessionModel: ObservableObject {
     /// is not blocked, and the folder choices are forgotten (the work folder is kept while it holds earlier runs).
     /// An interrupted run, or a log that cannot be matched to its plan, keeps its folders so it can be resumed or undone.
     func startFresh() {
-        Self.log.notice("startFresh begin work=\(self.effectiveWorkFolder.path, privacy: .public)")
-        defer { Self.log.notice("startFresh end") }
         guard let run = Workflow.openRunInfo(in: effectiveWorkFolder) else { forgetFolders(); return }
-        Self.log.notice("startFresh open run logged=\(run.logged) planned=\(run.planned ?? -1)")
         if run.isComplete, let archived = Workflow.archiveLog(in: effectiveWorkFolder) {
             rememberAccess(for: archived, inPlace: run.rootMode ?? rootMode)
             forgetFolders(); return
@@ -195,10 +191,7 @@ final class SessionModel: ObservableObject {
         }
     }
 
-    private static let log = Logger(subsystem: "keepsort", category: "folders")
-
     func choose(_ url: URL, for role: FolderRole) {
-        Self.log.notice("choose role=\(role.rawValue, privacy: .public) path=\(url.path, privacy: .public)")
         pickError = nil
         let started = url.startAccessingSecurityScopedResource()
         do {
@@ -218,7 +211,6 @@ final class SessionModel: ObservableObject {
             pickError = .key("pick.mismatch")
             return
         }
-        Self.log.notice("chosen role=\(role.rawValue, privacy: .public) source=\(self.source?.path ?? "-", privacy: .public) destination=\(self.destination?.path ?? "-", privacy: .public) work=\(self.workFolder?.path ?? "-", privacy: .public)")
         refreshRestore()
     }
 
