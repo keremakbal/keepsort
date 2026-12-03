@@ -27,10 +27,8 @@ struct SetupView: View {
                 }
                 .frame(maxWidth: 560)
                 Text(l.t("setup.optionsNote", l.t("setup.inPlace"))).font(.callout).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text(l.t("setup.optionsOther", l.t("setup.inPlace"))).font(.callout).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
                 FolderRow(title: l.t("setup.dest"), placeholder: l.t("setup.dest.placeholder"), chooseLabel: l.t("setup.choose"),
                           url: session.destination, message: session.message(for: .destination).map(l.setupIssue),
                           choose: { session.pickFolder(for: .destination) }, drop: { session.choose($0, for: .destination) })

@@ -37,7 +37,7 @@ struct SettingsView: View {
                 Text(l.t("appearance.dark")).tag(AppAppearance.dark)
             }
             Text(l.t("settings.note")).font(.callout).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: 360, height: 64, alignment: .topLeading)
         }
         .padding(20)
         .frame(width: 400)
