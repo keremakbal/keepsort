@@ -58,3 +58,48 @@ import Testing
         #expect(undone.skipped.contains { $0.kind == .sourceExists && $0.isConflict })
     }
 }
+
+@Suite struct ArchivedRunTests {
+    @Test func finishedRunsAreListedNewestFirstAndCanBeUndoneFromTheirArchive() throws {
+        let sb = try Sandbox(); defer { sb.cleanup() }
+        try sb.file("a.pdf", "one"); try sb.file("b.zip", "two")
+        _ = try Workflow.inventory(source: sb.source, outDir: sb.out, replace: false)
+        _ = try Workflow.plan(source: sb.source, dest: sb.dest, outDir: sb.out, replace: false)
+        _ = try Workflow.executeApply(try Workflow.prepareApply(planURL: nil, manifestURL: nil, outDir: sb.out, resume: false))
+        #expect(Workflow.archivedRuns(in: sb.out).isEmpty)
+        let archived = try #require(Workflow.archiveLog(in: sb.out))
+        #expect(!FileManager.default.fileExists(atPath: sb.out.appendingPathComponent("moves.log").path))
+        // An older archive, a junk file and an empty archive.
+        try FileManager.default.copyItem(at: archived, to: sb.out.appendingPathComponent("moves.completed-20200101T000000Z.log"))
+        try Data().write(to: sb.out.appendingPathComponent("moves.completed-20190101T000000Z.log"))
+        try Data("x".utf8).write(to: sb.out.appendingPathComponent("moves.completed-junk.log"))
+        let runs = Workflow.archivedRuns(in: sb.out)
+        #expect(runs.count == 2)
+        #expect(runs[0].logURL.lastPathComponent == archived.lastPathComponent)
+        #expect(runs[0].moves == 2)
+        #expect(runs[0].sourceFolder == sb.source.resolvingSymlinksInPath().path)
+        #expect(Workflow.archivedRuns(in: sb.out, limit: 1).count == 1)
+
+        let prepared = try Workflow.prepareUndo(logURL: runs[0].logURL, outDir: sb.out)
+        let result = try Workflow.executeUndo(prepared)
+        #expect(result.restored == 2)
+        #expect(result.renamedLog?.lastPathComponent.hasPrefix("moves.undone-") == true)
+        #expect(FileManager.default.fileExists(atPath: sb.source.appendingPathComponent("a.pdf").path))
+        #expect(Workflow.archivedRuns(in: sb.out).count == 1)
+    }
+
+    @Test func undoReportsAFileTheUserDeletedAsNotFoundAndRestoresTheRest() throws {
+        let sb = try Sandbox(); defer { sb.cleanup() }
+        try sb.file("a.pdf", "one"); try sb.file("b.zip", "two")
+        _ = try Workflow.inventory(source: sb.source, outDir: sb.out, replace: false)
+        let plan = try Workflow.plan(source: sb.source, dest: sb.dest, outDir: sb.out, replace: false).entries
+        _ = try Workflow.executeApply(try Workflow.prepareApply(planURL: nil, manifestURL: nil, outDir: sb.out, resume: false))
+        let gone = try #require(plan.first { $0.source.hasSuffix("a.pdf") })
+        try FileManager.default.removeItem(atPath: gone.destination)
+        let result = try Workflow.executeUndo(try Workflow.prepareUndo(logURL: nil, outDir: sb.out))
+        #expect(result.restored == 1)
+        #expect(result.skipped.count == 1 && result.skipped[0].kind == .destinationMissing && !result.skipped[0].isConflict)
+        #expect(!FileManager.default.fileExists(atPath: sb.source.appendingPathComponent("a.pdf").path))
+        #expect(FileManager.default.fileExists(atPath: sb.source.appendingPathComponent("b.zip").path))
+    }
+}

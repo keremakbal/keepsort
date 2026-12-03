@@ -50,6 +50,8 @@ final class SessionModel: ObservableObject {
     @Published private(set) var restore: SessionState = .fresh
     /// A move log with moves exists in the work folder: that run can still be undone.
     @Published private(set) var logPresent = false
+    /// Finished runs from earlier sessions in the work folder (log moved aside); only undo applies to them.
+    @Published private(set) var earlierRuns: [ArchivedRun] = []
 
     // Apply, verify, undo
     enum Busy: Equatable { case none, preparing, applying, verifying, undoing }
@@ -94,14 +96,17 @@ final class SessionModel: ObservableObject {
         startFresh()
     }
 
-    /// The app opens clean: only an interrupted run is carried over. A finished run's log is moved aside
-    /// (kept on disk, not deleted) so its traces are not shown and a new scan is not blocked.
+    /// The app opens clean. A finished run's log is moved aside (kept on disk, listed under earlier runs) so a new scan
+    /// is not blocked, and the folder choices are forgotten. An interrupted run, or a log that cannot be matched to
+    /// the remembered folders, keeps its folders so it can be resumed or undone.
     func startFresh() {
         refreshRestore()
         if case .applied(let logged, let planned) = restore, logged >= planned,
            Workflow.archiveLog(in: effectiveWorkFolder) != nil {
             refreshRestore()
         }
+        guard !logPresent else { return }
+        for role in FolderRole.allCases { reset(role) }
     }
 
     var effectiveWorkFolder: URL { workFolder ?? Workflow.defaultOutDirectory() }
@@ -139,7 +144,7 @@ final class SessionModel: ObservableObject {
         switch target {
         case .setup: return nil
         case .review, .apply: return hasPlan ? nil : .noPlan
-        case .verify: return hasLog ? nil : .nothingMoved
+        case .verify: return hasLog || !earlierRuns.isEmpty ? nil : .nothingMoved
         }
     }
 
@@ -199,6 +204,7 @@ final class SessionModel: ObservableObject {
     /// Compares what the work folder holds with the folders chosen now.
     func refreshRestore() {
         logPresent = Workflow.hasOpenRun(in: effectiveWorkFolder)
+        earlierRuns = Workflow.archivedRuns(in: effectiveWorkFolder)
         guard let source else { restore = .fresh; return }
         restore = Workflow.inspectSession(workFolder: effectiveWorkFolder, source: source,
                                           destination: destinationRoot, root: rootMode)

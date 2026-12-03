@@ -120,13 +120,15 @@ extension SessionModel {
 
     // MARK: undo
 
-    func prepareUndo() {
+    /// Undo the current run, or a finished run from `earlier`.
+    func prepareUndo(earlier: ArchivedRun? = nil) {
         guard busy == .none else { return }
+        let logURL = earlier?.logURL
         let work = effectiveWorkFolder
         clearRunMessages()
         busy = .preparing
         Task.detached { [weak self] in
-            let outcome = Result { try Workflow.prepareUndo(logURL: nil, outDir: work) }
+            let outcome = Result { try Workflow.prepareUndo(logURL: logURL, outDir: work) }
             await self?.finishPrepareUndo(outcome)
         }
     }

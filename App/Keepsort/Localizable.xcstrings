@@ -4307,13 +4307,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The destination is missing (already restored?)."
+            "value": "Not found where it was moved to (deleted, moved again or already restored?)."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hedef yok (zaten geri alınmış olabilir)."
+            "value": "Taşındığı yerde bulunamadı (silinmiş, yeniden taşınmış veya zaten geri alınmış olabilir)."
           }
         }
       }
@@ -4512,6 +4512,46 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "Geri alma: %lld taşıma ters sırada"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "undo.missing": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item was not found where it was moved to. It may have been deleted, moved again or already restored."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items were not found where they were moved to. They may have been deleted, moved again or already restored."
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld öğe taşındığı yerde bulunamadı. Silinmiş, yeniden taşınmış veya zaten geri alınmış olabilir."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld öğe taşındığı yerde bulunamadı. Silinmiş, yeniden taşınmış veya zaten geri alınmış olabilir."
                 }
               }
             }
@@ -4794,6 +4834,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "%2$lld öğenin %1$lld tanesi denetlendi."
+          }
+        }
+      }
+    },
+    "verify.earlier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earlier runs"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önceki çalıştırmalar"
+          }
+        }
+      }
+    },
+    "verify.earlierNote": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finished runs from earlier sessions, newest first. Only Undo is available for them."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önceki oturumlardan biten çalıştırmalar, en yenisi başta. Bunlar için yalnızca Geri al kullanılabilir."
           }
         }
       }

@@ -12,7 +12,7 @@ keepsort tidies an overgrown folder such as Downloads. It sorts files into categ
 ## Installing and first start
 There is no ready-made download yet. Build the app from source: open `App/Keepsort.xcodeproj` in Xcode and run the **Keepsort** scheme (macOS 13 or later). See the README for details. The app is sandboxed: it can only read and move in folders you choose, and it remembers your choices.
 
-On first start the **Setup** screen opens. The app always opens clean: it does not show earlier plans or finished moves, only a run that was interrupted (see "Interrupted runs"). Folder choices are remembered. Language and appearance are under **Settings** at the bottom left of the sidebar (also menu keepsort, Settings…, or ⌘,): **Language** is System, English or Türkçe, and **Appearance** is System, Light or Dark. Both change immediately.
+On first start the **Setup** screen opens. The app always opens clean: it does not show earlier plans or finished moves, only a run that was interrupted (see "Interrupted runs"). Folder choices are forgotten too, unless a run was interrupted. Language and appearance are under **Settings** at the bottom left of the sidebar (also menu keepsort, Settings…, or ⌘,): **Language** is System, English or Türkçe, and **Appearance** is System, Light or Dark. Both change immediately.
 
 ## Tidying a folder, step by step
 The sidebar lists the stages: **Setup**, **Review**, **Apply**, **Verify**. Review and Apply open after a scan; Verify opens after something has moved.
@@ -44,10 +44,10 @@ Open **Apply** and click **Apply…**. A summary shows the number of moves, the 
 Open **Verify** and click **Verify**. keepsort checks that every file is at its destination or still at the source, and that contents are unchanged. "Verify passed." means all is well. Otherwise the problems are listed, and the full list is in `verify-report.csv`.
 
 ### 5. Undo
-In **Verify**, click **Undo…**, type the number shown and click **Undo**. Everything moves back. If an item cannot go back (for example something with that name exists again), it is left alone, the log is kept and you are told which items. Fix the cause and run Undo again.
+In **Verify**, click **Undo…**, type the number shown and click **Undo**. Everything moves back. If an item cannot go back (for example something with that name exists again), it is left alone, the log is kept and you are told which items. A file you deleted or moved yourself cannot come back; the report lists it as not found where it was moved to, and the rest is restored. The earlier runs of the current **Work folder** are the ones listed. Fix the cause and run Undo again.
 
 ## Interrupted runs
-If a run stops (an error, a closed app, a power cut), every finished move is already logged. Start the app: Setup says "A previous run stopped after … moves". Click **Resume or Undo…** to open Apply. **Resume…** finishes the job; **Undo…** reverses what happened. Scanning is blocked until you finish or undo, so the log is never lost. A run that finished completely is not offered again after you quit: at the next start its log is renamed to `moves.completed-<time>.log` (kept, never deleted), so undo or verify a finished run before quitting.
+If a run stops (an error, a closed app, a power cut), every finished move is already logged. Start the app: Setup says "A previous run stopped after … moves". Click **Resume or Undo…** to open Apply. **Resume…** finishes the job; **Undo…** reverses what happened. Scanning is blocked until you finish or undo, so the log is never lost. A run that finished completely is not offered as current after you quit: at the next start its log is renamed to `moves.completed-<time>.log` (kept, never deleted) and listed under **Earlier runs** in **Verify** (newest 20, with date, number of items and source folder). There you can choose **Undo…** for any of them; verifying works only for the current run. Verify first if you want that check.
 
 ## In place or another folder
 - **Folders inside this folder** creates the category folders (`dmg`, `pkg`, `zip`, `doc`, `media`, `app`, `other`, `_duplicates`, `_secrets`) inside the folder. Only the top level is looked at. Hidden items, partial downloads and the category folders themselves stay where they are. No subfolders can be chosen in Review.

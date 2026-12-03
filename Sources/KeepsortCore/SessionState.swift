@@ -91,3 +91,38 @@ extension Workflow {
         return renameLog(out.appendingPathComponent(logName), prefix: "completed")
     }
 }
+
+/// A finished run whose log was moved aside by `archiveLog`. Only undo is possible: the manifest it needs for verify is
+/// replaced by later scans.
+public struct ArchivedRun: Sendable, Equatable, Identifiable {
+    public let logURL: URL
+    /// When the log was archived; falls back to the file's modification date.
+    public let date: Date
+    public let moves: Int
+    /// Folder the first moved item came from, and the folder it went to (for recognising the run).
+    public let sourceFolder: String?
+    public let destinationFolder: String?
+    public var id: String { logURL.path }
+}
+
+extension Workflow {
+    /// Read-only. Newest first, at most `limit` runs; unreadable or empty logs are left out.
+    public static func archivedRuns(in workFolder: URL, limit: Int = 20) -> [ArchivedRun] {
+        let out = PathUtil.resolvedLenient(workFolder)
+        let names = ((try? FileManager.default.contentsOfDirectory(atPath: out.path)) ?? [])
+            .filter { $0.hasPrefix("moves.completed-") && $0.hasSuffix(".log") }
+        let style = Date.ISO8601FormatStyle(dateSeparator: .omitted, timeSeparator: .omitted)
+        var runs: [ArchivedRun] = []
+        for name in names {
+            let url = out.appendingPathComponent(name)
+            guard let read = try? MoveLog.read(url), let first = read.entries.first else { continue }
+            let stamp = String(name.dropFirst("moves.completed-".count).dropLast(".log".count)).split(separator: "-").first.map(String.init) ?? ""
+            let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+            let date = (try? Date(stamp, strategy: style)) ?? modified ?? .distantPast
+            runs.append(ArchivedRun(logURL: url, date: date, moves: read.entries.count,
+                                    sourceFolder: URL(fileURLWithPath: first.source).deletingLastPathComponent().path,
+                                    destinationFolder: URL(fileURLWithPath: first.destination).deletingLastPathComponent().deletingLastPathComponent().path))
+        }
+        return Array(runs.sorted { ($0.date, $0.logURL.path) > ($1.date, $1.logURL.path) }.prefix(limit))
+    }
+}

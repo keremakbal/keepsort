@@ -48,14 +48,15 @@ final class SessionWiringTests: XCTestCase {
         XCTAssertNil(session.workFolder)
     }
 
-    func testChoicesSurviveARelaunch() throws {
+    func testChoicesAreForgottenOnRelaunchWhenNoRunIsOpen() throws {
         let src = try folder("src"), work = try folder("work")
         let first = SessionModel()
         first.choose(src, for: .source)
         first.choose(work, for: .work)
         let second = SessionModel()
-        XCTAssertEqual(second.source?.standardizedFileURL.path, src.standardizedFileURL.path)
-        XCTAssertEqual(second.workFolder?.standardizedFileURL.path, work.standardizedFileURL.path)
+        XCTAssertNil(second.source)
+        XCTAssertNil(second.workFolder)
+        XCTAssertNil(BookmarkStore.load(.source))
     }
 }
 
@@ -131,7 +132,12 @@ final class RunStateTests: XCTestCase {
         XCTAssertTrue(s.hasLog)
         s.startFresh()
         XCTAssertFalse(s.hasLog)
-        XCTAssertTrue(s.canScan)
+        XCTAssertNil(s.source); XCTAssertNil(s.destination); XCTAssertNil(s.workFolder)
+        XCTAssertNil(BookmarkStore.load(.source))
+        s.choose(run.work, for: .work)
+        XCTAssertEqual(s.earlierRuns.count, 1)
+        XCTAssertEqual(s.earlierRuns[0].moves, 2)
+        XCTAssertTrue(s.canOpen(.verify))
         XCTAssertTrue(en.footer(s.footerState).hasPrefix("Dry run"))
         let names = try FileManager.default.contentsOfDirectory(atPath: run.work.path)
         XCTAssertFalse(names.contains("moves.log"))
@@ -152,6 +158,24 @@ final class RunStateTests: XCTestCase {
         t.startFresh()
         XCTAssertTrue(t.hasLog)
         XCTAssertTrue(t.isResume, "\(t.restore)")
+        XCTAssertEqual(t.source?.standardizedFileURL.path, src2.standardizedFileURL.path, "an interrupted run keeps its folders")
+    }
+
+    func testAnEarlierRunCanBeUndoneFromTheList() async throws {
+        let run = try appliedRun()
+        let s = session(run.src, run.dest, run.work)
+        s.startFresh()
+        s.choose(run.work, for: .work)
+        let earlier = try XCTUnwrap(s.earlierRuns.first)
+        s.prepareUndo(earlier: earlier)
+        for _ in 0..<100 where s.preparedUndo == nil { try await Task.sleep(nanoseconds: 50_000_000) }
+        let prepared = try XCTUnwrap(s.preparedUndo)
+        XCTAssertEqual(prepared.count, 2)
+        s.confirmUndo(typed: "2")
+        for _ in 0..<100 where s.undoResult == nil { try await Task.sleep(nanoseconds: 50_000_000) }
+        XCTAssertEqual(s.undoResult?.restored, 2)
+        XCTAssertTrue(s.earlierRuns.isEmpty)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: run.src.appendingPathComponent("a.pdf").path))
     }
 
     func testFreshSessionShowsTheDryRunLine() throws {

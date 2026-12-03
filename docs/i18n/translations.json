@@ -1390,8 +1390,8 @@
     },
     "uk.destMissing": {
       "where": "why an item could not be restored",
-      "en": "The destination is missing (already restored?).",
-      "tr": "Hedef yok (zaten geri alınmış olabilir)."
+      "en": "Not found where it was moved to (deleted, moved again or already restored?).",
+      "tr": "Taşındığı yerde bulunamadı (silinmiş, yeniden taşınmış veya zaten geri alınmış olabilir)."
     },
     "uk.failed": {
       "where": "why an item could not be restored",
@@ -1454,6 +1454,20 @@
       },
       "tr": {
         "other": "Geri alma: %lld taşıma ters sırada"
+      },
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "undo.missing": {
+      "where": "Undo sheet and report",
+      "plural": true,
+      "en": {
+        "one": "%lld item was not found where it was moved to. It may have been deleted, moved again or already restored.",
+        "other": "%lld items were not found where they were moved to. They may have been deleted, moved again or already restored."
+      },
+      "tr": {
+        "other": "%lld öğe taşındığı yerde bulunamadı. Silinmiş, yeniden taşınmış veya zaten geri alınmış olabilir."
       },
       "placeholders": [
         "%lld"
@@ -1546,6 +1560,16 @@
         "%1$lld",
         "%2$lld"
       ]
+    },
+    "verify.earlier": {
+      "where": "Verify screen",
+      "en": "Earlier runs",
+      "tr": "Önceki çalıştırmalar"
+    },
+    "verify.earlierNote": {
+      "where": "Verify screen",
+      "en": "Finished runs from earlier sessions, newest first. Only Undo is available for them.",
+      "tr": "Önceki oturumlardan biten çalıştırmalar, en yenisi başta. Bunlar için yalnızca Geri al kullanılabilir."
     },
     "verify.failed": {
       "where": "Verify screen",

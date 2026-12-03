@@ -124,6 +124,7 @@ struct VerifyView: View {
             if let e = session.runError { Label(l.render(e), systemImage: "exclamationmark.triangle") }
             if let v = session.verifyResult { verifyReport(v, l) }
             if let u = session.undoResult { undoReport(u, l) }
+            if !session.earlierRuns.isEmpty { earlierRuns(l) }
             Spacer()
         }
         .padding(20)
@@ -153,12 +154,42 @@ struct VerifyView: View {
         }
     }
 
+    private func earlierRuns(_ l: Strings) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(l.t("verify.earlier")).font(.headline)
+            Text(l.t("verify.earlierNote")).font(.callout).foregroundStyle(.secondary)
+            List(session.earlierRuns) { run in
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: "\(run.date.formatted(.dateTime.locale(l.locale).year().month().day().hour().minute())) · \(l.t("group.count", run.moves))")
+                        if let folder = run.sourceFolder {
+                            Text(verbatim: folder).font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                        }
+                    }
+                    Spacer()
+                    Button(l.t("undo.button")) { session.prepareUndo(earlier: run) }.disabled(session.busy != .none)
+                }
+            }
+            .frame(minHeight: 100, maxHeight: 220)
+        }
+    }
+
     private func undoReport(_ u: UndoResult, _ l: Strings) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(l.t("undo.restored", u.restored), systemImage: "arrow.uturn.backward.circle").font(.headline)
             let conflicts = u.skipped.filter(\.isConflict)
+            let missing = u.skipped.filter { !$0.isConflict }
+            if !missing.isEmpty {
+                Text(l.t("undo.missing", missing.count))
+                List(Array(missing.enumerated()), id: \.offset) { _, c in
+                    Text(verbatim: c.entry.destination).font(.callout).lineLimit(2).truncationMode(.middle)
+                }
+                .frame(minHeight: 60, maxHeight: 140)
+            }
             if conflicts.isEmpty {
-                Text(u.renamedLog != nil ? l.t("undo.allBack") : l.t("undo.nothing")).foregroundStyle(.secondary)
+                if missing.isEmpty {
+                    Text(u.renamedLog != nil ? l.t("undo.allBack") : l.t("undo.nothing")).foregroundStyle(.secondary)
+                }
             } else {
                 Text(l.t("undo.conflicts", conflicts.count))
                 List(Array(conflicts.enumerated()), id: \.offset) { _, c in
