@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject private var session: SessionModel
     @EnvironmentObject private var localizer: Localizer
+    @State private var showSettings = false
 
     var body: some View {
         let l = localizer.strings
@@ -20,10 +21,24 @@ struct ContentView: View {
                 }
             }
             .navigationSplitViewColumnWidth(min: 160, ideal: 180, max: 220)
+            .safeAreaInset(edge: .bottom, spacing: 0) { settingsButton(l) }
         } detail: {
             detail
                 .safeAreaInset(edge: .bottom, spacing: 0) { footer(l) }
         }
+    }
+
+    private func settingsButton(_ l: Strings) -> some View {
+        HStack {
+            Button { showSettings.toggle() } label: { Label(l.t("settings.title"), systemImage: "gearshape") }
+                .buttonStyle(.borderless)
+                .popover(isPresented: $showSettings, arrowEdge: .trailing) {
+                    SettingsView().environmentObject(localizer)
+                }
+            Spacer()
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
     }
 
     private var stageSelection: Binding<Stage?> {
