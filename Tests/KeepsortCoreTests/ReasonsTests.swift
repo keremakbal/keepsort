@@ -123,3 +123,22 @@ import Testing
         #expect(done.isComplete && done.logged == 2)
     }
 }
+
+@Suite struct KeepInPlaceTests {
+    @Test func aRowKeptInPlaceIsSkippedAndNothingIsMovedForIt() throws {
+        let sb = try Sandbox(); defer { sb.cleanup() }
+        try sb.file("a.pdf", "one"); try sb.file("b.zip", "two")
+        _ = try Workflow.inventory(source: sb.source, outDir: sb.out, replace: false)
+        var rows = try Workflow.plan(source: sb.source, dest: sb.dest, outDir: sb.out, replace: false).entries
+        let i = try #require(rows.firstIndex { $0.source.hasSuffix("a.pdf") })
+        rows[i] = PlanEdit.keepInPlace(rows[i])
+        #expect(rows[i].rule == .skipped && rows[i].destination.isEmpty && rows[i].reasons == [.skipped(.keptByUser)] && rows[i].needsAttention)
+        try PlanEdit.save(rows, outDir: sb.out)
+        let validator = try PlanValidator(manifestURL: sb.out.appendingPathComponent(Workflow.manifestName))
+        #expect(validator.problems(for: rows).isEmpty)
+        let result = try Workflow.executeApply(try Workflow.prepareApply(planURL: nil, manifestURL: nil, outDir: sb.out, resume: false))
+        #expect(result.moved == 1)
+        #expect(FileManager.default.fileExists(atPath: sb.source.appendingPathComponent("a.pdf").path))
+        #expect(!FileManager.default.fileExists(atPath: sb.source.appendingPathComponent("b.zip").path))
+    }
+}

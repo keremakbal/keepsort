@@ -7,6 +7,8 @@ public enum SkipReason: Equatable, Sendable {
     case symlink, notRegularFile, cannotRead, cannotListFolder, cannotStat
     case excluded, modifiedTimeUnknown, newerThan(days: Int)
     case reservedFolder, hidden, partialDownload
+    /// The user chose to leave this item where it is.
+    case keptByUser
     case other
 }
 
@@ -65,6 +67,7 @@ extension PlanEntry {
         case "reserved category folder": return .reservedFolder
         case "hidden": return .hidden
         case "partial download": return .partialDownload
+        case PlanEdit.keptInPlaceNote: return .keptByUser
         default:
             if n.hasPrefix("newer than "), let days = Int(n.dropFirst("newer than ".count).split(separator: " ").first ?? "") {
                 return .newerThan(days: days)

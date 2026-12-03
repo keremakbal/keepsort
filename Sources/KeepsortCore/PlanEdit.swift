@@ -33,6 +33,18 @@ public enum PlanEdit {
         return url.appendingPathComponent(URL(fileURLWithPath: row.destination).lastPathComponent).path
     }
 
+    /// The note of a row the user chose to leave in place (written without the "skipped: " prefix, as Core does).
+    public static let keptInPlaceNote = "kept in place by user"
+
+    /// The row as a skipped one: it stays where it is and nothing is moved for it.
+    public static func keepInPlace(_ row: PlanEntry) -> PlanEntry {
+        var out = row
+        out.rule = .skipped
+        out.destination = ""
+        out.note = "skipped: " + keptInPlaceNote
+        return out
+    }
+
     /// Persists edited rows. The work folder lock is held for the write; a run in progress blocks it.
     public static func save(_ rows: [PlanEntry], outDir: URL) throws {
         let out = PathUtil.resolvedLenient(outDir)
