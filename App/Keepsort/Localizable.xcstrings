@@ -149,7 +149,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu çalıştırma tamamlandı. Doğrulanabilir veya geri alınabilir."
+            "value": "İşlem tamamlandı. Sonraki adım: doğrulama ya da geri alma."
           }
         }
       }
@@ -211,13 +211,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moved %1$@ (%2$@)."
+            "value": "Done: %1$@ (%2$@)."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ taşındı (%2$@)."
+            "value": "Tamamlandı: %1$@ (%2$@)."
           }
         }
       }
@@ -275,7 +275,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Henüz plan yok. Önce bir klasörün taranması gerekir."
+            "value": "Henüz plan yok. Önce bir klasörü tarayın."
           }
         }
       }
@@ -309,7 +309,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$lld taşımanın %1$lld tanesi yapıldı."
+            "value": "%1$lld / %2$lld taşıma tamamlandı."
           }
         }
       }
@@ -343,7 +343,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zaten yapılan: %1$lld. Kurtarılan (taşındı ama günlüğe yazılmadı): %2$lld. Atlanan satır: %3$lld."
+            "value": "Önceden tamamlanan: %1$lld. Kurtarılan (taşınmış ama kayda yazılmamış): %2$lld. Atlanan satır: %3$lld."
           }
         }
       }
@@ -377,7 +377,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Durdurma, taşımalar arasında etkili olur. Şimdiye kadar taşınan her şey günlükte kalır; sürdürülebilir veya geri alınabilir."
+            "value": "Durdurma, iki taşıma arasında devreye girer. Şimdiye kadar taşınan her şey kayıtta kalır; işlem sürdürülebilir veya geri alınabilir."
           }
         }
       }
@@ -409,13 +409,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld taşımadan sonra durduruldu. Bitirmek için sürdürülebilir veya geri alınabilir."
+                  "value": "%lld taşımadan sonra durduruldu. İşlem sürdürülebilir veya geri alınabilir."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld taşımadan sonra durduruldu. Bitirmek için sürdürülebilir veya geri alınabilir."
+                  "value": "%lld taşımadan sonra durduruldu. İşlem sürdürülebilir veya geri alınabilir."
                 }
               }
             }
@@ -452,7 +452,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hiçbir şey silinmez veya üzerine yazılmaz. Onaylamak için %lld yazılması gerekir."
+            "value": "Hiçbir şey silinmez veya üzerine yazılmaz. Onaylamak için %lld yazın."
           }
         }
       }
@@ -469,7 +469,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu çalıştırma zaten uygulandı. Doğrulanabilir veya geri alınabilir."
+            "value": "Bu işlem zaten uygulandı. Doğrulama ya da geri alma yapılabilir."
           }
         }
       }
@@ -503,7 +503,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Önce İnceleme'de giderilmesi gerekir."
+            "value": "Önce İnceleme'de giderin."
           }
         }
       }
@@ -535,13 +535,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Genel planda %lld sorun var."
+                  "value": "Planın geneliyle ilgili %lld sorun var."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Genel planda %lld sorun var."
+                  "value": "Planın geneliyle ilgili %lld sorun var."
                 }
               }
             }
@@ -670,7 +670,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seçimde farklı klasörlere gidebilen öğeler var. Bunların ayrı ayrı seçilmesi gerekir."
+            "value": "Seçimde farklı klasörlere gidebilen öğeler var. Bunları ayrı ayrı seçin."
           }
         }
       }
@@ -745,7 +745,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gideceği yer"
+            "value": "Hedef"
           }
         }
       }
@@ -847,7 +847,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Önerilene dön"
+            "value": "Önerilen hedefe dön"
           }
         }
       }
@@ -966,7 +966,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zaten bir taşıma günlüğü var. O çalıştırmanın sürdürülmesi veya önce geri alınması gerekir."
+            "value": "Zaten bir taşıma kaydı var. Önce o işlemi sürdürün veya geri alın."
           }
         }
       }
@@ -983,7 +983,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taşıma günlüğü geçersiz."
+            "value": "Taşıma kaydı geçersiz."
           }
         }
       }
@@ -1000,7 +1000,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taşıma günlüğü yok."
+            "value": "Taşıma kaydı yok."
           }
         }
       }
@@ -1017,7 +1017,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taşıma günlüğü yazılamıyor."
+            "value": "Taşıma kaydı yazılamıyor."
           }
         }
       }
@@ -1034,7 +1034,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tarama sonuçları geçersiz. Yeniden taranması gerekir."
+            "value": "Tarama sonuçları geçersiz. Yeniden tarayın."
           }
         }
       }
@@ -1051,7 +1051,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tarama sonuçları yok. Önce klasörün taranması gerekir."
+            "value": "Tarama sonuçları yok. Önce klasörü tarayın."
           }
         }
       }
@@ -1068,7 +1068,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tarama sonuçları farklı bir kipte oluşturulmuş. Yeniden taranması gerekir."
+            "value": "Tarama sonuçları farklı bir düzenleme biçimiyle oluşturulmuş. Yeniden tarayın."
           }
         }
       }
@@ -1085,7 +1085,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir taşıma başarısız oldu: %@. Nedeni giderildikten sonra sürdürülebilir."
+            "value": "Bir taşıma başarısız oldu: %@. Nedeni giderip işlemi sürdürün."
           }
         }
       }
@@ -1119,7 +1119,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çalışma klasöründe taşıma içeren bir günlük var. Önce geri alınması veya başka bir çalışma klasörü seçilmesi gerekir."
+            "value": "Çalışma klasöründe taşıma içeren bir kayıt var. Önce o işlemi geri alın ya da başka bir çalışma klasörü seçin."
           }
         }
       }
@@ -1136,7 +1136,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çıktı zaten var: %@"
+            "value": "Dosya zaten var: %@"
           }
         }
       }
@@ -1153,7 +1153,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plan geçersiz. Yeniden taranması gerekir."
+            "value": "Plan geçersiz. Yeniden tarayın."
           }
         }
       }
@@ -1170,7 +1170,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plan yok. Önce klasörün taranması gerekir."
+            "value": "Plan yok. Önce klasörü tarayın."
           }
         }
       }
@@ -1187,7 +1187,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir kategori adı gerçek bir klasör değil: %@. Yeniden adlandırılması veya kaldırılması gerekir."
+            "value": "Bir kategori adı gerçek bir klasör değil: %@. Adını değiştirin veya kaldırın, sonra yeniden deneyin."
           }
         }
       }
@@ -1204,7 +1204,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu çalışma klasöründe zaten açık bir çalıştırma var."
+            "value": "Bu çalışma klasöründe zaten açık bir işlem var."
           }
         }
       }
@@ -1221,7 +1221,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klasör taramadan sonra değişmiş (eksik: %@). Yeniden taranması gerekir."
+            "value": "Klasör taramadan sonra değişmiş (eksik: %@). Yeniden tarayın."
           }
         }
       }
@@ -1253,13 +1253,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Plan artık klasörlerle uyuşmuyor (%lld sorun). Hiçbir şey taşınmadı. Yeniden taranması gerekir."
+                  "value": "Plan artık klasörlerle uyuşmuyor (%lld sorun). Hiçbir şey taşınmadı. Yeniden tarayın."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Plan artık klasörlerle uyuşmuyor (%lld sorun). Hiçbir şey taşınmadı. Yeniden taranması gerekir."
+                  "value": "Plan artık klasörlerle uyuşmuyor (%lld sorun). Hiçbir şey taşınmadı. Yeniden tarayın."
                 }
               }
             }
@@ -1313,7 +1313,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Göz atılması gerekenler"
+            "value": "İncelenmesi gerekenler"
           }
         }
       }
@@ -1381,7 +1381,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gizli dosyalar"
+            "value": "Hassas dosyalar"
           }
         }
       }
@@ -1415,7 +1415,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Önceki bir çalıştırma hâlâ geri alınabilir."
+            "value": "Önceki bir işlem hâlâ geri alınabilir."
           }
         }
       }
@@ -1447,13 +1447,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld dosya taşındı."
+                  "value": "%lld öğe taşındı."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld dosya taşındı."
+                  "value": "%lld öğe taşındı."
                 }
               }
             }
@@ -1473,7 +1473,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dosyalar taşınıyor."
+            "value": "Öğeler taşınıyor."
           }
         }
       }
@@ -1490,7 +1490,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dosyalar geri taşınıyor."
+            "value": "Öğeler geri taşınıyor."
           }
         }
       }
@@ -1575,7 +1575,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geri alma kullanılabilir."
+            "value": "Geri alınabilir."
           }
         }
       }
@@ -1626,7 +1626,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Göz atılması gerekenler"
+            "value": "İncelenmesi gerekenler"
           }
         }
       }
@@ -1769,7 +1769,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gizli dosyalar"
+            "value": "Hassas dosyalar"
           }
         }
       }
@@ -1786,7 +1786,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seçili öğelerin gideceği yeri değiştir"
+            "value": "Seçili öğelerin hedefini değiştir"
           }
         }
       }
@@ -1803,7 +1803,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dikkat gerektirene göre grupla"
+            "value": "İncelenmesi gerekenlere göre grupla"
           }
         }
       }
@@ -1871,7 +1871,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gideceği yer"
+            "value": "Hedef"
           }
         }
       }
@@ -1888,7 +1888,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Özet"
+            "value": "Parmak izi"
           }
         }
       }
@@ -1946,7 +1946,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "yok"
+            "value": "Yok"
           }
         }
       }
@@ -1963,7 +1963,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yol"
+            "value": "Konum"
           }
         }
       }
@@ -1980,7 +1980,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ayrıntıları görmek için bir öğe seçilmeli."
+            "value": "Ayrıntıları görmek için bir öğe seçin."
           }
         }
       }
@@ -2048,7 +2048,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hedef, düzenlenen klasörün içinde olamaz. Başka bir klasör seçilmeli."
+            "value": "Hedef, düzenlenen klasörün içinde olamaz. Başka bir klasör seçin."
           }
         }
       }
@@ -2065,7 +2065,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hedef farklı bir diskte. Kaynakla aynı diskte bir klasör seçilmeli."
+            "value": "Hedef farklı bir diskte. Kaynakla aynı diskteki bir klasörü seçin."
           }
         }
       }
@@ -2082,7 +2082,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Düzenlenecek klasör okunamıyor. Klasörün yeniden seçilmesi gerekir."
+            "value": "Düzenlenecek klasör okunamıyor. Yeniden seçin."
           }
         }
       }
@@ -2099,7 +2099,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çalışma klasörü, düzenlenen klasörün içinde olamaz. Başka bir klasör seçilmeli."
+            "value": "Çalışma klasörü, düzenlenen klasörün içinde olamaz. Başka bir klasör seçin."
           }
         }
       }
@@ -2167,7 +2167,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ayrılan dosyaların taşınacağı klasör seçilmeli"
+            "value": "Ayrılan dosyaların taşınacağı klasörü seçin"
           }
         }
       }
@@ -2201,7 +2201,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Düzenlenecek klasör seçilmeli"
+            "value": "Düzenlenecek klasörü seçin"
           }
         }
       }
@@ -2218,7 +2218,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çalışma klasörü seçilmeli"
+            "value": "Çalışma klasörünü seçin"
           }
         }
       }
@@ -2235,7 +2235,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "keepsort bu klasörü kullanamadı. Klasörün yeniden seçilmesi gerekir."
+            "value": "keepsort bu klasörü kullanamadı. Yeniden seçin."
           }
         }
       }
@@ -2252,7 +2252,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "keepsort bu klasöre erişimi koruyamadı. Klasörün yeniden seçilmesi gerekir."
+            "value": "keepsort bu klasöre erişimi koruyamadı. Yeniden seçin."
           }
         }
       }
@@ -2269,7 +2269,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seçilen öğe bir klasör değil."
+            "value": "Seçilen öğe bir klasör değil. Bir klasör seçin."
           }
         }
       }
@@ -2337,7 +2337,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaynak yok ve hedef manifestle uyuşmuyor."
+            "value": "Kaynak yok ve hedef tarama listesiyle uyuşmuyor."
           }
         }
       }
@@ -2388,7 +2388,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Günlüğe göre öğe plandakinden farklı bir hedefe gitmiş."
+            "value": "Kayda göre öğe plandakinden farklı bir hedefe taşınmış."
           }
         }
       }
@@ -2405,7 +2405,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manifest bunu atlanmış olarak işaretlemiş (%@)."
+            "value": "Tarama listesinde atlanmış olarak işaretli (%@)."
           }
         }
       }
@@ -2473,7 +2473,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaynak ve hedef mutlak yol olmalı."
+            "value": "Kaynak ve hedef tam yol olmalı."
           }
         }
       }
@@ -2490,7 +2490,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manifestte yok."
+            "value": "Tarama listesinde yok."
           }
         }
       }
@@ -2524,7 +2524,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hedefin üst öğesi bir klasör değil: %@"
+            "value": "Hedefin bulunacağı üst konum bir klasör değil: %@"
           }
         }
       }
@@ -2660,7 +2660,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kimlik bilgisi gibi dosyalar içeriyor"
+            "value": "Kimlik bilgisi veya anahtar gibi dosyalar içeriyor"
           }
         }
       }
@@ -2677,7 +2677,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kimlik bilgisi gibi içerik barındırıyor"
+            "value": "İçeriği kimlik bilgisi gibi görünüyor"
           }
         }
       }
@@ -2828,13 +2828,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Önceki bir çalıştırma %lld dosya taşıdı. Yeniden taramadan önce doğrulanması veya geri alınması gerekir."
+                  "value": "Önceki bir işlemde %lld öğe taşındı. Yeniden taramadan önce doğrulayın veya geri alın."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Önceki bir çalıştırma %lld dosya taşıdı. Yeniden taramadan önce doğrulanması veya geri alınması gerekir."
+                  "value": "Önceki bir işlemde %lld öğe taşındı. Yeniden taramadan önce doğrulayın veya geri alın."
                 }
               }
             }
@@ -2871,7 +2871,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Önceki bir çalıştırma %2$lld taşımanın %1$lld tanesinden sonra durdu. Yeniden taramadan önce sürdürülmesi veya geri alınması gerekir."
+            "value": "Önceki bir işlem, %2$lld taşımadan %1$lld tanesi tamamlandıktan sonra durdu. Yeniden taramadan önce sürdürün veya geri alın."
           }
         }
       }
@@ -2888,7 +2888,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çalışma klasöründe başka bir çalıştırmaya ait taşıma günlüğü var. %@ Taramadan önce geri alınması gerekir; tarama, doğrulamanın ve sürdürmenin ihtiyaç duyduğu manifest ile planın yerine geçer."
+            "value": "Çalışma klasöründe başka bir işleme ait taşıma kaydı var. %@ Taramadan önce geri alın: tarama, doğrulamanın ve sürdürmenin ihtiyaç duyduğu tarama listesini ve planı değiştirir."
           }
         }
       }
@@ -2956,7 +2956,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu çalıştırma sürdürülsün mü?"
+            "value": "Bu işlem sürdürülsün mü?"
           }
         }
       }
@@ -3228,7 +3228,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Başka bir klasör"
+            "value": "Başka bir klasöre"
           }
         }
       }
@@ -3296,7 +3296,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Devam etmek için klasörlerin seçilmesi gerekir."
+            "value": "Devam etmek için klasörleri seçin."
           }
         }
       }
@@ -3330,7 +3330,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taşınacak yer seçilmedi"
+            "value": "Hedef klasörü seçin"
           }
         }
       }
@@ -3347,7 +3347,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dosyalar bu diskte kalır. Taşıma anlık yeniden adlandırmadır, kopyalama değil."
+            "value": "Dosyalar bu diskte kalır. Taşıma anında olur, dosyalar kopyalanmaz."
           }
         }
       }
@@ -3364,7 +3364,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aynı disk: evet. Taşıma anlık yeniden adlandırmadır, kopyalama değil."
+            "value": "Aynı disk: evet. Taşıma anında olur, dosyalar kopyalanmaz."
           }
         }
       }
@@ -3381,7 +3381,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dışarıda bırakılacak adlar (virgülle ayrılmış)"
+            "value": "Hariç tutulacak adlar (virgülle ayırın)"
           }
         }
       }
@@ -3398,7 +3398,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taramak için yukarıdaki sorunların giderilmesi gerekir."
+            "value": "Taramak için yukarıdaki sorunları giderin."
           }
         }
       }
@@ -3415,7 +3415,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu klasörün içinde alt klasörler"
+            "value": "Bu klasörün içine"
           }
         }
       }
@@ -3432,7 +3432,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yalnızca şundan eski öğeler (gün)"
+            "value": "Şundan eski öğeler (gün sayısı)"
           }
         }
       }
@@ -3541,7 +3541,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Düzenleme biçimi"
+            "value": "Ayırma yeri"
           }
         }
       }
@@ -3575,7 +3575,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Düzenlenecek klasör seçilmedi"
+            "value": "Düzenlenecek klasörü seçin"
           }
         }
       }
@@ -3711,7 +3711,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atlandı: seçenekle dışarıda bırakıldı"
+            "value": "Atlandı: hariç tutuldu"
           }
         }
       }
@@ -3777,13 +3777,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Atlandı: %lld günden daha yakın zamanda değiştirilmiş"
+                  "value": "Atlandı: son %lld gün içinde değiştirilmiş"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Atlandı: %lld günden daha yakın zamanda değiştirilmiş"
+                  "value": "Atlandı: son %lld gün içinde değiştirilmiş"
                 }
               }
             }
@@ -3888,7 +3888,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gideceği yer"
+            "value": "Hedef"
           }
         }
       }
@@ -3956,7 +3956,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Henüz plan yok. Önce bir klasörün taranması gerekir."
+            "value": "Henüz plan yok. Önce bir klasörü tarayın."
           }
         }
       }
@@ -4058,7 +4058,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uygulamaya hazır. Kenar çubuğunda Uygula'ya geçilebilir."
+            "value": "Uygulamaya hazır. Kenar çubuğundan Uygula'yı açın."
           }
         }
       }
@@ -4143,7 +4143,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir klasör adı girilmesi gerekir."
+            "value": "Bir klasör adı girin."
           }
         }
       }
@@ -4194,7 +4194,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu ad ayrılmış."
+            "value": "Bu ad ayrılmış olduğu için kullanılamaz."
           }
         }
       }
@@ -4347,7 +4347,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaynakta aynı adlı bir öğe yeniden oluşmuş."
+            "value": "Kaynakta aynı adlı bir öğe var."
           }
         }
       }
@@ -4381,7 +4381,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her şey yerine döndü. Yeniden taranabilir."
+            "value": "Her şey yerine döndü. Yeniden tarama yapılabilir."
           }
         }
       }
@@ -4464,13 +4464,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld öğe geri alınamadı. Olduğu gibi bırakıldı ve günlük korundu."
+                  "value": "%lld öğe geri alınamadı. Olduğu gibi bırakıldı ve kayıt korundu."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld öğe geri alınamadı. Olduğu gibi bırakıldı ve günlük korundu."
+                  "value": "%lld öğe geri alınamadı. Olduğu gibi bırakıldı ve kayıt korundu."
                 }
               }
             }
@@ -4505,13 +4505,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Geri alma: %lld taşıma ters sırada"
+                  "value": "Geri alma: %lld taşıma, ters sırayla"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Geri alma: %lld taşıma ters sırada"
+                  "value": "Geri alma: %lld taşıma, ters sırayla"
                 }
               }
             }
@@ -4603,13 +4603,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld dosya geri alındı."
+                  "value": "%lld öğe geri alındı."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld dosya geri alındı."
+                  "value": "%lld öğe geri alındı."
                 }
               }
             }
@@ -4629,7 +4629,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Günlüğün son satırı yarım; yok sayılır."
+            "value": "Kaydın son satırı yarım; yok sayılır."
           }
         }
       }
@@ -4646,7 +4646,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Önceki çalıştırma farklı bir hedef klasör kullandı."
+            "value": "Önceki işlem farklı bir hedef klasör kullandı."
           }
         }
       }
@@ -4663,7 +4663,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Önceki çalıştırma farklı bir kaynak klasör kullandı."
+            "value": "Önceki işlem farklı bir kaynak klasör kullandı."
           }
         }
       }
@@ -4680,7 +4680,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Önceki çalıştırmada bu klasörde olmayan öğeler vardı."
+            "value": "Önceki işlemde listelenen bazı öğeler bu klasörde yok."
           }
         }
       }
@@ -4697,7 +4697,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taşıma günlüğü önceki plana ait değil."
+            "value": "Taşıma kaydı önceki plana ait değil."
           }
         }
       }
@@ -4714,7 +4714,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Önceki çalıştırmanın taşıma günlüğü okunamıyor."
+            "value": "Önceki işlemin taşıma kaydı okunamıyor."
           }
         }
       }
@@ -4731,7 +4731,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Planı olmayan bir taşıma günlüğü var."
+            "value": "Planı olmayan bir taşıma kaydı var."
           }
         }
       }
@@ -4748,7 +4748,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Önceki çalıştırmanın manifesti eksik veya okunamıyor."
+            "value": "Önceki işlemin tarama listesi eksik veya okunamıyor."
           }
         }
       }
@@ -4765,7 +4765,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Önceki çalıştırmanın planı okunamıyor."
+            "value": "Önceki işlemin planı okunamıyor."
           }
         }
       }
@@ -4782,7 +4782,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Önceki çalıştırma bir klasörü yerinde düzenledi."
+            "value": "Önceki işlem bir klasörü yerinde düzenledi."
           }
         }
       }
@@ -4799,7 +4799,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Önceki çalıştırma yerinde düzenleme yapmadı."
+            "value": "Önceki işlem yerinde düzenleme yapmadı."
           }
         }
       }
@@ -4833,7 +4833,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$lld öğenin %1$lld tanesi denetlendi."
+            "value": "%1$lld / %2$lld öğe denetlendi."
           }
         }
       }
@@ -4849,7 +4849,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Önceki çalıştırmalar"
+            "value": "Önceki işlemler"
           }
         }
       }
@@ -4865,7 +4865,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Önceki oturumlardan biten çalıştırmalar, en yenisi başta. Bunlar için yalnızca Geri al kullanılabilir."
+            "value": "Önceki oturumlardan tamamlanan işlemler, en yenisi başta. Bunlar için yalnızca Geri al kullanılabilir."
           }
         }
       }
@@ -4899,7 +4899,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hedefte: %1$lld. Özeti alınan: %2$lld."
+            "value": "Hedefte: %1$lld. İçeriği denetlenen: %2$lld."
           }
         }
       }
@@ -4916,7 +4916,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manifest öğeleri: %1$lld. Günlüğe yazılan taşıma: %2$lld."
+            "value": "Tarama listesindeki öğe: %1$lld. Kayıtlı taşıma: %2$lld."
           }
         }
       }
@@ -4933,7 +4933,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaynakta fazladan (manifestte yok): %lld"
+            "value": "Kaynakta fazladan (tarama listesinde yok): %lld"
           }
         }
       }
@@ -5001,7 +5001,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sayılar tutuyor: hayır"
+            "value": "Sayılar uyuşuyor: hayır"
           }
         }
       }
@@ -5018,7 +5018,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sayılar tutuyor: evet"
+            "value": "Sayılar uyuşuyor: evet"
           }
         }
       }
@@ -5120,7 +5120,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaynakta var, manifestte yok."
+            "value": "Kaynakta var, tarama listesinde yok."
           }
         }
       }
@@ -5171,7 +5171,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tür manifestten farklı."
+            "value": "Tür, tarama listesindekinden farklı."
           }
         }
       }
@@ -5188,7 +5188,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Günlükteki özet manifestten farklı."
+            "value": "Kayıttaki parmak izi tarama listesinden farklı."
           }
         }
       }
@@ -5222,7 +5222,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Günlükteki taşıma manifestte yok."
+            "value": "Kayıtlı taşıma tarama listesinde yok."
           }
         }
       }

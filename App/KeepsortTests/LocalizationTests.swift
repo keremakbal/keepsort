@@ -90,17 +90,17 @@ final class LocalizationTests: XCTestCase {
 
     func testNumbersStaySingularInTurkishAndEnglishPluralsWork() {
         let tr = Strings(language: .tr), en = Strings(language: .en)
-        XCTAssertEqual(tr.t("footer.moved", 1), "1 dosya taşındı.")
-        XCTAssertEqual(tr.t("footer.moved", 3), "3 dosya taşındı.")
+        XCTAssertEqual(tr.t("footer.moved", 1), "1 öğe taşındı.")
+        XCTAssertEqual(tr.t("footer.moved", 3), "3 öğe taşındı.")
         XCTAssertEqual(en.t("footer.moved", 1), "Moved 1 item.")
         XCTAssertEqual(en.t("footer.moved", 3), "Moved 3 items.")
         XCTAssertEqual(en.t("blocked.rows", 1), "1 row has problems.")
         XCTAssertEqual(en.t("blocked.rows", 2), "2 rows have problems.")
     }
 
-    func testTurkishAvoidsAddressedImperativeForms() throws {
-        // Neutral tone: no "-in/-ın/-un/-ün" polite imperatives for the verbs that were used in drafts.
-        let banned = ["seçin", "yazın", "girin", "tıklayın", "bırakın", "kontrol edin", "deneyin", " siz ", " sen "]
+    func testTurkishAvoidsPronounAddress() throws {
+        // Polite imperatives ("seçin") are the reviewed style; the pronouns "sen" and "siz" stay out.
+        let banned = [" siz ", " sen ", "sizin", "senin"]
         for (key, entry) in try catalog() {
             let locs = entry["localizations"] as? [String: Any]
             let t = texts(locs?["tr"], key: key, lang: "tr")
