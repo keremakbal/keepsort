@@ -40,3 +40,19 @@ final class RenderTests: XCTestCase {
         }
     }
 }
+
+@MainActor
+final class SettingsLayoutTests: XCTestCase {
+    func testSettingsPopoverFitsItsWidthAndKeepsTheWholeNote() {
+        Localizer.defaults = UserDefaults(suiteName: "keepsort-render-s-\(UUID().uuidString)")!
+        for language in [AppLanguage.en, .tr] {
+            let localizer = Localizer()
+            localizer.language = language
+            let controller = NSHostingController(rootView: SettingsView().environmentObject(localizer))
+            let size = controller.sizeThatFits(in: NSSize(width: 340, height: 10_000))
+            XCTAssertEqual(size.width, 340, accuracy: 1, "\(language)")
+            // Two pickers plus a note wrapped to at least two lines (one line would be about 126).
+            XCTAssertGreaterThan(size.height, 135, "\(language) height \(size.height)")
+        }
+    }
+}
