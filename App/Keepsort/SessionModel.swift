@@ -100,7 +100,10 @@ final class SessionModel: ObservableObject {
     /// is not blocked, and the folder choices are forgotten (the work folder is kept while it holds earlier runs).
     /// An interrupted run, or a log that cannot be matched to its plan, keeps its folders so it can be resumed or undone.
     func startFresh() {
+        Self.log.notice("startFresh begin work=\(self.effectiveWorkFolder.path, privacy: .public)")
+        defer { Self.log.notice("startFresh end") }
         guard let run = Workflow.openRunInfo(in: effectiveWorkFolder) else { forgetFolders(); return }
+        Self.log.notice("startFresh open run logged=\(run.logged) planned=\(run.planned ?? -1)")
         if run.isComplete, Workflow.archiveLog(in: effectiveWorkFolder) != nil { forgetFolders(); return }
         if let root = run.rootMode { rootMode = root }
         refreshRestore()
