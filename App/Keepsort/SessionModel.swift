@@ -129,9 +129,9 @@ final class SessionModel: ObservableObject {
         refreshRestore()
     }
 
-    /// True when every planned move is done and verified (a report exists), so the log can be put away.
+    /// True when every planned move is done and the verify report shows no missing or changed files, so the log can be put away.
     var canFinishRun: Bool {
-        if busy == .none, verifyResult != nil, case .applied(let logged, let planned) = restore { return logged >= planned }
+        if busy == .none, let v = verifyResult, !v.failed, case .applied(let logged, let planned) = restore { return logged >= planned }
         return false
     }
 

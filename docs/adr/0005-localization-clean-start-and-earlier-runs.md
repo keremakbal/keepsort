@@ -10,7 +10,7 @@ Status: accepted (the owner approved the earlier-runs option on 2026-12-03; the 
 
 ## Clean start
 - The app opens empty. Only an interrupted run (a move log with fewer moves than the plan) is carried over, with its folders and mode (taken from the manifest).
-- A finished run's log is renamed to `moves.completed-<time>.log` at the next launch (or at once with Finish run, which needs a verify report). Nothing is deleted. Source and destination folder choices are then forgotten; the work folder is kept while it holds earlier runs.
+- A finished run's log is renamed to `moves.completed-<time>.log` at the next launch (or at once with Finish run, which needs a verify report with no missing or changed files). Nothing is deleted. Source and destination folder choices are then forgotten; the work folder is kept while it holds earlier runs.
 - Earlier runs appear in the sidebar (newest 20) with Undo only: verify needs the manifest, which later scans replace. The sandbox forgets folder access, so the source and destination bookmarks of a run are saved when its log is put away; without them the app asks the user to choose the folders and refuses a different folder.
 - Undo reports files that are no longer where they were moved to (deleted or moved by the user) and restores the rest.
 

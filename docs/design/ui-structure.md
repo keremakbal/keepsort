@@ -22,7 +22,7 @@ Relaunch with an unfinished moves.log shows a banner: Resume or Undo.
 
 ## Sidebar and settings (see ADR 0005)
 - The sidebar has the four stages, then an "Earlier runs" section (finished runs from earlier sessions, each with an Undo screen), and a Settings button at the bottom (language, appearance).
-- Verify opens only for a run of the current session. Finish run is enabled after a verify report and returns to an empty Setup.
+- Verify opens only for a run of the current session. Finish run is enabled only after a verify report without problems and returns to an empty Setup.
 
 ## Safety communication
 - Persistent footer in Setup and Review: "Dry run: nothing has moved. keepsort never deletes or overwrites."

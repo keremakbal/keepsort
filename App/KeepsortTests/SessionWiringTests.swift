@@ -211,6 +211,22 @@ final class RunStateTests: XCTestCase {
         XCTAssertFalse(s.canFinishRun)
     }
 
+    func testFinishRunIsRefusedWhenVerifyFindsAProblem() async throws {
+        let run = try appliedRun()
+        // Change a moved file's content so verify reports a mismatch.
+        let moved = try XCTUnwrap(FileManager.default.enumerator(at: run.dest, includingPropertiesForKeys: nil)?
+            .compactMap { $0 as? URL }.first { $0.lastPathComponent == "a.pdf" })
+        let h = try FileHandle(forWritingTo: moved); try h.seekToEnd(); try h.write(contentsOf: Data("x".utf8)); try h.close()
+        let s = session(run.src, run.dest, run.work)
+        s.stage = .verify
+        s.verify()
+        for _ in 0..<100 where s.verifyResult == nil { try await Task.sleep(nanoseconds: 50_000_000) }
+        XCTAssertEqual(s.verifyResult?.failed, true)
+        XCTAssertFalse(s.canFinishRun)
+        s.finishRun()
+        XCTAssertTrue(s.hasLog)
+    }
+
     func testFinishRunNeedsAVerifyReportThenResetsEverythingButSetup() async throws {
         let run = try appliedRun()
         let s = session(run.src, run.dest, run.work)
