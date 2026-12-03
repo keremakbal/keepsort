@@ -4,7 +4,7 @@
 - `scripts/build-release.sh [version]` builds a universal (arm64 + x86_64) release binary and writes `dist/keepsort-<version>-macos-universal.tar.gz` plus a `.sha256` file. `dist/` is git-ignored.
 - Reproducible: the same commit and toolchain give identical archive bytes, also from a different checkout path (build path remapped, no Mach-O UUID, fixed tar order, owner and mtime from `SOURCE_DATE_EPOCH` or the last commit, `gzip -n`, deterministic ad-hoc signature). Compare checksums of two builds to confirm; a different Xcode version can change the bytes.
 - The version comes from `keepsort --version` (set in `Sources/keepsort/Keepsort.swift`); the script refuses a mismatching argument.
-- Releasing: bump the version, commit, tag `v<version>`, push the tag. `.github/workflows/release.yml` runs the tests, builds, checks the checksum and creates the GitHub Release with the archive and checksum. Pushing is the owner's action.
+- Releasing: bump the version, commit, run `scripts/sign-notarize.sh all`, tag `v<version>`, push the tag, then create the GitHub Release by hand from `dist/` (the signed app zip, the signed CLI `-notarized.tar.gz` and both `.sha256` files). `.github/workflows/release.yml` only checks the tag: it runs the tests and the unsigned reproducible build, and creates no Release and uploads nothing. Pushing is the owner's action.
 - Unsigned downloads carry a quarantine flag; Gatekeeper blocks them. Use the signed and notarized archives (below). Users can build from source with `swift build -c release`.
 
 ## Homebrew (draft)
@@ -18,4 +18,4 @@
 - The Xcode project stays buildable without a certificate (Debug and defaults are ad-hoc, bundle id `com.nexsolid.keepsort`); identity, team and hardened runtime are passed by the script as `xcodebuild` overrides. Sandbox entitlements are in `App/Keepsort.entitlements`.
 - Any status other than Accepted stops the script and prints the notarytool log.
 - Developer ID signing with a secure timestamp makes these archives no longer byte-reproducible. Only the unsigned build from `scripts/build-release.sh` is reproducible; publish the checksum of the signed archive.
-- Not done: publishing. Tagging, pushing and creating the GitHub release remain the owner's actions, and `.github/workflows/release.yml` still builds and publishes the unsigned CLI archive. Signing in CI would need the certificate and notary credentials as repository secrets.
+- Not done: publishing. Tagging, pushing and creating the GitHub release remain the owner's actions, and the release workflow is a check only. Signing in CI would need the certificate and notary credentials as repository secrets.
