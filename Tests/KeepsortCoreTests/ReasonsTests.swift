@@ -103,3 +103,23 @@ import Testing
         #expect(FileManager.default.fileExists(atPath: sb.source.appendingPathComponent("b.zip").path))
     }
 }
+
+@Suite struct OpenRunInfoTests {
+    @Test func tellsFinishedFromInterruptedWithoutLookingAtTheChosenFolders() throws {
+        let sb = try Sandbox(); defer { sb.cleanup() }
+        try sb.file("a.pdf", "one"); try sb.file("b.zip", "two")
+        #expect(Workflow.openRunInfo(in: sb.out) == nil)
+        _ = try Workflow.inventory(source: sb.source, outDir: sb.out, replace: false)
+        _ = try Workflow.plan(source: sb.source, dest: sb.dest, outDir: sb.out, replace: false)
+        final class Flag: @unchecked Sendable { var on = false }
+        let flag = Flag()
+        let prepared = try Workflow.prepareApply(planURL: nil, manifestURL: nil, outDir: sb.out, resume: false)
+        _ = try Workflow.executeApply(prepared, control: RunControl(isCancelled: { flag.on }, progress: { _, _ in flag.on = true }))
+        let partial = try #require(Workflow.openRunInfo(in: sb.out))
+        #expect(partial.logged == 1 && partial.planned == 2 && !partial.isComplete && partial.rootMode == false)
+        let resumed = try Workflow.prepareApply(planURL: nil, manifestURL: nil, outDir: sb.out, resume: true)
+        _ = try Workflow.executeApply(resumed)
+        let done = try #require(Workflow.openRunInfo(in: sb.out))
+        #expect(done.isComplete && done.logged == 2)
+    }
+}

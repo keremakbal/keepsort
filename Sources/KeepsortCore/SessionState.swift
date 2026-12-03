@@ -126,3 +126,35 @@ extension Workflow {
         return Array(runs.sorted { ($0.date, $0.logURL.path) > ($1.date, $1.logURL.path) }.prefix(limit))
     }
 }
+
+/// The move log in a work folder, judged on its own (not against the folders chosen in a UI).
+public struct OpenRunInfo: Sendable, Equatable {
+    /// True for a run that sorted inside the source folder; nil when the manifest cannot be read.
+    public let rootMode: Bool?
+    /// Distinct sources in the log, and moving rows in the plan; nil when the plan is unreadable or the log is not from it.
+    public let logged: Int
+    public let planned: Int?
+    /// Every planned move is in the log.
+    public var isComplete: Bool { planned.map { logged >= $0 } ?? false }
+}
+
+extension Workflow {
+    /// Read-only. nil when the work folder holds no move log with moves.
+    public static func openRunInfo(in workFolder: URL) -> OpenRunInfo? {
+        guard hasOpenRun(in: workFolder) else { return nil }
+        let out = PathUtil.resolvedLenient(workFolder)
+        var root: Bool?
+        if let m = try? String(contentsOf: out.appendingPathComponent(manifestName), encoding: .utf8) {
+            root = ManifestFile.mode(of: m) == .root
+        }
+        guard let log = try? MoveLog.read(out.appendingPathComponent(logName)),
+              let ptext = try? String(contentsOf: out.appendingPathComponent(planName), encoding: .utf8),
+              let plan = try? PlanFile.decode(ptext) else {
+            return OpenRunInfo(rootMode: root, logged: 0, planned: nil)
+        }
+        let moving = Set(plan.filter { $0.rule != .skipped }.map(\.source))
+        let logged = Set(log.entries.map(\.source))
+        guard logged.isSubset(of: moving) else { return OpenRunInfo(rootMode: root, logged: logged.count, planned: nil) }
+        return OpenRunInfo(rootMode: root, logged: logged.count, planned: moving.count)
+    }
+}
