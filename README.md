@@ -42,7 +42,7 @@ Categories, the extension map and the rules are built in and not configurable ye
 
 ## Install
 
-There is no release yet. Build from source (macOS 13+, Swift 6 toolchain):
+There is no published release yet. Build from source (macOS 13+, Swift 6 toolchain):
 
 ```bash
 git clone https://github.com/keremakbal/keepsort.git && cd keepsort
@@ -50,9 +50,9 @@ swift build -c release          # binary: .build/release/keepsort
 swift test
 ```
 
-**Prebuilt binaries (once a release exists).** Release archives will be universal (arm64 and x86_64) with a SHA-256 checksum, built reproducibly by `scripts/build-release.sh`. They are **not signed or notarized** (that needs an Apple Developer account, which is not set up), so macOS Gatekeeper will block a downloaded copy at first launch. Either build from source, or remove the quarantine flag yourself after checking the checksum: `xattr -d com.apple.quarantine keepsort`. Details: [docs/distribution.md](docs/distribution.md).
+**Prebuilt binaries (once a release exists).** Release archives are universal (arm64 and x86_64) with a SHA-256 checksum. `scripts/sign-notarize.sh` produces a Developer ID signed (hardened runtime, secure timestamp) and notarized CLI archive and a signed, notarized and stapled app zip; it has been run end to end locally, but nothing is published yet. The notarized CLI cannot carry a stapled ticket, so Gatekeeper checks it online on first launch; the app is stapled. Signed archives are not byte-reproducible (the timestamp is part of the signature); the unsigned build from `scripts/build-release.sh` stays reproducible, and the CI release workflow still builds that unsigned archive. Check the checksum before use. Details: [docs/distribution.md](docs/distribution.md).
 
-**Homebrew.** `docs/homebrew/keepsort.rb` is a draft formula and is not published anywhere. It cannot work until a release exists.
+**Homebrew.** `docs/homebrew/keepsort.rb` is a draft formula and is not published anywhere. It cannot work until a release is published.
 
 ## Command line
 
@@ -80,7 +80,7 @@ Only the top level is looked at. The category folders (including `_duplicates` a
 
 ## App
 
-The app is an Xcode project in `App/` that links the same core library; there is no prebuilt app. Open `App/Keepsort.xcodeproj` and run the `Keepsort` scheme (ad-hoc signed, placeholder bundle id `com.example.keepsort`). It is sandboxed and only reads and moves in folders you pick; those choices are remembered with security-scoped bookmarks.
+The app is an Xcode project in `App/` that links the same core library; there is no prebuilt app. Open `App/Keepsort.xcodeproj` and run the `Keepsort` scheme (Debug builds are ad-hoc signed and need no certificate; bundle id `com.nexsolid.keepsort`). It is sandboxed and only reads and moves in folders you pick; those choices are remembered with security-scoped bookmarks.
 
 - **Setup**: choose the folder to tidy and either "folders inside this folder" (root mode, with leave-out names and an age filter) or another destination folder. The app always opens clean: only an interrupted run is carried over, to resume or undo; folder choices are forgotten otherwise.
 - **Review**: the plan grouped by what needs attention, with filter, search, sort, a detail pane, Quick Look and Reveal in Finder. Change Destination moves one or many rows to a category folder, or to a new subfolder (not when tidying in place); Keep in Place leaves rows where they are. Every edit is checked with the same rules as apply, and Check again re-runs the checks after you fix something outside the app.

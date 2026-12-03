@@ -5,13 +5,17 @@
 - Reproducible: the same commit and toolchain give identical archive bytes, also from a different checkout path (build path remapped, no Mach-O UUID, fixed tar order, owner and mtime from `SOURCE_DATE_EPOCH` or the last commit, `gzip -n`, deterministic ad-hoc signature). Compare checksums of two builds to confirm; a different Xcode version can change the bytes.
 - The version comes from `keepsort --version` (set in `Sources/keepsort/Keepsort.swift`); the script refuses a mismatching argument.
 - Releasing: bump the version, commit, tag `v<version>`, push the tag. `.github/workflows/release.yml` runs the tests, builds, checks the checksum and creates the GitHub Release with the archive and checksum. Pushing is the owner's action.
-- Unsigned downloads carry a quarantine flag; Gatekeeper will block them until signed and notarized (below). Users can build from source with `swift build -c release`.
+- Unsigned downloads carry a quarantine flag; Gatekeeper blocks them. Use the signed and notarized archives (below). Users can build from source with `swift build -c release`.
 
 ## Homebrew (draft)
-`docs/homebrew/keepsort.rb` is a formula template for a tap. Fill in the version and checksum from a release. It installs the prebuilt binary, so it is only useful once the archive is signed and notarized.
+`docs/homebrew/keepsort.rb` is a formula template for a tap. Fill in the version and checksum from a release. It installs the prebuilt binary, so use the checksum of the signed, notarized archive.
 
-## Signing and notarization: BLOCKED
-Needs the owner's Apple Developer Program membership: a Developer ID Application certificate and notarytool credentials. Nothing here has been run.
-- CLI: `scripts/sign-notarize.sh <archive>` (documents required environment variables, signs with the hardened runtime, notarizes, repackages). A bare binary cannot be stapled; Gatekeeper checks online.
-- App: `App/Keepsort.xcodeproj` is ad-hoc signed with the placeholder bundle id `com.example.keepsort`. Before a release, set `PRODUCT_BUNDLE_IDENTIFIER`, the team and a Developer ID identity; archive and export with `xcodebuild`, then notarize the app (zip or dmg) with `notarytool` and staple it. The sandbox entitlements are already in `App/Keepsort.entitlements`.
-- CI: signing needs the certificate and notary secrets stored as repository secrets; decide this when credentials exist.
+## Signing and notarization (works locally)
+`scripts/sign-notarize.sh [cli|app|all]` builds, signs, notarizes and packages both products into `dist/`. It was run end to end on 2026-12-03 and both notarizations were Accepted.
+- Defaults (environment-overridable): `SIGN_IDENTITY` "Developer ID Application: Nexsolid OU (47LFAAK29S)", `TEAM_ID` 47LFAAK29S, `NOTARY_PROFILE` `keepsort-notary` (a notarytool keychain profile created once with `xcrun notarytool store-credentials`; no credentials live in the repository).
+- CLI: universal binary, signed with the hardened runtime and a secure timestamp, notarized from a zip, shipped as `keepsort-<version>-macos-universal-notarized.tar.gz` plus `.sha256`. A bare binary cannot be stapled, so Gatekeeper checks it online.
+- App: universal Release archive, signed, zipped with `ditto`, notarized, stapled, checked with `stapler validate` and `spctl --assess` (also on the unpacked zip), shipped as `Keepsort-<version>-macos-universal.zip` plus `.sha256`.
+- The Xcode project stays buildable without a certificate (Debug and defaults are ad-hoc, bundle id `com.nexsolid.keepsort`); identity, team and hardened runtime are passed by the script as `xcodebuild` overrides. Sandbox entitlements are in `App/Keepsort.entitlements`.
+- Any status other than Accepted stops the script and prints the notarytool log.
+- Developer ID signing with a secure timestamp makes these archives no longer byte-reproducible. Only the unsigned build from `scripts/build-release.sh` is reproducible; publish the checksum of the signed archive.
+- Not done: publishing. Tagging, pushing and creating the GitHub release remain the owner's actions, and `.github/workflows/release.yml` still builds and publishes the unsigned CLI archive. Signing in CI would need the certificate and notary credentials as repository secrets.

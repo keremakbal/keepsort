@@ -269,7 +269,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.keepsort;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nexsolid.keepsort;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
@@ -296,7 +296,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.keepsort;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nexsolid.keepsort;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
@@ -315,7 +315,7 @@
 					"@loader_path/../Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.keepsort.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nexsolid.keepsort.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Keepsort.app/Contents/MacOS/Keepsort";
@@ -335,7 +335,7 @@
 					"@loader_path/../Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.keepsort.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nexsolid.keepsort.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Keepsort.app/Contents/MacOS/Keepsort";
