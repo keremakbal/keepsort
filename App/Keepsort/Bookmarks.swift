@@ -26,6 +26,18 @@ enum BookmarkStore {
         return url
     }
 
+    /// Access to the two folders of a finished run, kept so it can be undone in a later session.
+    static func saveEarlier(_ url: URL, key: String) {
+        guard let data = try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil) else { return }
+        defaults.set(data, forKey: "earlier.\(key)")
+    }
+
+    static func loadEarlier(key: String) -> URL? {
+        guard let data = defaults.data(forKey: "earlier.\(key)") else { return nil }
+        var stale = false
+        return try? URL(resolvingBookmarkData: data, options: .withSecurityScope, relativeTo: nil, bookmarkDataIsStale: &stale)
+    }
+
     static func clear(_ role: FolderRole) { defaults.removeObject(forKey: key(role)) }
 
     private static func key(_ role: FolderRole) -> String { "bookmark.\(role.rawValue)" }

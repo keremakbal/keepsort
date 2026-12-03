@@ -2,7 +2,6 @@
   "sourceLanguage": "en",
   "strings": {
     "a11y.changed": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -19,7 +18,6 @@
       }
     },
     "a11y.problem": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -36,7 +34,6 @@
       }
     },
     "appearance.dark": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -53,7 +50,6 @@
       }
     },
     "appearance.light": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -70,7 +66,6 @@
       }
     },
     "appearance.system": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -87,7 +82,6 @@
       }
     },
     "apply.button": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -104,7 +98,6 @@
       }
     },
     "apply.cancel": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -121,7 +114,6 @@
       }
     },
     "apply.checking": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -138,7 +130,6 @@
       }
     },
     "apply.complete": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -155,7 +146,6 @@
       }
     },
     "apply.confirmTitle": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -172,7 +162,6 @@
       }
     },
     "apply.field": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -189,7 +178,6 @@
       }
     },
     "apply.move": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -206,7 +194,6 @@
       }
     },
     "apply.movedBytes": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -223,7 +210,6 @@
       }
     },
     "apply.movesSize": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "variations": {
@@ -264,7 +250,6 @@
       }
     },
     "apply.noPlan": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -281,7 +266,6 @@
       }
     },
     "apply.note": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -298,7 +282,6 @@
       }
     },
     "apply.progress": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -315,7 +298,6 @@
       }
     },
     "apply.rule": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -332,7 +314,6 @@
       }
     },
     "apply.state": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -349,7 +330,6 @@
       }
     },
     "apply.stop": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -366,7 +346,6 @@
       }
     },
     "apply.stopNote": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -383,7 +362,6 @@
       }
     },
     "apply.stopped": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "variations": {
@@ -424,7 +402,6 @@
       }
     },
     "apply.title": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -441,7 +418,6 @@
       }
     },
     "apply.typeCount": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -458,7 +434,6 @@
       }
     },
     "blocked.applied": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -475,7 +450,6 @@
       }
     },
     "blocked.busy": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -492,7 +466,6 @@
       }
     },
     "blocked.fix": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -509,7 +482,6 @@
       }
     },
     "blocked.general": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "variations": {
@@ -550,7 +522,6 @@
       }
     },
     "blocked.rows": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "variations": {
@@ -591,7 +562,6 @@
       }
     },
     "change.cancel": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -608,7 +578,6 @@
       }
     },
     "change.confirm": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -625,7 +594,6 @@
       }
     },
     "change.folder": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -642,7 +610,6 @@
       }
     },
     "change.inPlace": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -659,7 +626,6 @@
       }
     },
     "change.mixed": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -676,7 +642,6 @@
       }
     },
     "change.subfolder": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -693,7 +658,6 @@
       }
     },
     "change.title": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "variations": {
@@ -734,7 +698,6 @@
       }
     },
     "col.goesTo": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -751,7 +714,6 @@
       }
     },
     "col.name": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -768,7 +730,6 @@
       }
     },
     "col.size": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -785,7 +746,6 @@
       }
     },
     "col.why": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -802,7 +762,6 @@
       }
     },
     "ctx.change": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -818,8 +777,23 @@
         }
       }
     },
+    "ctx.keep": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep in Place"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yerinde bırak"
+          }
+        }
+      }
+    },
     "ctx.reveal": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -836,7 +810,6 @@
       }
     },
     "ctx.revert": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -853,7 +826,6 @@
       }
     },
     "err.cancelled": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -870,7 +842,6 @@
       }
     },
     "err.cannotReadDevice": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -887,7 +858,6 @@
       }
     },
     "err.crossVolume": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -904,7 +874,6 @@
       }
     },
     "err.destInside": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -916,6 +885,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hedef, düzenlenen klasörün içinde olamaz."
+          }
+        }
+      }
+    },
+    "err.earlierFolder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That is not the folder this run used. Undo was not started."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçilen klasör bu işlemin kullandığı klasör değil. Geri alma başlatılmadı."
           }
         }
       }
@@ -937,7 +922,6 @@
       }
     },
     "err.generic": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -954,7 +938,6 @@
       }
     },
     "err.lock": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -971,7 +954,6 @@
       }
     },
     "err.logExists": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -988,7 +970,6 @@
       }
     },
     "err.logInvalid": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1005,7 +986,6 @@
       }
     },
     "err.logMissing": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1022,7 +1002,6 @@
       }
     },
     "err.logWrite": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1039,7 +1018,6 @@
       }
     },
     "err.manifestInvalid": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1056,7 +1034,6 @@
       }
     },
     "err.manifestMissing": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1073,7 +1050,6 @@
       }
     },
     "err.modeMismatch": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1090,7 +1066,6 @@
       }
     },
     "err.moveFailed": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1107,7 +1082,6 @@
       }
     },
     "err.notADirectory": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1124,7 +1098,6 @@
       }
     },
     "err.openRun": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1141,7 +1114,6 @@
       }
     },
     "err.outputExists": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1158,7 +1130,6 @@
       }
     },
     "err.planInvalid": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1175,7 +1146,6 @@
       }
     },
     "err.planMissing": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1192,7 +1162,6 @@
       }
     },
     "err.reservedNotDir": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1209,7 +1178,6 @@
       }
     },
     "err.runOpen": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1226,7 +1194,6 @@
       }
     },
     "err.staleManifest": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1243,7 +1210,6 @@
       }
     },
     "err.validation": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "variations": {
@@ -1284,7 +1250,6 @@
       }
     },
     "err.workInside": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1301,7 +1266,6 @@
       }
     },
     "filter.all": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1318,7 +1282,6 @@
       }
     },
     "filter.attention": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1335,7 +1298,6 @@
       }
     },
     "filter.changed": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1352,7 +1314,6 @@
       }
     },
     "filter.duplicates": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1369,7 +1330,6 @@
       }
     },
     "filter.problems": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1386,7 +1346,6 @@
       }
     },
     "filter.secrets": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1403,7 +1362,6 @@
       }
     },
     "footer.dryRun": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1420,7 +1378,6 @@
       }
     },
     "footer.earlierRun": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1437,7 +1394,6 @@
       }
     },
     "footer.moved": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "variations": {
@@ -1478,7 +1434,6 @@
       }
     },
     "footer.moving": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1495,7 +1450,6 @@
       }
     },
     "footer.movingBack": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1512,7 +1466,6 @@
       }
     },
     "footer.never": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1529,7 +1482,6 @@
       }
     },
     "footer.restored": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1546,7 +1498,6 @@
       }
     },
     "footer.restoredPartial": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1563,7 +1514,6 @@
       }
     },
     "footer.stopped": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1580,7 +1530,6 @@
       }
     },
     "footer.undoAvailable": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1597,7 +1546,6 @@
       }
     },
     "group.apps": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1614,7 +1562,6 @@
       }
     },
     "group.archives": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1631,7 +1578,6 @@
       }
     },
     "group.attention": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1648,7 +1594,6 @@
       }
     },
     "group.count": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "variations": {
@@ -1689,7 +1634,6 @@
       }
     },
     "group.documents": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1706,7 +1650,6 @@
       }
     },
     "group.duplicates": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1723,7 +1666,6 @@
       }
     },
     "group.installers": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1740,7 +1682,6 @@
       }
     },
     "group.media": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1757,7 +1698,6 @@
       }
     },
     "group.other": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1774,7 +1714,6 @@
       }
     },
     "group.secrets": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1791,7 +1730,6 @@
       }
     },
     "help.change": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1808,7 +1746,6 @@
       }
     },
     "help.group": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1824,8 +1761,23 @@
         }
       }
     },
+    "help.keep": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave the selected items where they are"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçili öğeleri bulundukları yerde bırak"
+          }
+        }
+      }
+    },
     "help.quickLook": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1842,7 +1794,6 @@
       }
     },
     "help.show": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1859,7 +1810,6 @@
       }
     },
     "help.sort": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1876,7 +1826,6 @@
       }
     },
     "insp.goesTo": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1893,7 +1842,6 @@
       }
     },
     "insp.hash": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1910,7 +1858,6 @@
       }
     },
     "insp.multi": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "variations": {
@@ -1951,7 +1898,6 @@
       }
     },
     "insp.na": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1968,7 +1914,6 @@
       }
     },
     "insp.path": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1985,7 +1930,6 @@
       }
     },
     "insp.selectOne": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2002,7 +1946,6 @@
       }
     },
     "insp.size": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2019,7 +1962,6 @@
       }
     },
     "insp.stays": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2036,7 +1978,6 @@
       }
     },
     "insp.why": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2053,7 +1994,6 @@
       }
     },
     "issue.destInside": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2070,7 +2010,6 @@
       }
     },
     "issue.diffVolume": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2087,7 +2026,6 @@
       }
     },
     "issue.sourceNotAFolder": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2104,7 +2042,6 @@
       }
     },
     "issue.workInside": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2121,7 +2058,6 @@
       }
     },
     "lang.en": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2138,7 +2074,6 @@
       }
     },
     "lang.system": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2155,7 +2090,6 @@
       }
     },
     "lang.tr": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2172,7 +2106,6 @@
       }
     },
     "panel.dest": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2188,8 +2121,23 @@
         }
       }
     },
+    "panel.earlier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To undo this run, choose this folder: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu işlemi geri almak için şu klasörü seçin: %@"
+          }
+        }
+      }
+    },
     "panel.prompt": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2206,7 +2154,6 @@
       }
     },
     "panel.source": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2223,7 +2170,6 @@
       }
     },
     "panel.work": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2240,7 +2186,6 @@
       }
     },
     "pick.mismatch": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2257,7 +2202,6 @@
       }
     },
     "pick.noAccess": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2274,7 +2218,6 @@
       }
     },
     "pick.notFolder": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2291,7 +2234,6 @@
       }
     },
     "prob.destExists": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2308,7 +2250,6 @@
       }
     },
     "prob.diffVolume": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2325,7 +2266,6 @@
       }
     },
     "prob.dupDest": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2342,7 +2282,6 @@
       }
     },
     "prob.goneDiffers": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2359,7 +2298,6 @@
       }
     },
     "prob.hashDiffers": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2376,7 +2314,6 @@
       }
     },
     "prob.insideSource": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2393,7 +2330,6 @@
       }
     },
     "prob.logDiffers": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2410,7 +2346,6 @@
       }
     },
     "prob.manifestSkipped": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2427,7 +2362,6 @@
       }
     },
     "prob.modChanged": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2444,7 +2378,6 @@
       }
     },
     "prob.multiSources": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2461,7 +2394,6 @@
       }
     },
     "prob.nested": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2478,7 +2410,6 @@
       }
     },
     "prob.notAbsolute": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2495,7 +2426,6 @@
       }
     },
     "prob.notInManifest": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2512,7 +2442,6 @@
       }
     },
     "prob.notInReserved": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2529,7 +2458,6 @@
       }
     },
     "prob.parentNotFolder": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2546,7 +2474,6 @@
       }
     },
     "prob.reservedNotReal": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2563,7 +2490,6 @@
       }
     },
     "prob.sizeChanged": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2580,7 +2506,6 @@
       }
     },
     "prob.skippedHasDest": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2597,7 +2522,6 @@
       }
     },
     "prob.sourceMissing": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2614,7 +2538,6 @@
       }
     },
     "prob.typeChanged": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2631,7 +2554,6 @@
       }
     },
     "prob.volumeUnknown": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2648,7 +2570,6 @@
       }
     },
     "reason.byFileType": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2665,7 +2586,6 @@
       }
     },
     "reason.containsCredentials": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2682,7 +2602,6 @@
       }
     },
     "reason.credentialContent": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2699,7 +2618,6 @@
       }
     },
     "reason.credentialName": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2716,7 +2634,6 @@
       }
     },
     "reason.duplicateOf": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2733,7 +2650,6 @@
       }
     },
     "reason.duplicateOfExisting": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2750,7 +2666,6 @@
       }
     },
     "reason.folderReview": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2767,7 +2682,6 @@
       }
     },
     "reason.noMatch": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2784,7 +2698,6 @@
       }
     },
     "reason.renamed": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2801,7 +2714,6 @@
       }
     },
     "reason.wholeFolder": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2818,7 +2730,6 @@
       }
     },
     "restore.done": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "variations": {
@@ -2859,7 +2770,6 @@
       }
     },
     "restore.resumeOrUndo": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2876,7 +2786,6 @@
       }
     },
     "restore.stopped": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2893,7 +2802,6 @@
       }
     },
     "restore.unrelatedLog": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2910,7 +2818,6 @@
       }
     },
     "restore.verifyOrUndo": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2927,7 +2834,6 @@
       }
     },
     "resume.button": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2944,7 +2850,6 @@
       }
     },
     "resume.confirm": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2961,7 +2866,6 @@
       }
     },
     "resume.confirmTitle": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2978,7 +2882,6 @@
       }
     },
     "resume.title": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2995,7 +2898,6 @@
       }
     },
     "review.clearFilters": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3012,7 +2914,6 @@
       }
     },
     "review.empty": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3029,7 +2930,6 @@
       }
     },
     "review.noMatch": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3062,7 +2962,6 @@
       }
     },
     "review.search": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3079,7 +2978,6 @@
       }
     },
     "rule.credential": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3096,7 +2994,6 @@
       }
     },
     "rule.duplicate": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3113,7 +3010,6 @@
       }
     },
     "rule.extension": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3130,7 +3026,6 @@
       }
     },
     "rule.folder": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3147,7 +3042,6 @@
       }
     },
     "rule.other": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3164,7 +3058,6 @@
       }
     },
     "rule.skipped": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3181,7 +3074,6 @@
       }
     },
     "settings.appearance": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3198,7 +3090,6 @@
       }
     },
     "settings.language": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3215,7 +3106,6 @@
       }
     },
     "settings.note": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3232,7 +3122,6 @@
       }
     },
     "settings.title": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3249,7 +3138,6 @@
       }
     },
     "setup.another": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3266,7 +3154,6 @@
       }
     },
     "setup.cancel": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3283,7 +3170,6 @@
       }
     },
     "setup.change": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3300,7 +3186,6 @@
       }
     },
     "setup.choose": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3317,7 +3202,6 @@
       }
     },
     "setup.chooseFolders": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3334,7 +3218,6 @@
       }
     },
     "setup.dest": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3351,7 +3234,6 @@
       }
     },
     "setup.dest.placeholder": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3368,7 +3250,6 @@
       }
     },
     "setup.disk.inPlace": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3385,7 +3266,6 @@
       }
     },
     "setup.disk.same": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3402,7 +3282,6 @@
       }
     },
     "setup.exclude": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3419,7 +3298,6 @@
       }
     },
     "setup.fixAbove": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3436,7 +3314,6 @@
       }
     },
     "setup.inPlace": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3453,7 +3330,6 @@
       }
     },
     "setup.olderThan": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3502,7 +3378,6 @@
       }
     },
     "setup.reading": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3519,7 +3394,6 @@
       }
     },
     "setup.scan": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3536,7 +3410,6 @@
       }
     },
     "setup.scanNote": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3553,7 +3426,6 @@
       }
     },
     "setup.scanned": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "variations": {
@@ -3594,7 +3466,6 @@
       }
     },
     "setup.sortInto": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3611,7 +3482,6 @@
       }
     },
     "setup.source": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3628,7 +3498,6 @@
       }
     },
     "setup.source.placeholder": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3645,7 +3514,6 @@
       }
     },
     "setup.title": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3662,7 +3530,6 @@
       }
     },
     "setup.useDefault": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3679,7 +3546,6 @@
       }
     },
     "setup.work": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3696,7 +3562,6 @@
       }
     },
     "setup.work.default": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3713,7 +3578,6 @@
       }
     },
     "skip.cannotList": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3730,7 +3594,6 @@
       }
     },
     "skip.cannotRead": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3747,7 +3610,6 @@
       }
     },
     "skip.cannotStat": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3764,7 +3626,6 @@
       }
     },
     "skip.excluded": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3781,7 +3642,6 @@
       }
     },
     "skip.hidden": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3797,8 +3657,23 @@
         }
       }
     },
+    "skip.keptByUser": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped: kept in place by you"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atlandı: yerinde bırakıldı"
+          }
+        }
+      }
+    },
     "skip.modUnknown": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3815,7 +3690,6 @@
       }
     },
     "skip.newer": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "variations": {
@@ -3856,7 +3730,6 @@
       }
     },
     "skip.notRegular": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3873,7 +3746,6 @@
       }
     },
     "skip.other": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3890,7 +3762,6 @@
       }
     },
     "skip.partial": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3907,7 +3778,6 @@
       }
     },
     "skip.reserved": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3924,7 +3794,6 @@
       }
     },
     "skip.symlink": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3941,7 +3810,6 @@
       }
     },
     "sort.goesTo": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3958,7 +3826,6 @@
       }
     },
     "sort.name": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3975,7 +3842,6 @@
       }
     },
     "sort.size": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3992,7 +3858,6 @@
       }
     },
     "stage.apply": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4009,7 +3874,6 @@
       }
     },
     "stage.blocked.noPlan": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4026,7 +3890,6 @@
       }
     },
     "stage.blocked.nothingMoved": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4043,7 +3906,6 @@
       }
     },
     "stage.review": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4060,7 +3922,6 @@
       }
     },
     "stage.section": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4077,7 +3938,6 @@
       }
     },
     "stage.setup": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4094,7 +3954,6 @@
       }
     },
     "stage.verify": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4111,7 +3970,6 @@
       }
     },
     "status.ready": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4128,7 +3986,6 @@
       }
     },
     "status.showProblems": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4145,7 +4002,6 @@
       }
     },
     "status.shown": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4162,7 +4018,6 @@
       }
     },
     "sub.badChars": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4179,7 +4034,6 @@
       }
     },
     "sub.dot": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4196,7 +4050,6 @@
       }
     },
     "sub.empty": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4213,7 +4066,6 @@
       }
     },
     "sub.invalid": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4230,7 +4082,6 @@
       }
     },
     "sub.long": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4247,7 +4098,6 @@
       }
     },
     "sub.reserved": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4264,7 +4114,6 @@
       }
     },
     "sub.space": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4281,7 +4130,6 @@
       }
     },
     "toolbar.change": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4298,7 +4146,6 @@
       }
     },
     "toolbar.group": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4314,8 +4161,23 @@
         }
       }
     },
+    "toolbar.keep": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep in Place"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yerinde bırak"
+          }
+        }
+      }
+    },
     "toolbar.quickLook": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4332,7 +4194,6 @@
       }
     },
     "toolbar.show": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4349,7 +4210,6 @@
       }
     },
     "toolbar.sortBy": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4366,7 +4226,6 @@
       }
     },
     "uk.destMissing": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4383,7 +4242,6 @@
       }
     },
     "uk.failed": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4400,7 +4258,6 @@
       }
     },
     "uk.sourceExists": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4417,7 +4274,6 @@
       }
     },
     "uk.sourceFolderMissing": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4434,7 +4290,6 @@
       }
     },
     "undo.allBack": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4451,7 +4306,6 @@
       }
     },
     "undo.button": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4468,7 +4322,6 @@
       }
     },
     "undo.confirm": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4485,7 +4338,6 @@
       }
     },
     "undo.confirmTitle": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4502,7 +4354,6 @@
       }
     },
     "undo.conflicts": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "variations": {
@@ -4543,7 +4394,6 @@
       }
     },
     "undo.line": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "variations": {
@@ -4584,7 +4434,6 @@
       }
     },
     "undo.missing": {
-      "extractionState": "stale",
       "localizations": {
         "en": {
           "variations": {
@@ -4625,7 +4474,6 @@
       }
     },
     "undo.nothing": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4642,7 +4490,6 @@
       }
     },
     "undo.restored": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "variations": {
@@ -4683,7 +4530,6 @@
       }
     },
     "undo.truncated": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4700,7 +4546,6 @@
       }
     },
     "unrelated.differentDestination": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4717,7 +4562,6 @@
       }
     },
     "unrelated.differentSource": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4734,7 +4578,6 @@
       }
     },
     "unrelated.itemsNotInFolder": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4751,7 +4594,6 @@
       }
     },
     "unrelated.logNotFromPlan": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4768,7 +4610,6 @@
       }
     },
     "unrelated.logUnreadable": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4785,7 +4626,6 @@
       }
     },
     "unrelated.logWithoutPlan": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4802,7 +4642,6 @@
       }
     },
     "unrelated.manifestUnreadable": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4819,7 +4658,6 @@
       }
     },
     "unrelated.planUnreadable": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4836,7 +4674,6 @@
       }
     },
     "unrelated.previousWasInPlace": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4853,7 +4690,6 @@
       }
     },
     "unrelated.previousWasNotInPlace": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4870,7 +4706,6 @@
       }
     },
     "verify.button": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4887,7 +4722,6 @@
       }
     },
     "verify.checked": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4904,7 +4738,6 @@
       }
     },
     "verify.earlier": {
-      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4921,7 +4754,6 @@
       }
     },
     "verify.earlierNote": {
-      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4938,7 +4770,6 @@
       }
     },
     "verify.failed": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4987,7 +4818,6 @@
       }
     },
     "verify.l.atDest": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5004,7 +4834,6 @@
       }
     },
     "verify.l.entries": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5021,7 +4850,6 @@
       }
     },
     "verify.l.extra": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5038,7 +4866,6 @@
       }
     },
     "verify.l.inSource": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5055,7 +4882,6 @@
       }
     },
     "verify.l.mismatch": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5072,7 +4898,6 @@
       }
     },
     "verify.l.missing": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5089,7 +4914,6 @@
       }
     },
     "verify.l.reconcile.no": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5106,7 +4930,6 @@
       }
     },
     "verify.l.reconcile.yes": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5123,7 +4946,6 @@
       }
     },
     "verify.l.report": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5140,7 +4962,6 @@
       }
     },
     "verify.passed": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5157,7 +4978,6 @@
       }
     },
     "verify.restoring": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5174,7 +4994,6 @@
       }
     },
     "verify.showing": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5191,7 +5010,6 @@
       }
     },
     "verify.title": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5208,7 +5026,6 @@
       }
     },
     "vi.extraInSource": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5225,7 +5042,6 @@
       }
     },
     "vi.goneEverywhere": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5242,7 +5058,6 @@
       }
     },
     "vi.hashDiffers": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5259,7 +5074,6 @@
       }
     },
     "vi.kindDiffers": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5276,7 +5090,6 @@
       }
     },
     "vi.logHashDiffers": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5293,7 +5106,6 @@
       }
     },
     "vi.notAtDestination": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5310,7 +5122,6 @@
       }
     },
     "vi.notInManifest": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5327,7 +5138,6 @@
       }
     },
     "vi.sizeDiffers": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5344,7 +5154,6 @@
       }
     },
     "vi.unreadable": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {

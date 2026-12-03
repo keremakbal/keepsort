@@ -45,7 +45,7 @@ final class SessionModel: ObservableObject {
     @Published private(set) var problemsBySource: [String: [PlanProblem]] = [:]
     @Published private(set) var generalProblems: [PlanProblem] = []
     @Published private(set) var editError: Message?
-    private var suggested: [String: String] = [:]
+    private var suggested: [String: PlanEntry] = [:]
     private var validator: PlanValidator?
 
     // Previous run found in the work folder
@@ -69,7 +69,13 @@ final class SessionModel: ObservableObject {
 
     private var accessed: [FolderRole: URL] = [:]
     /// The folder panel; replaced in tests.
-    var folderPicker: (String) -> URL? = { FolderPicker.pick(message: $0) }
+    var folderPicker: ((String) -> URL?)?
+    func pickURL(_ message: String) -> URL? {
+        if let folderPicker { return folderPicker(message) }
+        return FolderPicker.pick(message: message, prompt: strings.t("panel.prompt"))
+    }
+    /// Folders opened for undoing an earlier run; closed when that undo ends.
+    var earlierAccess: [URL] = []
     /// Set by the app; only used for the folder panel's text.
     weak var localizer: Localizer?
     var strings: Strings { localizer?.strings ?? Strings(language: .system) }
@@ -106,9 +112,19 @@ final class SessionModel: ObservableObject {
         defer { Self.log.notice("startFresh end") }
         guard let run = Workflow.openRunInfo(in: effectiveWorkFolder) else { forgetFolders(); return }
         Self.log.notice("startFresh open run logged=\(run.logged) planned=\(run.planned ?? -1)")
-        if run.isComplete, Workflow.archiveLog(in: effectiveWorkFolder) != nil { forgetFolders(); return }
+        if run.isComplete, let archived = Workflow.archiveLog(in: effectiveWorkFolder) {
+            rememberAccess(for: archived, inPlace: run.rootMode ?? rootMode)
+            forgetFolders(); return
+        }
         if let root = run.rootMode { rootMode = root }
         refreshRestore()
+    }
+
+    /// Keeps access to the run's source and destination folders so it can be undone after the app was restarted.
+    private func rememberAccess(for archive: URL, inPlace: Bool) {
+        let name = archive.lastPathComponent
+        if let source { BookmarkStore.saveEarlier(source, key: name + ".source") }
+        if let dest = inPlace ? source : destination { BookmarkStore.saveEarlier(dest, key: name + ".destination") }
     }
 
     private func forgetFolders() {
@@ -126,7 +142,8 @@ final class SessionModel: ObservableObject {
     /// Moves the finished run's log aside so a new scan can start. Nothing is deleted; the run stays under earlier runs.
     func finishRun() {
         guard canFinishRun else { return }
-        guard Workflow.archiveLog(in: effectiveWorkFolder) != nil else { runError = .key("err.finishFailed"); return }
+        guard let archived = Workflow.archiveLog(in: effectiveWorkFolder) else { runError = .key("err.finishFailed"); return }
+        rememberAccess(for: archived, inPlace: rootMode)
         rows = []; suggested = [:]; validator = nil
         problemsBySource = [:]; generalProblems = []; editError = nil
         verifyResult = nil; applyResult = nil; undoResult = nil; runError = nil
@@ -213,7 +230,7 @@ final class SessionModel: ObservableObject {
         case .destination: message = strings.t("panel.dest")
         case .work: message = strings.t("panel.work")
         }
-        guard let url = folderPicker(message) else { return }
+        guard let url = pickURL(message) else { return }
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {
             pickError = .key("pick.notFolder")
@@ -296,7 +313,7 @@ final class SessionModel: ObservableObject {
         let work = effectiveWorkFolder
         let text = try String(contentsOf: work.appendingPathComponent(Workflow.planName), encoding: .utf8)
         rows = try PlanFile.decode(text)
-        suggested = Dictionary(rows.map { ($0.source, $0.destination) }, uniquingKeysWith: { a, _ in a })
+        suggested = Dictionary(rows.map { ($0.source, $0) }, uniquingKeysWith: { a, _ in a })
         validator = try PlanValidator(manifestURL: work.appendingPathComponent(Workflow.manifestName))
         editError = nil
         revalidate()
@@ -306,7 +323,7 @@ final class SessionModel: ObservableObject {
 
     // MARK: edits
 
-    func isEdited(_ row: PlanEntry) -> Bool { suggested[row.source] != row.destination }
+    func isEdited(_ row: PlanEntry) -> Bool { suggested[row.source].map { $0.destination != row.destination || $0.rule != row.rule } ?? false }
 
     func setDestination(of sources: Set<String>, folder: String, subfolder: String?) {
         guard let root = destinationRoot else { return }
@@ -325,7 +342,17 @@ final class SessionModel: ObservableObject {
 
     func revert(_ sources: Set<String>) {
         var updated = rows
-        for i in updated.indices where sources.contains(updated[i].source) { updated[i].destination = suggested[updated[i].source] ?? updated[i].destination }
+        for i in updated.indices where sources.contains(updated[i].source) { updated[i] = suggested[updated[i].source] ?? updated[i] }
+        commit(updated)
+    }
+
+    /// Leaves the chosen items where they are: they become skipped rows and nothing is moved for them.
+    func keepInPlace(_ sources: Set<String>) {
+        editError = nil
+        var updated = rows
+        for i in updated.indices where sources.contains(updated[i].source) && updated[i].rule != .skipped {
+            updated[i] = PlanEdit.keepInPlace(updated[i])
+        }
         commit(updated)
     }
 

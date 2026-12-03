@@ -147,6 +147,7 @@ struct ReviewView: View {
         .contextMenu(forSelectionType: String.self) { sources in
             let files = sources.intersection(Set(session.rows.map(\.source)))
             Button(l.t("ctx.change")) { selection = files; changing = true }.disabled(files.isEmpty)
+            Button(l.t("ctx.keep")) { session.keepInPlace(files) }.disabled(files.isEmpty)
             Button(l.t("ctx.revert")) { session.revert(files) }.disabled(files.isEmpty)
             Divider()
             if let one = files.first, files.count == 1 {
@@ -239,6 +240,8 @@ struct ReviewView: View {
             Toggle(isOn: $grouped) { Label(l.t("toolbar.group"), systemImage: "rectangle.3.group") }.help(l.t("help.group"))
             Button { changing = true } label: { Label(l.t("toolbar.change"), systemImage: "folder.badge.gearshape") }
                 .help(l.t("help.change")).disabled(selectedSources.isEmpty)
+            Button { session.keepInPlace(selectedSources) } label: { Label(l.t("toolbar.keep"), systemImage: "pin") }
+                .help(l.t("help.keep")).disabled(selectedSources.isEmpty)
             Button { quickLook = selectedSources.count == 1 ? selectedSources.first.map { URL(fileURLWithPath: $0) } : nil } label: {
                 Label(l.t("toolbar.quickLook"), systemImage: "eye")
             }

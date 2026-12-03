@@ -3,10 +3,10 @@ import AppKit
 /// Folder chooser on NSOpenPanel. The result is the panel's selected URL and nothing else.
 @MainActor
 enum FolderPicker {
-    static func pick(message: String, startingAt: URL? = nil) -> URL? {
+    static func pick(message: String, prompt: String, startingAt: URL? = nil) -> URL? {
         let panel = NSOpenPanel()
         panel.message = message
-        panel.prompt = "Choose"
+        panel.prompt = prompt
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false

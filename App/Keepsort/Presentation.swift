@@ -125,6 +125,7 @@ extension Strings {
         case .reservedFolder: return t("skip.reserved")
         case .hidden: return t("skip.hidden")
         case .partialDownload: return t("skip.partial")
+        case .keptByUser: return t("skip.keptByUser")
         case .other: return t("skip.other")
         }
     }

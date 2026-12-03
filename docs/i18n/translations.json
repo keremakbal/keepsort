@@ -271,6 +271,11 @@
       "en": "Change Destination…",
       "tr": "Hedefi değiştir…"
     },
+    "ctx.keep": {
+      "where": "Review context menu",
+      "en": "Keep in Place",
+      "tr": "Yerinde bırak"
+    },
     "ctx.reveal": {
       "where": "Review context menu",
       "en": "Reveal in Finder",
@@ -303,6 +308,11 @@
       "where": "error messages",
       "en": "The destination must not be inside the folder being tidied.",
       "tr": "Hedef, düzenlenen klasörün içinde olamaz."
+    },
+    "err.earlierFolder": {
+      "where": "error messages",
+      "en": "That is not the folder this run used. Undo was not started.",
+      "tr": "Seçilen klasör bu işlemin kullandığı klasör değil. Geri alma başlatılmadı."
     },
     "err.finishFailed": {
       "where": "error messages",
@@ -602,6 +612,11 @@
       "en": "Group by what needs attention",
       "tr": "İncelenmesi gerekenlere göre grupla"
     },
+    "help.keep": {
+      "where": "tooltips",
+      "en": "Leave the selected items where they are",
+      "tr": "Seçili öğeleri bulundukları yerde bırak"
+    },
     "help.quickLook": {
       "where": "tooltips",
       "en": "Quick Look (⌘Y)",
@@ -710,6 +725,14 @@
       "where": "folder picker window text",
       "en": "Choose where the sorted files go",
       "tr": "Ayrılan dosyaların taşınacağı klasörü seçin"
+    },
+    "panel.earlier": {
+      "where": "folder picker window text",
+      "en": "To undo this run, choose this folder: %@",
+      "tr": "Bu işlemi geri almak için şu klasörü seçin: %@",
+      "placeholders": [
+        "%@"
+      ]
     },
     "panel.prompt": {
       "where": "folder picker window text",
@@ -1241,6 +1264,11 @@
       "en": "Skipped: hidden item",
       "tr": "Atlandı: gizli öğe"
     },
+    "skip.keptByUser": {
+      "where": "Why column: reason a row is skipped",
+      "en": "Skipped: kept in place by you",
+      "tr": "Atlandı: yerinde bırakıldı"
+    },
     "skip.modUnknown": {
       "where": "Why column: reason a row is skipped",
       "en": "Skipped: modified time unknown",
@@ -1398,6 +1426,11 @@
       "where": "Review toolbar",
       "en": "Group",
       "tr": "Grupla"
+    },
+    "toolbar.keep": {
+      "where": "Review toolbar",
+      "en": "Keep in Place",
+      "tr": "Yerinde bırak"
     },
     "toolbar.quickLook": {
       "where": "Review toolbar",

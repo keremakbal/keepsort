@@ -166,6 +166,8 @@ final class RunStateTests: XCTestCase {
         s.startFresh()
         s.choose(run.work, for: .work)
         let earlier = try XCTUnwrap(s.earlierRuns.first)
+        var asked = 0
+        s.folderPicker = { _ in asked += 1; return nil }
         s.prepareUndo(earlier: earlier)
         for _ in 0..<100 where s.preparedUndo == nil { try await Task.sleep(nanoseconds: 50_000_000) }
         let prepared = try XCTUnwrap(s.preparedUndo)
@@ -173,6 +175,7 @@ final class RunStateTests: XCTestCase {
         s.confirmUndo(typed: "2")
         for _ in 0..<100 where s.undoResult == nil { try await Task.sleep(nanoseconds: 50_000_000) }
         XCTAssertEqual(s.undoResult?.restored, 2)
+        XCTAssertEqual(asked, 0, "access to both folders was remembered when the run was put away")
         XCTAssertTrue(s.earlierRuns.isEmpty)
         XCTAssertTrue(FileManager.default.fileExists(atPath: run.src.appendingPathComponent("a.pdf").path))
     }
@@ -230,6 +233,49 @@ final class RunStateTests: XCTestCase {
         XCTAssertFalse(s.hasPlan)
         XCTAssertTrue(s.canOpen(.setup))
         XCTAssertFalse(s.canOpen(.review)); XCTAssertFalse(s.canOpen(.apply)); XCTAssertFalse(s.canOpen(.verify))
+    }
+
+    func testEarlierRunWithoutRememberedAccessAsksForTheFoldersAndRefusesTheWrongOne() async throws {
+        let run = try appliedRun()
+        _ = Workflow.archiveLog(in: run.work)
+        BookmarkStore.defaults = UserDefaults(suiteName: "keepsort-tests-\(UUID().uuidString)")! // nothing remembered
+        let s = SessionModel()
+        s.choose(run.work, for: .work)
+        let earlier = try XCTUnwrap(s.earlierRuns.first)
+        var messages: [String] = []
+        s.folderPicker = { m in messages.append(m); return self.root.appendingPathComponent("wrong") }
+        try FileManager.default.createDirectory(at: root.appendingPathComponent("wrong"), withIntermediateDirectories: true)
+        s.prepareUndo(earlier: earlier)
+        XCTAssertNil(s.preparedUndo)
+        XCTAssertNotNil(s.runError)
+        XCTAssertEqual(messages.count, 1)
+
+        s.folderPicker = { m in messages.append(m); return m.contains(run.dest.lastPathComponent) ? run.dest : run.src }
+        s.prepareUndo(earlier: earlier)
+        for _ in 0..<100 where s.preparedUndo == nil { try await Task.sleep(nanoseconds: 50_000_000) }
+        XCTAssertNotNil(s.preparedUndo)
+        XCTAssertEqual(messages.count, 3, "one prompt per folder")
+        s.discardPreparedUndo()
+    }
+
+    func testKeepInPlaceMakesRowsSkippedAndRevertRestoresThem() async throws {
+        let src = try dir("ksrc"), dest = try dir("kdest"), work = try dir("kwork")
+        try Data("one".utf8).write(to: src.appendingPathComponent("a.pdf"))
+        try Data("two".utf8).write(to: src.appendingPathComponent("b.zip"))
+        let s = session(src, dest, work)
+        s.scan()
+        for _ in 0..<100 where !s.hasPlan { try await Task.sleep(nanoseconds: 50_000_000) }
+        let a = try XCTUnwrap(s.rows.first { $0.source.hasSuffix("/a.pdf") })
+        s.keepInPlace([a.source])
+        let kept = try XCTUnwrap(s.rows.first { $0.source == a.source })
+        XCTAssertEqual(kept.rule, .skipped)
+        XCTAssertEqual(kept.destination, "")
+        XCTAssertTrue(s.isEdited(kept))
+        XCTAssertEqual(s.problemCount, 0)
+        s.revert([a.source])
+        let back = try XCTUnwrap(s.rows.first { $0.source == a.source })
+        XCTAssertEqual(back, a)
+        XCTAssertFalse(s.isEdited(back))
     }
 
     func testFreshSessionShowsTheDryRunLine() throws {

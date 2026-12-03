@@ -123,6 +123,7 @@ extension SessionModel {
     /// Undo the current run, or a finished run from `earlier`.
     func prepareUndo(earlier: ArchivedRun? = nil) {
         guard busy == .none else { return }
+        if let earlier, !openFolders(of: earlier) { return }
         let logURL = earlier?.logURL
         let work = effectiveWorkFolder
         clearRunMessages()
@@ -137,11 +138,40 @@ extension SessionModel {
         busy = .none
         switch outcome {
         case .success(let p): preparedUndo = p
-        case .failure(let e): runError = .error(e)
+        case .failure(let e): runError = .error(e); closeEarlierAccess()
         }
     }
 
-    func discardPreparedUndo() { preparedUndo = nil }
+    func discardPreparedUndo() { preparedUndo = nil; closeEarlierAccess() }
+
+    /// The sandbox only lets the app touch folders the user chose. For a run from an earlier session the
+    /// remembered access is used; if there is none, the user is asked to choose the folder again.
+    private func openFolders(of run: ArchivedRun) -> Bool {
+        closeEarlierAccess()
+        clearRunMessages()
+        let name = run.logURL.lastPathComponent
+        var seen = Set<String>()
+        for (suffix, path) in [("source", run.sourceFolder), ("destination", run.destinationFolder)] {
+            guard let path, seen.insert(path).inserted else { continue }
+            let wanted = URL(fileURLWithPath: path).resolvingSymlinksInPath().path
+            var url = BookmarkStore.loadEarlier(key: name + "." + suffix)
+            if url?.resolvingSymlinksInPath().path != wanted {
+                guard let picked = pickURL(strings.t("panel.earlier", path)) else { closeEarlierAccess(); return false }
+                guard picked.resolvingSymlinksInPath().path == wanted else {
+                    runError = .key("err.earlierFolder"); closeEarlierAccess(); return false
+                }
+                BookmarkStore.saveEarlier(picked, key: name + "." + suffix)
+                url = picked
+            }
+            if let url, url.startAccessingSecurityScopedResource() { earlierAccess.append(url) }
+        }
+        return true
+    }
+
+    private func closeEarlierAccess() {
+        earlierAccess.forEach { $0.stopAccessingSecurityScopedResource() }
+        earlierAccess = []
+    }
 
     func confirmUndo(typed: String) {
         guard let p = preparedUndo, Confirmation.matches(typed, expected: p.count) else { return }
@@ -155,6 +185,7 @@ extension SessionModel {
 
     private func finishUndo(_ outcome: Result<UndoResult, Error>) {
         busy = .none
+        closeEarlierAccess()
         switch outcome {
         case .success(let r): undoResult = r; verifyResult = nil
         case .failure(let e): runError = .error(e)
