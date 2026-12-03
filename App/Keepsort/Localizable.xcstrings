@@ -2842,64 +2842,6 @@
         }
       }
     },
-    "restore.openPlan": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Plan"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Planı aç"
-          }
-        }
-      }
-    },
-    "restore.planned": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "A plan for these folders is ready (%lld item)."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "A plan for these folders is ready (%lld items)."
-                }
-              }
-            }
-          }
-        },
-        "tr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Bu klasörler için hazır bir plan var (%lld öğe)."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Bu klasörler için hazır bir plan var (%lld öğe)."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "restore.resumeOrUndo": {
       "extractionState": "manual",
       "localizations": {
@@ -2930,23 +2872,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Önceki bir çalıştırma %2$lld taşımanın %1$lld tanesinden sonra durdu. Yeniden taramadan önce sürdürülmesi veya geri alınması gerekir."
-          }
-        }
-      }
-    },
-    "restore.unrelatedFiles": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The work folder holds manifest.csv and plan.csv from a different run. %@ A new scan replaces those two files. Nothing in your folders changes."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Çalışma klasöründe başka bir çalıştırmaya ait manifest.csv ve plan.csv var. %@ Yeni tarama bu iki dosyanın yerine geçer. Klasörlerdeki hiçbir şey değişmez."
           }
         }
       }
@@ -3270,6 +3195,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dil hemen değişir. Klasör paneli gibi sistem pencereleri sistem dilini izler."
+          }
+        }
+      }
+    },
+    "settings.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar"
           }
         }
       }
@@ -5248,5 +5190,5 @@
       }
     }
   },
-  "version": "1.0"
+  "version": "1.1"
 }

@@ -80,3 +80,14 @@ extension Workflow {
         return !read.entries.isEmpty
     }
 }
+
+extension Workflow {
+    /// Renames a move log out of the way (moves.completed-<time>.log) so a new scan can start. Never deletes.
+    /// The caller decides when a run counts as finished; the file stays on disk for the CLI's undo --log.
+    public static func archiveLog(in workFolder: URL) -> URL? {
+        let out = PathUtil.resolvedLenient(workFolder)
+        guard let lock = try? WorkFolderLock.acquire(in: out) else { return nil }
+        defer { lock.release() }
+        return renameLog(out.appendingPathComponent(logName), prefix: "completed")
+    }
+}

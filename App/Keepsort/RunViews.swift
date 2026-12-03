@@ -145,7 +145,7 @@ struct VerifyView: View {
             ForEach(l.verifyLines(v), id: \.self) { Text($0).font(.system(.callout, design: .monospaced)) }
             if !v.problems.isEmpty {
                 List(Array(v.problems.prefix(200).enumerated()), id: \.offset) { _, p in
-                    Text("\(p.path): \(p.issues.map(l.verifyIssue).joined(separator: " "))").font(.callout).lineLimit(2)
+                    Text(verbatim: "\(p.path): \(p.issues.map(l.verifyIssue).joined(separator: " "))").font(.callout).lineLimit(2)
                 }
                 .frame(minHeight: 120, maxHeight: 240)
                 if v.problems.count > 200 { Text(l.t("verify.showing", v.problems.count)).font(.callout).foregroundStyle(.secondary) }
@@ -162,7 +162,7 @@ struct VerifyView: View {
             } else {
                 Text(l.t("undo.conflicts", conflicts.count))
                 List(Array(conflicts.enumerated()), id: \.offset) { _, c in
-                    Text("\(c.entry.source): \(l.undoSkip(c.kind))").font(.callout).lineLimit(2)
+                    Text(verbatim: "\(c.entry.source): \(l.undoSkip(c.kind))").font(.callout).lineLimit(2)
                 }
                 .frame(minHeight: 100, maxHeight: 200)
             }

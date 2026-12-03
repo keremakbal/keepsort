@@ -132,8 +132,8 @@ struct ReviewView: View {
                         DisclosureGroup {
                             ForEach(members, id: \.source) { rowView($0, l) }
                         } label: {
-                            Text("\(l.t("group." + g.rawValue))  ").bold()
-                                + Text("\(l.t("group.count", members.count)), \(sizeText(members))").foregroundColor(.secondary)
+                            Text(verbatim: "\(l.t("group." + g.rawValue))  ").bold()
+                                + Text(verbatim: "\(l.t("group.count", members.count)), \(sizeText(members))").foregroundColor(.secondary)
                         }
                     }
                 }

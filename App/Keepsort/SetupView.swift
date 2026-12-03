@@ -71,13 +71,8 @@ struct SetupView: View {
 
     @ViewBuilder private func restoreNotice(_ l: Strings) -> some View {
         switch session.restore {
-        case .fresh, .scanned:
+        case .fresh, .scanned, .planned:
             EmptyView()
-        case .planned(let rows):
-            HStack {
-                Label(l.t("restore.planned", rows), systemImage: "clock.arrow.circlepath")
-                Button(l.t("restore.openPlan")) { session.openPreviousPlan() }
-            }
         case .applied(let logged, let planned):
             HStack {
                 Label(logged < planned ? l.t("restore.stopped", logged, planned) : l.t("restore.done", logged),
@@ -90,8 +85,6 @@ struct SetupView: View {
                     Label(l.t("restore.unrelatedLog", l.unrelated(reason)), systemImage: "arrow.uturn.backward.circle")
                     Button(l.t("undo.button")) { session.stage = .verify }
                 }
-            } else {
-                Label(l.t("restore.unrelatedFiles", l.unrelated(reason)), systemImage: "info.circle")
             }
         }
     }
@@ -142,6 +135,6 @@ private struct FolderRow: View {
             return true
         } isTargeted: { targeted = $0 }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("\(title): \(url?.path ?? "")")
+        .accessibilityLabel(Text(verbatim: "\(title): \(url?.path ?? "")"))
     }
 }

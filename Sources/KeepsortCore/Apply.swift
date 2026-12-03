@@ -195,16 +195,16 @@ extension Workflow {
         }
         var renamed: URL?
         if !p.entries.isEmpty, !p.truncatedTail, !skipped.contains(where: \.isConflict) {
-            renamed = renameUndoneLog(p.logURL)
+            renamed = renameLog(p.logURL, prefix: "undone")
         }
         return UndoResult(restored: restored, skipped: skipped, renamedLog: renamed)
     }
 
-    private static func renameUndoneLog(_ log: URL) -> URL? {
+    static func renameLog(_ log: URL, prefix: String) -> URL? {
         let stamp = Date().formatted(Date.ISO8601FormatStyle(dateSeparator: .omitted, timeSeparator: .omitted))
         let dir = log.deletingLastPathComponent()
         for n in 0..<100 {
-            let name = "moves.undone-\(stamp)\(n == 0 ? "" : "-\(n)").log"
+            let name = "moves.\(prefix)-\(stamp)\(n == 0 ? "" : "-\(n)").log"
             let target = dir.appendingPathComponent(name)
             if (try? Mover.moveNoOverwrite(from: log, to: target)) != nil { return target }
             if !PathUtil.exists(log) { return nil }

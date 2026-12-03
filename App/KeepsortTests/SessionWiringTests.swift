@@ -125,6 +125,35 @@ final class RunStateTests: XCTestCase {
         XCTAssertTrue(en.footer(s.footerState).contains("can still be undone"), en.footer(s.footerState))
     }
 
+    func testStartFreshMovesAFinishedRunAsideButKeepsAnInterruptedOne() throws {
+        let run = try appliedRun()
+        let s = session(run.src, run.dest, run.work)
+        XCTAssertTrue(s.hasLog)
+        s.startFresh()
+        XCTAssertFalse(s.hasLog)
+        XCTAssertTrue(s.canScan)
+        XCTAssertTrue(en.footer(s.footerState).hasPrefix("Dry run"))
+        let names = try FileManager.default.contentsOfDirectory(atPath: run.work.path)
+        XCTAssertFalse(names.contains("moves.log"))
+        XCTAssertTrue(names.contains { $0.hasPrefix("moves.completed-") }, "\(names)")
+
+        // Interrupted: a plan with a row that was never moved stays open.
+        let src2 = try dir("src2"), dest2 = try dir("dest2"), work2 = try dir("work2")
+        try Data("one".utf8).write(to: src2.appendingPathComponent("a.pdf"))
+        try Data("two".utf8).write(to: src2.appendingPathComponent("b.zip"))
+        _ = try Workflow.inventory(source: src2, outDir: work2, replace: false)
+        _ = try Workflow.plan(source: src2, dest: dest2, outDir: work2, replace: false)
+        let prepared = try Workflow.prepareApply(planURL: nil, manifestURL: nil, outDir: work2, resume: false)
+        final class Flag: @unchecked Sendable { var on = false }
+        let flag = Flag()
+        let control = RunControl(isCancelled: { flag.on }, progress: { done, _ in flag.on = true })
+        _ = try Workflow.executeApply(prepared, control: control)
+        let t = session(src2, dest2, work2)
+        t.startFresh()
+        XCTAssertTrue(t.hasLog)
+        XCTAssertTrue(t.isResume, "\(t.restore)")
+    }
+
     func testFreshSessionShowsTheDryRunLine() throws {
         let s = SessionModel()
         XCTAssertTrue(en.footer(s.footerState).hasPrefix("Dry run: nothing has moved. keepsort never deletes or overwrites."))

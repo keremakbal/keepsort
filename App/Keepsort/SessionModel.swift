@@ -91,7 +91,17 @@ final class SessionModel: ObservableObject {
                 assign(url, to: role)
             }
         }
+        startFresh()
+    }
+
+    /// The app opens clean: only an interrupted run is carried over. A finished run's log is moved aside
+    /// (kept on disk, not deleted) so its traces are not shown and a new scan is not blocked.
+    func startFresh() {
         refreshRestore()
+        if case .applied(let logged, let planned) = restore, logged >= planned,
+           Workflow.archiveLog(in: effectiveWorkFolder) != nil {
+            refreshRestore()
+        }
     }
 
     var effectiveWorkFolder: URL { workFolder ?? Workflow.defaultOutDirectory() }
@@ -197,7 +207,7 @@ final class SessionModel: ObservableObject {
     /// Opens the previous plan when it matches the chosen folders.
     func openPreviousPlan() {
         switch restore {
-        case .planned, .applied: break
+        case .applied: break
         default: return
         }
         do { try loadPlan() } catch { scanError = .error(error) }
