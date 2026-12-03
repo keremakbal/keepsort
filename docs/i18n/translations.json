@@ -1,0 +1,1692 @@
+{
+  "_readme": "Edit only the en and tr values. Keep placeholders such as %lld (number) and %@ (text). Do not rename keys. Plural keys: en needs one and other; tr needs other. Then run scripts/i18n.py import.",
+  "strings": {
+    "a11y.changed": {
+      "where": "VoiceOver labels",
+      "en": "Changed",
+      "tr": "Değiştirildi"
+    },
+    "a11y.problem": {
+      "where": "VoiceOver labels",
+      "en": "Problem",
+      "tr": "Sorun"
+    },
+    "appearance.dark": {
+      "where": "appearance names",
+      "en": "Dark",
+      "tr": "Koyu"
+    },
+    "appearance.light": {
+      "where": "appearance names",
+      "en": "Light",
+      "tr": "Açık"
+    },
+    "appearance.system": {
+      "where": "appearance names",
+      "en": "System",
+      "tr": "Sistem"
+    },
+    "apply.button": {
+      "where": "Apply screen and its confirmation sheet",
+      "en": "Apply…",
+      "tr": "Uygula…"
+    },
+    "apply.cancel": {
+      "where": "Apply screen and its confirmation sheet",
+      "en": "Cancel",
+      "tr": "Vazgeç"
+    },
+    "apply.checking": {
+      "where": "Apply screen and its confirmation sheet",
+      "en": "Checking the plan…",
+      "tr": "Plan denetleniyor…"
+    },
+    "apply.complete": {
+      "where": "Apply screen and its confirmation sheet",
+      "en": "This run is complete. Verify it, or undo it.",
+      "tr": "Bu çalıştırma tamamlandı. Doğrulanabilir veya geri alınabilir."
+    },
+    "apply.confirmTitle": {
+      "where": "Apply screen and its confirmation sheet",
+      "en": "Move these items?",
+      "tr": "Bu öğeler taşınsın mı?"
+    },
+    "apply.field": {
+      "where": "Apply screen and its confirmation sheet",
+      "en": "Number of moves",
+      "tr": "Taşıma sayısı"
+    },
+    "apply.move": {
+      "where": "Apply screen and its confirmation sheet",
+      "en": "Move",
+      "tr": "Taşı"
+    },
+    "apply.movedBytes": {
+      "where": "Apply screen and its confirmation sheet",
+      "en": "Moved %1$@ (%2$@).",
+      "tr": "%1$@ taşındı (%2$@).",
+      "placeholders": [
+        "%1$@",
+        "%2$@"
+      ]
+    },
+    "apply.movesSize": {
+      "where": "Apply screen and its confirmation sheet",
+      "plural": true,
+      "en": {
+        "one": "%lld move",
+        "other": "%lld moves"
+      },
+      "tr": {
+        "other": "%lld taşıma"
+      },
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "apply.noPlan": {
+      "where": "Apply screen and its confirmation sheet",
+      "en": "There is no plan yet. Scan a folder first.",
+      "tr": "Henüz plan yok. Önce bir klasörün taranması gerekir."
+    },
+    "apply.note": {
+      "where": "Apply screen and its confirmation sheet",
+      "en": "You will see a summary and confirm before anything moves.",
+      "tr": "Hiçbir şey taşınmadan önce bir özet gösterilir ve onay istenir."
+    },
+    "apply.progress": {
+      "where": "Apply screen and its confirmation sheet",
+      "en": "Moved %1$lld of %2$lld.",
+      "tr": "%2$lld taşımanın %1$lld tanesi yapıldı.",
+      "placeholders": [
+        "%1$lld",
+        "%2$lld"
+      ]
+    },
+    "apply.rule": {
+      "where": "Apply screen and its confirmation sheet",
+      "en": "%1$@: %2$lld",
+      "tr": "%1$@: %2$lld",
+      "placeholders": [
+        "%1$@",
+        "%2$lld"
+      ]
+    },
+    "apply.state": {
+      "where": "Apply screen and its confirmation sheet",
+      "en": "Already done: %1$lld. Recovered (moved but not logged): %2$lld. Skipped rows: %3$lld.",
+      "tr": "Zaten yapılan: %1$lld. Kurtarılan (taşındı ama günlüğe yazılmadı): %2$lld. Atlanan satır: %3$lld.",
+      "placeholders": [
+        "%1$lld",
+        "%2$lld",
+        "%3$lld"
+      ]
+    },
+    "apply.stop": {
+      "where": "Apply screen and its confirmation sheet",
+      "en": "Stop",
+      "tr": "Durdur"
+    },
+    "apply.stopNote": {
+      "where": "Apply screen and its confirmation sheet",
+      "en": "Stopping takes effect between moves. Everything moved so far stays logged and can be resumed or undone.",
+      "tr": "Durdurma, taşımalar arasında etkili olur. Şimdiye kadar taşınan her şey günlükte kalır; sürdürülebilir veya geri alınabilir."
+    },
+    "apply.stopped": {
+      "where": "Apply screen and its confirmation sheet",
+      "plural": true,
+      "en": {
+        "one": "Stopped after %lld move. Resume to finish, or undo.",
+        "other": "Stopped after %lld moves. Resume to finish, or undo."
+      },
+      "tr": {
+        "other": "%lld taşımadan sonra durduruldu. Bitirmek için sürdürülebilir veya geri alınabilir."
+      },
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "apply.title": {
+      "where": "Apply screen and its confirmation sheet",
+      "en": "Apply",
+      "tr": "Uygula"
+    },
+    "apply.typeCount": {
+      "where": "Apply screen and its confirmation sheet",
+      "en": "Nothing is deleted or overwritten. Type %lld to confirm.",
+      "tr": "Hiçbir şey silinmez veya üzerine yazılmaz. Onaylamak için %lld yazılması gerekir.",
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "blocked.applied": {
+      "where": "why Apply is unavailable",
+      "en": "This run is already applied. Verify it or undo it.",
+      "tr": "Bu çalıştırma zaten uygulandı. Doğrulanabilir veya geri alınabilir."
+    },
+    "blocked.busy": {
+      "where": "why Apply is unavailable",
+      "en": "Another step is running.",
+      "tr": "Başka bir adım çalışıyor."
+    },
+    "blocked.fix": {
+      "where": "why Apply is unavailable",
+      "en": "Fix them in Review first.",
+      "tr": "Önce İnceleme'de giderilmesi gerekir."
+    },
+    "blocked.general": {
+      "where": "why Apply is unavailable",
+      "plural": true,
+      "en": {
+        "one": "%lld plan-wide problem.",
+        "other": "%lld plan-wide problems."
+      },
+      "tr": {
+        "other": "Genel planda %lld sorun var."
+      },
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "blocked.rows": {
+      "where": "why Apply is unavailable",
+      "plural": true,
+      "en": {
+        "one": "%lld row has problems.",
+        "other": "%lld rows have problems."
+      },
+      "tr": {
+        "other": "%lld satırda sorun var."
+      },
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "change.cancel": {
+      "where": "Change Destination sheet",
+      "en": "Cancel",
+      "tr": "Vazgeç"
+    },
+    "change.confirm": {
+      "where": "Change Destination sheet",
+      "en": "Change",
+      "tr": "Değiştir"
+    },
+    "change.folder": {
+      "where": "Change Destination sheet",
+      "en": "Folder",
+      "tr": "Klasör"
+    },
+    "change.inPlace": {
+      "where": "Change Destination sheet",
+      "en": "When tidying in place, items go directly into the category folders.",
+      "tr": "Yerinde düzenlemede öğeler doğrudan kategori klasörlerine gider."
+    },
+    "change.mixed": {
+      "where": "Change Destination sheet",
+      "en": "The selection mixes items that can go to different folders. Select them separately.",
+      "tr": "Seçimde farklı klasörlere gidebilen öğeler var. Bunların ayrı ayrı seçilmesi gerekir."
+    },
+    "change.subfolder": {
+      "where": "Change Destination sheet",
+      "en": "New subfolder (optional)",
+      "tr": "Yeni alt klasör (isteğe bağlı)"
+    },
+    "change.title": {
+      "where": "Change Destination sheet",
+      "plural": true,
+      "en": {
+        "one": "Change destination for %lld item",
+        "other": "Change destination for %lld items"
+      },
+      "tr": {
+        "other": "%lld öğenin hedefi değiştiriliyor"
+      },
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "col.goesTo": {
+      "where": "Review table column headers",
+      "en": "Goes to",
+      "tr": "Gideceği yer"
+    },
+    "col.name": {
+      "where": "Review table column headers",
+      "en": "Name",
+      "tr": "Ad"
+    },
+    "col.size": {
+      "where": "Review table column headers",
+      "en": "Size",
+      "tr": "Boyut"
+    },
+    "col.why": {
+      "where": "Review table column headers",
+      "en": "Why",
+      "tr": "Neden"
+    },
+    "ctx.change": {
+      "where": "Review context menu",
+      "en": "Change Destination…",
+      "tr": "Hedefi değiştir…"
+    },
+    "ctx.reveal": {
+      "where": "Review context menu",
+      "en": "Reveal in Finder",
+      "tr": "Finder'da göster"
+    },
+    "ctx.revert": {
+      "where": "Review context menu",
+      "en": "Revert to Suggested",
+      "tr": "Önerilene dön"
+    },
+    "err.cancelled": {
+      "where": "error messages",
+      "en": "Cancelled. Nothing was changed.",
+      "tr": "Vazgeçildi. Hiçbir şey değişmedi."
+    },
+    "err.cannotReadDevice": {
+      "where": "error messages",
+      "en": "The disk of %@ cannot be determined.",
+      "tr": "%@ konumunun diski belirlenemiyor.",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "err.crossVolume": {
+      "where": "error messages",
+      "en": "The source and destination are on different disks. Moves must stay on one disk.",
+      "tr": "Kaynak ve hedef farklı disklerde. Taşımaların tek bir disk üzerinde kalması gerekir."
+    },
+    "err.destInside": {
+      "where": "error messages",
+      "en": "The destination must not be inside the folder being tidied.",
+      "tr": "Hedef, düzenlenen klasörün içinde olamaz."
+    },
+    "err.generic": {
+      "where": "error messages",
+      "en": "Something went wrong.",
+      "tr": "Bir sorun oluştu."
+    },
+    "err.lock": {
+      "where": "error messages",
+      "en": "The work folder cannot be locked: %@",
+      "tr": "Çalışma klasörü kilitlenemiyor: %@",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "err.logExists": {
+      "where": "error messages",
+      "en": "A move log already exists. Resume that run or undo it first.",
+      "tr": "Zaten bir taşıma günlüğü var. O çalıştırmanın sürdürülmesi veya önce geri alınması gerekir."
+    },
+    "err.logInvalid": {
+      "where": "error messages",
+      "en": "The move log is invalid.",
+      "tr": "Taşıma günlüğü geçersiz."
+    },
+    "err.logMissing": {
+      "where": "error messages",
+      "en": "There is no move log.",
+      "tr": "Taşıma günlüğü yok."
+    },
+    "err.logWrite": {
+      "where": "error messages",
+      "en": "The move log cannot be written.",
+      "tr": "Taşıma günlüğü yazılamıyor."
+    },
+    "err.manifestInvalid": {
+      "where": "error messages",
+      "en": "The scan results are invalid. Scan again.",
+      "tr": "Tarama sonuçları geçersiz. Yeniden taranması gerekir."
+    },
+    "err.manifestMissing": {
+      "where": "error messages",
+      "en": "The scan results are missing. Scan the folder first.",
+      "tr": "Tarama sonuçları yok. Önce klasörün taranması gerekir."
+    },
+    "err.modeMismatch": {
+      "where": "error messages",
+      "en": "The scan results were made in a different mode. Scan again.",
+      "tr": "Tarama sonuçları farklı bir kipte oluşturulmuş. Yeniden taranması gerekir."
+    },
+    "err.moveFailed": {
+      "where": "error messages",
+      "en": "A move failed: %@. Fix the cause, then resume.",
+      "tr": "Bir taşıma başarısız oldu: %@. Nedeni giderildikten sonra sürdürülebilir.",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "err.notADirectory": {
+      "where": "error messages",
+      "en": "This is not a folder: %@",
+      "tr": "Bu bir klasör değil: %@",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "err.openRun": {
+      "where": "error messages",
+      "en": "The work folder holds a move log with moves in it. Undo it first, or choose another work folder.",
+      "tr": "Çalışma klasöründe taşıma içeren bir günlük var. Önce geri alınması veya başka bir çalışma klasörü seçilmesi gerekir."
+    },
+    "err.outputExists": {
+      "where": "error messages",
+      "en": "The output already exists: %@",
+      "tr": "Çıktı zaten var: %@",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "err.planInvalid": {
+      "where": "error messages",
+      "en": "The plan is invalid. Scan again.",
+      "tr": "Plan geçersiz. Yeniden taranması gerekir."
+    },
+    "err.planMissing": {
+      "where": "error messages",
+      "en": "There is no plan. Scan the folder first.",
+      "tr": "Plan yok. Önce klasörün taranması gerekir."
+    },
+    "err.reservedNotDir": {
+      "where": "error messages",
+      "en": "A category name is not a real folder: %@. Rename or remove it, then try again.",
+      "tr": "Bir kategori adı gerçek bir klasör değil: %@. Yeniden adlandırılması veya kaldırılması gerekir.",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "err.runOpen": {
+      "where": "error messages",
+      "en": "A run is already open in this work folder.",
+      "tr": "Bu çalışma klasöründe zaten açık bir çalıştırma var."
+    },
+    "err.staleManifest": {
+      "where": "error messages",
+      "en": "The folder changed since the scan (missing: %@). Scan again.",
+      "tr": "Klasör taramadan sonra değişmiş (eksik: %@). Yeniden taranması gerekir.",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "err.validation": {
+      "where": "error messages",
+      "plural": true,
+      "en": {
+        "one": "The plan no longer matches the folders (%lld problem). Nothing was moved. Scan again.",
+        "other": "The plan no longer matches the folders (%lld problems). Nothing was moved. Scan again."
+      },
+      "tr": {
+        "other": "Plan artık klasörlerle uyuşmuyor (%lld sorun). Hiçbir şey taşınmadı. Yeniden taranması gerekir."
+      },
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "err.workInside": {
+      "where": "error messages",
+      "en": "The work folder must not be inside the folder being tidied.",
+      "tr": "Çalışma klasörü, düzenlenen klasörün içinde olamaz."
+    },
+    "filter.all": {
+      "where": "Review filter menu",
+      "en": "All",
+      "tr": "Tümü"
+    },
+    "filter.attention": {
+      "where": "Review filter menu",
+      "en": "Needs a look",
+      "tr": "Göz atılması gerekenler"
+    },
+    "filter.changed": {
+      "where": "Review filter menu",
+      "en": "Changed",
+      "tr": "Değiştirilenler"
+    },
+    "filter.duplicates": {
+      "where": "Review filter menu",
+      "en": "Duplicates",
+      "tr": "Kopyalar"
+    },
+    "filter.problems": {
+      "where": "Review filter menu",
+      "en": "Problems",
+      "tr": "Sorunlar"
+    },
+    "filter.secrets": {
+      "where": "Review filter menu",
+      "en": "Secrets",
+      "tr": "Gizli dosyalar"
+    },
+    "footer.dryRun": {
+      "where": "bottom status bar",
+      "en": "Dry run: nothing has moved.",
+      "tr": "Henüz hiçbir şey taşınmadı."
+    },
+    "footer.earlierRun": {
+      "where": "bottom status bar",
+      "en": "An earlier run can still be undone.",
+      "tr": "Önceki bir çalıştırma hâlâ geri alınabilir."
+    },
+    "footer.moved": {
+      "where": "bottom status bar",
+      "plural": true,
+      "en": {
+        "one": "Moved %lld item.",
+        "other": "Moved %lld items."
+      },
+      "tr": {
+        "other": "%lld dosya taşındı."
+      },
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "footer.moving": {
+      "where": "bottom status bar",
+      "en": "Moving items.",
+      "tr": "Dosyalar taşınıyor."
+    },
+    "footer.movingBack": {
+      "where": "bottom status bar",
+      "en": "Moving items back.",
+      "tr": "Dosyalar geri taşınıyor."
+    },
+    "footer.never": {
+      "where": "bottom status bar",
+      "en": "keepsort never deletes or overwrites.",
+      "tr": "keepsort hiçbir dosyayı silmez veya üzerine yazmaz."
+    },
+    "footer.restored": {
+      "where": "bottom status bar",
+      "en": "Everything is restored.",
+      "tr": "Her şey eski yerine döndü."
+    },
+    "footer.restoredPartial": {
+      "where": "bottom status bar",
+      "en": "Restored: %1$lld. Left alone: %2$lld.",
+      "tr": "Geri alınan: %1$lld. Olduğu gibi bırakılan: %2$lld.",
+      "placeholders": [
+        "%1$lld",
+        "%2$lld"
+      ]
+    },
+    "footer.stopped": {
+      "where": "bottom status bar",
+      "en": "Stopped: %1$lld of %2$lld moves done.",
+      "tr": "Durduruldu: %1$lld / %2$lld taşıma tamamlandı.",
+      "placeholders": [
+        "%1$lld",
+        "%2$lld"
+      ]
+    },
+    "footer.undoAvailable": {
+      "where": "bottom status bar",
+      "en": "Undo is available.",
+      "tr": "Geri alma kullanılabilir."
+    },
+    "group.apps": {
+      "where": "Review group names and counts",
+      "en": "Apps",
+      "tr": "Uygulamalar"
+    },
+    "group.archives": {
+      "where": "Review group names and counts",
+      "en": "Archives",
+      "tr": "Arşivler"
+    },
+    "group.attention": {
+      "where": "Review group names and counts",
+      "en": "Needs a look",
+      "tr": "Göz atılması gerekenler"
+    },
+    "group.count": {
+      "where": "Review group names and counts",
+      "plural": true,
+      "en": {
+        "one": "%lld item",
+        "other": "%lld items"
+      },
+      "tr": {
+        "other": "%lld öğe"
+      },
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "group.documents": {
+      "where": "Review group names and counts",
+      "en": "Documents",
+      "tr": "Belgeler"
+    },
+    "group.duplicates": {
+      "where": "Review group names and counts",
+      "en": "Duplicates",
+      "tr": "Kopyalar"
+    },
+    "group.installers": {
+      "where": "Review group names and counts",
+      "en": "Installers",
+      "tr": "Yükleyiciler"
+    },
+    "group.media": {
+      "where": "Review group names and counts",
+      "en": "Media",
+      "tr": "Medya"
+    },
+    "group.other": {
+      "where": "Review group names and counts",
+      "en": "Other",
+      "tr": "Diğer"
+    },
+    "group.secrets": {
+      "where": "Review group names and counts",
+      "en": "Secrets",
+      "tr": "Gizli dosyalar"
+    },
+    "help.change": {
+      "where": "tooltips",
+      "en": "Change where the selected items go",
+      "tr": "Seçili öğelerin gideceği yeri değiştir"
+    },
+    "help.group": {
+      "where": "tooltips",
+      "en": "Group by what needs attention",
+      "tr": "Dikkat gerektirene göre grupla"
+    },
+    "help.quickLook": {
+      "where": "tooltips",
+      "en": "Quick Look (⌘Y)",
+      "tr": "Hızlı Bakış (⌘Y)"
+    },
+    "help.show": {
+      "where": "tooltips",
+      "en": "Show only some items",
+      "tr": "Yalnızca bazı öğeleri göster"
+    },
+    "help.sort": {
+      "where": "tooltips",
+      "en": "Sort order",
+      "tr": "Sıralama"
+    },
+    "insp.goesTo": {
+      "where": "Review detail pane",
+      "en": "Goes to",
+      "tr": "Gideceği yer"
+    },
+    "insp.hash": {
+      "where": "Review detail pane",
+      "en": "Hash",
+      "tr": "Özet"
+    },
+    "insp.multi": {
+      "where": "Review detail pane",
+      "plural": true,
+      "en": {
+        "one": "%lld item selected",
+        "other": "%lld items selected"
+      },
+      "tr": {
+        "other": "%lld öğe seçildi"
+      },
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "insp.na": {
+      "where": "Review detail pane",
+      "en": "n/a",
+      "tr": "yok"
+    },
+    "insp.path": {
+      "where": "Review detail pane",
+      "en": "Path",
+      "tr": "Yol"
+    },
+    "insp.selectOne": {
+      "where": "Review detail pane",
+      "en": "Select an item to see details.",
+      "tr": "Ayrıntıları görmek için bir öğe seçilmeli."
+    },
+    "insp.size": {
+      "where": "Review detail pane",
+      "en": "Size",
+      "tr": "Boyut"
+    },
+    "insp.stays": {
+      "where": "Review detail pane",
+      "en": "Stays where it is",
+      "tr": "Yerinde kalır"
+    },
+    "insp.why": {
+      "where": "Review detail pane",
+      "en": "Why",
+      "tr": "Neden"
+    },
+    "issue.destInside": {
+      "where": "Setup problem messages next to a field",
+      "en": "The destination must not be inside the folder you are tidying. Choose another folder.",
+      "tr": "Hedef, düzenlenen klasörün içinde olamaz. Başka bir klasör seçilmeli."
+    },
+    "issue.diffVolume": {
+      "where": "Setup problem messages next to a field",
+      "en": "The destination is on a different disk. Choose a folder on the same disk as the source.",
+      "tr": "Hedef farklı bir diskte. Kaynakla aynı diskte bir klasör seçilmeli."
+    },
+    "issue.sourceNotAFolder": {
+      "where": "Setup problem messages next to a field",
+      "en": "The folder to tidy cannot be read. Choose it again.",
+      "tr": "Düzenlenecek klasör okunamıyor. Klasörün yeniden seçilmesi gerekir."
+    },
+    "issue.workInside": {
+      "where": "Setup problem messages next to a field",
+      "en": "The work folder must not be inside the folder you are tidying. Choose another folder.",
+      "tr": "Çalışma klasörü, düzenlenen klasörün içinde olamaz. Başka bir klasör seçilmeli."
+    },
+    "lang.en": {
+      "where": "language names",
+      "en": "English",
+      "tr": "English"
+    },
+    "lang.system": {
+      "where": "language names",
+      "en": "System",
+      "tr": "Sistem"
+    },
+    "lang.tr": {
+      "where": "language names",
+      "en": "Türkçe",
+      "tr": "Türkçe"
+    },
+    "panel.dest": {
+      "where": "folder picker window text",
+      "en": "Choose where the sorted files go",
+      "tr": "Ayrılan dosyaların taşınacağı klasör seçilmeli"
+    },
+    "panel.prompt": {
+      "where": "folder picker window text",
+      "en": "Choose",
+      "tr": "Seç"
+    },
+    "panel.source": {
+      "where": "folder picker window text",
+      "en": "Choose the folder to tidy",
+      "tr": "Düzenlenecek klasör seçilmeli"
+    },
+    "panel.work": {
+      "where": "folder picker window text",
+      "en": "Choose the work folder",
+      "tr": "Çalışma klasörü seçilmeli"
+    },
+    "pick.mismatch": {
+      "where": "folder picker errors",
+      "en": "keepsort could not use that folder. Choose it again.",
+      "tr": "keepsort bu klasörü kullanamadı. Klasörün yeniden seçilmesi gerekir."
+    },
+    "pick.noAccess": {
+      "where": "folder picker errors",
+      "en": "keepsort could not keep access to that folder. Choose it again.",
+      "tr": "keepsort bu klasöre erişimi koruyamadı. Klasörün yeniden seçilmesi gerekir."
+    },
+    "pick.notFolder": {
+      "where": "folder picker errors",
+      "en": "That is not a folder. Choose a folder.",
+      "tr": "Seçilen öğe bir klasör değil."
+    },
+    "prob.destExists": {
+      "where": "row problems found before Apply",
+      "en": "The destination already exists: %@",
+      "tr": "Hedef zaten var: %@",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "prob.diffVolume": {
+      "where": "row problems found before Apply",
+      "en": "The destination is on a different disk: %@",
+      "tr": "Hedef farklı bir diskte: %@",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "prob.dupDest": {
+      "where": "row problems found before Apply",
+      "en": "Two items go to the same destination: %@",
+      "tr": "İki öğe aynı hedefe gidiyor: %@",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "prob.goneDiffers": {
+      "where": "row problems found before Apply",
+      "en": "The source is gone and the destination does not match the manifest.",
+      "tr": "Kaynak yok ve hedef manifestle uyuşmuyor."
+    },
+    "prob.hashDiffers": {
+      "where": "row problems found before Apply",
+      "en": "The content differs from the scan.",
+      "tr": "İçerik taramadakinden farklı."
+    },
+    "prob.insideSource": {
+      "where": "row problems found before Apply",
+      "en": "The destination is inside the folder being tidied: %@",
+      "tr": "Hedef, düzenlenen klasörün içinde: %@",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "prob.logDiffers": {
+      "where": "row problems found before Apply",
+      "en": "The log says it went to a different destination than the plan.",
+      "tr": "Günlüğe göre öğe plandakinden farklı bir hedefe gitmiş."
+    },
+    "prob.manifestSkipped": {
+      "where": "row problems found before Apply",
+      "en": "The manifest marks it as skipped (%@).",
+      "tr": "Manifest bunu atlanmış olarak işaretlemiş (%@).",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "prob.modChanged": {
+      "where": "row problems found before Apply",
+      "en": "The modified time changed since the scan.",
+      "tr": "Değiştirilme zamanı taramadan sonra değişmiş."
+    },
+    "prob.multiSources": {
+      "where": "row problems found before Apply",
+      "en": "The plan rows come from %lld different source folders.",
+      "tr": "Plan satırları %lld farklı kaynak klasörden geliyor.",
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "prob.nested": {
+      "where": "row problems found before Apply",
+      "en": "A destination is inside another destination: %@",
+      "tr": "Bir hedef başka bir hedefin içinde: %@",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "prob.notAbsolute": {
+      "where": "row problems found before Apply",
+      "en": "Source and destination must be absolute paths.",
+      "tr": "Kaynak ve hedef mutlak yol olmalı."
+    },
+    "prob.notInManifest": {
+      "where": "row problems found before Apply",
+      "en": "Not in the manifest.",
+      "tr": "Manifestte yok."
+    },
+    "prob.notInReserved": {
+      "where": "row problems found before Apply",
+      "en": "The destination must be directly inside a category folder: %@",
+      "tr": "Hedef doğrudan bir kategori klasörünün içinde olmalı: %@",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "prob.parentNotFolder": {
+      "where": "row problems found before Apply",
+      "en": "The destination's parent is not a folder: %@",
+      "tr": "Hedefin üst öğesi bir klasör değil: %@",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "prob.reservedNotReal": {
+      "where": "row problems found before Apply",
+      "en": "A category name is not a real folder: %@",
+      "tr": "Bir kategori adı gerçek bir klasör değil: %@",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "prob.sizeChanged": {
+      "where": "row problems found before Apply",
+      "en": "The size changed since the scan.",
+      "tr": "Boyut taramadan sonra değişmiş."
+    },
+    "prob.skippedHasDest": {
+      "where": "row problems found before Apply",
+      "en": "A skipped row has a destination.",
+      "tr": "Atlanan bir satırın hedefi var."
+    },
+    "prob.sourceMissing": {
+      "where": "row problems found before Apply",
+      "en": "The source is missing.",
+      "tr": "Kaynak yok."
+    },
+    "prob.typeChanged": {
+      "where": "row problems found before Apply",
+      "en": "The type changed since the scan.",
+      "tr": "Tür taramadan sonra değişmiş."
+    },
+    "prob.volumeUnknown": {
+      "where": "row problems found before Apply",
+      "en": "The disk of the destination cannot be determined: %@",
+      "tr": "Hedefin diski belirlenemiyor: %@",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "reason.byFileType": {
+      "where": "Why column: reason text per row",
+      "en": "By file type",
+      "tr": "Dosya türüne göre"
+    },
+    "reason.containsCredentials": {
+      "where": "Why column: reason text per row",
+      "en": "Contains credential-like files",
+      "tr": "Kimlik bilgisi gibi dosyalar içeriyor"
+    },
+    "reason.credentialContent": {
+      "where": "Why column: reason text per row",
+      "en": "Contains credential-like content",
+      "tr": "Kimlik bilgisi gibi içerik barındırıyor"
+    },
+    "reason.credentialName": {
+      "where": "Why column: reason text per row",
+      "en": "Looks like a credential",
+      "tr": "Kimlik bilgisi veya anahtar gibi görünüyor"
+    },
+    "reason.duplicateOf": {
+      "where": "Why column: reason text per row",
+      "en": "Same content as %@",
+      "tr": "%@ ile aynı içerik",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "reason.duplicateOfExisting": {
+      "where": "Why column: reason text per row",
+      "en": "Same content already in the destination",
+      "tr": "Aynı içerik hedefte zaten var"
+    },
+    "reason.folderReview": {
+      "where": "Why column: reason text per row",
+      "en": "Folder: review before moving",
+      "tr": "Klasör: taşımadan önce incelenmeli"
+    },
+    "reason.noMatch": {
+      "where": "Why column: reason text per row",
+      "en": "No matching type",
+      "tr": "Eşleşen tür yok"
+    },
+    "reason.renamed": {
+      "where": "Why column: reason text per row",
+      "en": "Renamed to “%@” (name taken)",
+      "tr": "“%@” olarak yeniden adlandırıldı (ad kullanımda)",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "reason.wholeFolder": {
+      "where": "Why column: reason text per row",
+      "en": "Whole folder",
+      "tr": "Klasörün tamamı"
+    },
+    "restore.done": {
+      "where": "notice about an earlier run on the Setup screen",
+      "plural": true,
+      "en": {
+        "one": "A previous run moved %lld item. Verify or undo it before scanning again.",
+        "other": "A previous run moved %lld items. Verify or undo it before scanning again."
+      },
+      "tr": {
+        "other": "Önceki bir çalıştırma %lld dosya taşıdı. Yeniden taramadan önce doğrulanması veya geri alınması gerekir."
+      },
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "restore.resumeOrUndo": {
+      "where": "notice about an earlier run on the Setup screen",
+      "en": "Resume or Undo…",
+      "tr": "Sürdür veya geri al…"
+    },
+    "restore.stopped": {
+      "where": "notice about an earlier run on the Setup screen",
+      "en": "A previous run stopped after %1$lld of %2$lld moves. Resume or undo it before scanning again.",
+      "tr": "Önceki bir çalıştırma %2$lld taşımanın %1$lld tanesinden sonra durdu. Yeniden taramadan önce sürdürülmesi veya geri alınması gerekir.",
+      "placeholders": [
+        "%1$lld",
+        "%2$lld"
+      ]
+    },
+    "restore.unrelatedLog": {
+      "where": "notice about an earlier run on the Setup screen",
+      "en": "The work folder holds a move log from a different run. %@ Undo it before scanning; a scan would replace the manifest and plan that verify and resume need.",
+      "tr": "Çalışma klasöründe başka bir çalıştırmaya ait taşıma günlüğü var. %@ Taramadan önce geri alınması gerekir; tarama, doğrulamanın ve sürdürmenin ihtiyaç duyduğu manifest ile planın yerine geçer.",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "restore.verifyOrUndo": {
+      "where": "notice about an earlier run on the Setup screen",
+      "en": "Verify or Undo…",
+      "tr": "Doğrula veya geri al…"
+    },
+    "resume.button": {
+      "where": "Apply screen when resuming an interrupted run",
+      "en": "Resume…",
+      "tr": "Sürdür…"
+    },
+    "resume.confirm": {
+      "where": "Apply screen when resuming an interrupted run",
+      "en": "Resume",
+      "tr": "Sürdür"
+    },
+    "resume.confirmTitle": {
+      "where": "Apply screen when resuming an interrupted run",
+      "en": "Resume this run?",
+      "tr": "Bu çalıştırma sürdürülsün mü?"
+    },
+    "resume.title": {
+      "where": "Apply screen when resuming an interrupted run",
+      "en": "Resume",
+      "tr": "Sürdür"
+    },
+    "review.clearFilters": {
+      "where": "Review screen (toolbar, columns, bottom bar, detail pane)",
+      "en": "Clear Filters",
+      "tr": "Filtreleri temizle"
+    },
+    "review.empty": {
+      "where": "Review screen (toolbar, columns, bottom bar, detail pane)",
+      "en": "Nothing to move: this folder is already tidy.",
+      "tr": "Taşınacak bir şey yok: bu klasör zaten düzenli."
+    },
+    "review.noMatch": {
+      "where": "Review screen (toolbar, columns, bottom bar, detail pane)",
+      "en": "No items match",
+      "tr": "Eşleşen öğe yok"
+    },
+    "review.search": {
+      "where": "Review screen (toolbar, columns, bottom bar, detail pane)",
+      "en": "Search by name",
+      "tr": "Ada göre ara"
+    },
+    "rule.credential": {
+      "where": "plan rule names in the Apply summary",
+      "en": "Credentials",
+      "tr": "Kimlik bilgileri"
+    },
+    "rule.duplicate": {
+      "where": "plan rule names in the Apply summary",
+      "en": "Duplicates",
+      "tr": "Kopyalar"
+    },
+    "rule.extension": {
+      "where": "plan rule names in the Apply summary",
+      "en": "By file type",
+      "tr": "Dosya türüne göre"
+    },
+    "rule.folder": {
+      "where": "plan rule names in the Apply summary",
+      "en": "Whole folders",
+      "tr": "Klasörler"
+    },
+    "rule.other": {
+      "where": "plan rule names in the Apply summary",
+      "en": "Other",
+      "tr": "Diğer"
+    },
+    "rule.skipped": {
+      "where": "plan rule names in the Apply summary",
+      "en": "Skipped",
+      "tr": "Atlananlar"
+    },
+    "settings.appearance": {
+      "where": "Settings popover",
+      "en": "Appearance",
+      "tr": "Görünüm"
+    },
+    "settings.language": {
+      "where": "Settings popover",
+      "en": "Language",
+      "tr": "Dil"
+    },
+    "settings.note": {
+      "where": "Settings popover",
+      "en": "The language changes right away. System dialogs such as the folder panel follow the system language.",
+      "tr": "Dil hemen değişir. Klasör paneli gibi sistem pencereleri sistem dilini izler."
+    },
+    "settings.title": {
+      "where": "Settings popover",
+      "en": "Settings",
+      "tr": "Ayarlar"
+    },
+    "setup.another": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Another folder",
+      "tr": "Başka bir klasör"
+    },
+    "setup.cancel": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Cancel",
+      "tr": "Vazgeç"
+    },
+    "setup.change": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Change…",
+      "tr": "Değiştir…"
+    },
+    "setup.choose": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Choose…",
+      "tr": "Seç…"
+    },
+    "setup.chooseFolders": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Choose the folders to continue.",
+      "tr": "Devam etmek için klasörlerin seçilmesi gerekir."
+    },
+    "setup.dest": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Move sorted files to",
+      "tr": "Ayrılan dosyaların taşınacağı yer"
+    },
+    "setup.dest.placeholder": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Choose where the sorted files go",
+      "tr": "Taşınacak yer seçilmedi"
+    },
+    "setup.disk.inPlace": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Files stay on this disk. Moves are instant renames, not copies.",
+      "tr": "Dosyalar bu diskte kalır. Taşıma anlık yeniden adlandırmadır, kopyalama değil."
+    },
+    "setup.disk.same": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Same disk: yes. Moves are instant renames, not copies.",
+      "tr": "Aynı disk: evet. Taşıma anlık yeniden adlandırmadır, kopyalama değil."
+    },
+    "setup.exclude": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Leave out (names, comma separated)",
+      "tr": "Dışarıda bırakılacak adlar (virgülle ayrılmış)"
+    },
+    "setup.fixAbove": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Fix the problems above to scan.",
+      "tr": "Taramak için yukarıdaki sorunların giderilmesi gerekir."
+    },
+    "setup.inPlace": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Folders inside this folder",
+      "tr": "Bu klasörün içinde alt klasörler"
+    },
+    "setup.olderThan": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Only items older than (days)",
+      "tr": "Yalnızca şundan eski öğeler (gün)"
+    },
+    "setup.reading": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Reading the folder…",
+      "tr": "Klasör okunuyor…"
+    },
+    "setup.scan": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Scan",
+      "tr": "Tara"
+    },
+    "setup.scanNote": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Scanning only reads. Nothing moves.",
+      "tr": "Tarama yalnızca okur. Hiçbir şey taşınmaz."
+    },
+    "setup.scanned": {
+      "where": "Setup screen (folders, options, messages)",
+      "plural": true,
+      "en": {
+        "one": "Scanned %lld item…",
+        "other": "Scanned %lld items…"
+      },
+      "tr": {
+        "other": "%lld öğe tarandı…"
+      },
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "setup.sortInto": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Sort into",
+      "tr": "Düzenleme biçimi"
+    },
+    "setup.source": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Folder to tidy",
+      "tr": "Düzenlenecek klasör"
+    },
+    "setup.source.placeholder": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Choose the folder to sort",
+      "tr": "Düzenlenecek klasör seçilmedi"
+    },
+    "setup.title": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Tidy a folder",
+      "tr": "Klasör düzenle"
+    },
+    "setup.useDefault": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Use Default",
+      "tr": "Varsayılanı kullan"
+    },
+    "setup.work": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Work folder",
+      "tr": "Çalışma klasörü"
+    },
+    "setup.work.default": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "App container (default)",
+      "tr": "Uygulama kapsayıcısı (varsayılan)"
+    },
+    "skip.cannotList": {
+      "where": "Why column: reason a row is skipped",
+      "en": "Skipped: folder cannot be listed",
+      "tr": "Atlandı: klasör içeriği listelenemiyor"
+    },
+    "skip.cannotRead": {
+      "where": "Why column: reason a row is skipped",
+      "en": "Skipped: cannot be read",
+      "tr": "Atlandı: okunamıyor"
+    },
+    "skip.cannotStat": {
+      "where": "Why column: reason a row is skipped",
+      "en": "Skipped: cannot be inspected",
+      "tr": "Atlandı: incelenemiyor"
+    },
+    "skip.excluded": {
+      "where": "Why column: reason a row is skipped",
+      "en": "Skipped: left out by option",
+      "tr": "Atlandı: seçenekle dışarıda bırakıldı"
+    },
+    "skip.hidden": {
+      "where": "Why column: reason a row is skipped",
+      "en": "Skipped: hidden item",
+      "tr": "Atlandı: gizli öğe"
+    },
+    "skip.modUnknown": {
+      "where": "Why column: reason a row is skipped",
+      "en": "Skipped: modified time unknown",
+      "tr": "Atlandı: değiştirilme zamanı bilinmiyor"
+    },
+    "skip.newer": {
+      "where": "Why column: reason a row is skipped",
+      "plural": true,
+      "en": {
+        "one": "Skipped: modified less than %lld day ago",
+        "other": "Skipped: modified less than %lld days ago"
+      },
+      "tr": {
+        "other": "Atlandı: %lld günden daha yakın zamanda değiştirilmiş"
+      },
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "skip.notRegular": {
+      "where": "Why column: reason a row is skipped",
+      "en": "Skipped: not a regular file",
+      "tr": "Atlandı: normal bir dosya değil"
+    },
+    "skip.other": {
+      "where": "Why column: reason a row is skipped",
+      "en": "Skipped",
+      "tr": "Atlandı"
+    },
+    "skip.partial": {
+      "where": "Why column: reason a row is skipped",
+      "en": "Skipped: partial download",
+      "tr": "Atlandı: yarım kalan indirme"
+    },
+    "skip.reserved": {
+      "where": "Why column: reason a row is skipped",
+      "en": "Skipped: category folder",
+      "tr": "Atlandı: kategori klasörü"
+    },
+    "skip.symlink": {
+      "where": "Why column: reason a row is skipped",
+      "en": "Skipped: shortcut (symlink) is not followed",
+      "tr": "Atlandı: kısayol (simgesel bağ) izlenmez"
+    },
+    "sort.goesTo": {
+      "where": "Review sort menu",
+      "en": "Goes to",
+      "tr": "Gideceği yer"
+    },
+    "sort.name": {
+      "where": "Review sort menu",
+      "en": "Name",
+      "tr": "Ad"
+    },
+    "sort.size": {
+      "where": "Review sort menu",
+      "en": "Size",
+      "tr": "Boyut"
+    },
+    "stage.apply": {
+      "where": "sidebar stage names and their tooltips",
+      "en": "Apply",
+      "tr": "Uygula"
+    },
+    "stage.blocked.noPlan": {
+      "where": "sidebar stage names and their tooltips",
+      "en": "There is no plan yet. Scan a folder first.",
+      "tr": "Henüz plan yok. Önce bir klasörün taranması gerekir."
+    },
+    "stage.blocked.nothingMoved": {
+      "where": "sidebar stage names and their tooltips",
+      "en": "Nothing has been moved yet.",
+      "tr": "Henüz hiçbir şey taşınmadı."
+    },
+    "stage.review": {
+      "where": "sidebar stage names and their tooltips",
+      "en": "Review",
+      "tr": "İnceleme"
+    },
+    "stage.section": {
+      "where": "sidebar stage names and their tooltips",
+      "en": "Stages",
+      "tr": "Aşamalar"
+    },
+    "stage.setup": {
+      "where": "sidebar stage names and their tooltips",
+      "en": "Setup",
+      "tr": "Hazırlık"
+    },
+    "stage.verify": {
+      "where": "sidebar stage names and their tooltips",
+      "en": "Verify",
+      "tr": "Doğrula"
+    },
+    "status.ready": {
+      "where": "Review status line",
+      "en": "Ready to apply. Open Apply in the sidebar.",
+      "tr": "Uygulamaya hazır. Kenar çubuğunda Uygula'ya geçilebilir."
+    },
+    "status.showProblems": {
+      "where": "Review status line",
+      "en": "Show Problems",
+      "tr": "Sorunları göster"
+    },
+    "status.shown": {
+      "where": "Review status line",
+      "en": "Showing %1$lld of %2$lld",
+      "tr": "%1$lld / %2$lld gösteriliyor",
+      "placeholders": [
+        "%1$lld",
+        "%2$lld"
+      ]
+    },
+    "sub.badChars": {
+      "where": "Change Destination: subfolder name problems",
+      "en": "A folder name cannot contain / or :.",
+      "tr": "Klasör adında / veya : bulunamaz."
+    },
+    "sub.dot": {
+      "where": "Change Destination: subfolder name problems",
+      "en": "A folder name cannot start with a dot.",
+      "tr": "Klasör adı nokta ile başlayamaz."
+    },
+    "sub.empty": {
+      "where": "Change Destination: subfolder name problems",
+      "en": "Enter a folder name.",
+      "tr": "Bir klasör adı girilmesi gerekir."
+    },
+    "sub.invalid": {
+      "where": "Change Destination: subfolder name problems",
+      "en": "That is not a valid folder name.",
+      "tr": "Bu geçerli bir klasör adı değil."
+    },
+    "sub.long": {
+      "where": "Change Destination: subfolder name problems",
+      "en": "That name is too long.",
+      "tr": "Bu ad çok uzun."
+    },
+    "sub.reserved": {
+      "where": "Change Destination: subfolder name problems",
+      "en": "That name is reserved.",
+      "tr": "Bu ad ayrılmış."
+    },
+    "sub.space": {
+      "where": "Change Destination: subfolder name problems",
+      "en": "A folder name cannot start or end with a space.",
+      "tr": "Klasör adı boşlukla başlayamaz veya bitemez."
+    },
+    "toolbar.change": {
+      "where": "Review toolbar",
+      "en": "Change Destination",
+      "tr": "Hedefi değiştir"
+    },
+    "toolbar.group": {
+      "where": "Review toolbar",
+      "en": "Group",
+      "tr": "Grupla"
+    },
+    "toolbar.quickLook": {
+      "where": "Review toolbar",
+      "en": "Quick Look",
+      "tr": "Hızlı Bakış"
+    },
+    "toolbar.show": {
+      "where": "Review toolbar",
+      "en": "Show",
+      "tr": "Göster"
+    },
+    "toolbar.sortBy": {
+      "where": "Review toolbar",
+      "en": "Sort by",
+      "tr": "Sırala"
+    },
+    "uk.destMissing": {
+      "where": "why an item could not be restored",
+      "en": "The destination is missing (already restored?).",
+      "tr": "Hedef yok (zaten geri alınmış olabilir)."
+    },
+    "uk.failed": {
+      "where": "why an item could not be restored",
+      "en": "The move failed: %@",
+      "tr": "Taşıma başarısız oldu: %@",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "uk.sourceExists": {
+      "where": "why an item could not be restored",
+      "en": "Something with that name is back in the source.",
+      "tr": "Kaynakta aynı adlı bir öğe yeniden oluşmuş."
+    },
+    "uk.sourceFolderMissing": {
+      "where": "why an item could not be restored",
+      "en": "The source folder is missing.",
+      "tr": "Kaynak klasör yok."
+    },
+    "undo.allBack": {
+      "where": "Undo sheet and report",
+      "en": "Everything is back. You can scan again.",
+      "tr": "Her şey yerine döndü. Yeniden taranabilir."
+    },
+    "undo.button": {
+      "where": "Undo sheet and report",
+      "en": "Undo…",
+      "tr": "Geri al…"
+    },
+    "undo.confirm": {
+      "where": "Undo sheet and report",
+      "en": "Undo",
+      "tr": "Geri al"
+    },
+    "undo.confirmTitle": {
+      "where": "Undo sheet and report",
+      "en": "Move these items back?",
+      "tr": "Bu öğeler geri taşınsın mı?"
+    },
+    "undo.conflicts": {
+      "where": "Undo sheet and report",
+      "plural": true,
+      "en": {
+        "one": "%lld item could not be restored. It was left alone and the log was kept.",
+        "other": "%lld items could not be restored. They were left alone and the log was kept."
+      },
+      "tr": {
+        "other": "%lld öğe geri alınamadı. Olduğu gibi bırakıldı ve günlük korundu."
+      },
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "undo.line": {
+      "where": "Undo sheet and report",
+      "plural": true,
+      "en": {
+        "one": "Undo: %lld move in reverse order",
+        "other": "Undo: %lld moves in reverse order"
+      },
+      "tr": {
+        "other": "Geri alma: %lld taşıma ters sırada"
+      },
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "undo.nothing": {
+      "where": "Undo sheet and report",
+      "en": "Nothing needed restoring.",
+      "tr": "Geri alınacak bir şey yoktu."
+    },
+    "undo.restored": {
+      "where": "Undo sheet and report",
+      "plural": true,
+      "en": {
+        "one": "Restored %lld item.",
+        "other": "Restored %lld items."
+      },
+      "tr": {
+        "other": "%lld dosya geri alındı."
+      },
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "undo.truncated": {
+      "where": "Undo sheet and report",
+      "en": "The log ends with a partial line, which is ignored.",
+      "tr": "Günlüğün son satırı yarım; yok sayılır."
+    },
+    "unrelated.differentDestination": {
+      "where": "why files in the work folder belong to another run (follows 'restore.*')",
+      "en": "The previous run used a different destination folder.",
+      "tr": "Önceki çalıştırma farklı bir hedef klasör kullandı."
+    },
+    "unrelated.differentSource": {
+      "where": "why files in the work folder belong to another run (follows 'restore.*')",
+      "en": "The previous run used a different source folder.",
+      "tr": "Önceki çalıştırma farklı bir kaynak klasör kullandı."
+    },
+    "unrelated.itemsNotInFolder": {
+      "where": "why files in the work folder belong to another run (follows 'restore.*')",
+      "en": "The previous run listed items that are not in this folder.",
+      "tr": "Önceki çalıştırmada bu klasörde olmayan öğeler vardı."
+    },
+    "unrelated.logNotFromPlan": {
+      "where": "why files in the work folder belong to another run (follows 'restore.*')",
+      "en": "The move log does not belong to the previous plan.",
+      "tr": "Taşıma günlüğü önceki plana ait değil."
+    },
+    "unrelated.logUnreadable": {
+      "where": "why files in the work folder belong to another run (follows 'restore.*')",
+      "en": "The previous run's move log is unreadable.",
+      "tr": "Önceki çalıştırmanın taşıma günlüğü okunamıyor."
+    },
+    "unrelated.logWithoutPlan": {
+      "where": "why files in the work folder belong to another run (follows 'restore.*')",
+      "en": "A move log exists without a plan.",
+      "tr": "Planı olmayan bir taşıma günlüğü var."
+    },
+    "unrelated.manifestUnreadable": {
+      "where": "why files in the work folder belong to another run (follows 'restore.*')",
+      "en": "The previous run's manifest is missing or unreadable.",
+      "tr": "Önceki çalıştırmanın manifesti eksik veya okunamıyor."
+    },
+    "unrelated.planUnreadable": {
+      "where": "why files in the work folder belong to another run (follows 'restore.*')",
+      "en": "The previous run's plan is unreadable.",
+      "tr": "Önceki çalıştırmanın planı okunamıyor."
+    },
+    "unrelated.previousWasInPlace": {
+      "where": "why files in the work folder belong to another run (follows 'restore.*')",
+      "en": "The previous run tidied a folder in place.",
+      "tr": "Önceki çalıştırma bir klasörü yerinde düzenledi."
+    },
+    "unrelated.previousWasNotInPlace": {
+      "where": "why files in the work folder belong to another run (follows 'restore.*')",
+      "en": "The previous run did not tidy in place.",
+      "tr": "Önceki çalıştırma yerinde düzenleme yapmadı."
+    },
+    "verify.button": {
+      "where": "Verify screen",
+      "en": "Verify",
+      "tr": "Doğrula"
+    },
+    "verify.checked": {
+      "where": "Verify screen",
+      "en": "Checked %1$lld of %2$lld.",
+      "tr": "%2$lld öğenin %1$lld tanesi denetlendi.",
+      "placeholders": [
+        "%1$lld",
+        "%2$lld"
+      ]
+    },
+    "verify.failed": {
+      "where": "Verify screen",
+      "en": "Verify found problems.",
+      "tr": "Doğrulama sorun buldu."
+    },
+    "verify.l.atDest": {
+      "where": "Verify screen",
+      "en": "At destination: %1$lld. Hashed: %2$lld.",
+      "tr": "Hedefte: %1$lld. Özeti alınan: %2$lld.",
+      "placeholders": [
+        "%1$lld",
+        "%2$lld"
+      ]
+    },
+    "verify.l.entries": {
+      "where": "Verify screen",
+      "en": "Manifest entries: %1$lld. Logged moves: %2$lld.",
+      "tr": "Manifest öğeleri: %1$lld. Günlüğe yazılan taşıma: %2$lld.",
+      "placeholders": [
+        "%1$lld",
+        "%2$lld"
+      ]
+    },
+    "verify.l.extra": {
+      "where": "Verify screen",
+      "en": "Extra in the source (not in the manifest): %lld",
+      "tr": "Kaynakta fazladan (manifestte yok): %lld",
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "verify.l.inSource": {
+      "where": "Verify screen",
+      "en": "Still in the source: %lld",
+      "tr": "Hâlâ kaynakta: %lld",
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "verify.l.mismatch": {
+      "where": "Verify screen",
+      "en": "Changed: %lld",
+      "tr": "Değişen: %lld",
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "verify.l.missing": {
+      "where": "Verify screen",
+      "en": "Missing: %lld",
+      "tr": "Eksik: %lld",
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "verify.l.reconcile.no": {
+      "where": "Verify screen",
+      "en": "Counts reconcile: no",
+      "tr": "Sayılar tutuyor: hayır"
+    },
+    "verify.l.reconcile.yes": {
+      "where": "Verify screen",
+      "en": "Counts reconcile: yes",
+      "tr": "Sayılar tutuyor: evet"
+    },
+    "verify.l.report": {
+      "where": "Verify screen",
+      "en": "Report: %@",
+      "tr": "Rapor: %@",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "verify.passed": {
+      "where": "Verify screen",
+      "en": "Verify passed.",
+      "tr": "Doğrulama başarılı."
+    },
+    "verify.restoring": {
+      "where": "Verify screen",
+      "en": "Restoring…",
+      "tr": "Geri alınıyor…"
+    },
+    "verify.showing": {
+      "where": "Verify screen",
+      "en": "Showing 200 of %lld. The full list is in the report file.",
+      "tr": "%lld sorunun 200'ü gösteriliyor. Tam liste rapor dosyasında.",
+      "placeholders": [
+        "%lld"
+      ]
+    },
+    "verify.title": {
+      "where": "Verify screen",
+      "en": "Verify and undo",
+      "tr": "Doğrula ve geri al"
+    },
+    "vi.extraInSource": {
+      "where": "Verify problem reasons",
+      "en": "In the source but not in the manifest.",
+      "tr": "Kaynakta var, manifestte yok."
+    },
+    "vi.goneEverywhere": {
+      "where": "Verify problem reasons",
+      "en": "Neither at the destination nor in the source.",
+      "tr": "Ne hedefte ne kaynakta."
+    },
+    "vi.hashDiffers": {
+      "where": "Verify problem reasons",
+      "en": "The content differs from the scan.",
+      "tr": "İçerik taramadakinden farklı."
+    },
+    "vi.kindDiffers": {
+      "where": "Verify problem reasons",
+      "en": "The type differs from the manifest.",
+      "tr": "Tür manifestten farklı."
+    },
+    "vi.logHashDiffers": {
+      "where": "Verify problem reasons",
+      "en": "The log's hash differs from the manifest.",
+      "tr": "Günlükteki özet manifestten farklı."
+    },
+    "vi.notAtDestination": {
+      "where": "Verify problem reasons",
+      "en": "Not at the destination.",
+      "tr": "Hedefte değil."
+    },
+    "vi.notInManifest": {
+      "where": "Verify problem reasons",
+      "en": "The logged move is not in the manifest.",
+      "tr": "Günlükteki taşıma manifestte yok."
+    },
+    "vi.sizeDiffers": {
+      "where": "Verify problem reasons",
+      "en": "The size differs.",
+      "tr": "Boyut farklı."
+    },
+    "vi.unreadable": {
+      "where": "Verify problem reasons",
+      "en": "The file cannot be read.",
+      "tr": "Dosya okunamıyor."
+    }
+  }
+}

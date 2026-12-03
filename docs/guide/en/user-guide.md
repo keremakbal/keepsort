@@ -12,7 +12,7 @@ keepsort tidies an overgrown folder such as Downloads. It sorts files into categ
 ## Installing and first start
 There is no ready-made download yet. Build the app from source: open `App/Keepsort.xcodeproj` in Xcode and run the **Keepsort** scheme (macOS 13 or later). See the README for details. The app is sandboxed: it can only read and move in folders you choose, and it remembers your choices.
 
-On first start the **Setup** screen opens. Language and appearance are in **Settings** (menu keepsort, Settings…, or ⌘,): Language is System, English or Türkçe, and Appearance is System, Light or Dark. Both change immediately.
+On first start the **Setup** screen opens. The app always opens clean: it does not show earlier plans or finished moves, only a run that was interrupted (see "Interrupted runs"). Folder choices are remembered. Language and appearance are under **Settings** at the bottom left of the sidebar (also menu keepsort, Settings…, or ⌘,): **Language** is System, English or Türkçe, and **Appearance** is System, Light or Dark. Both change immediately.
 
 ## Tidying a folder, step by step
 The sidebar lists the stages: **Setup**, **Review**, **Apply**, **Verify**. Review and Apply open after a scan; Verify opens after something has moved.
@@ -47,14 +47,14 @@ Open **Verify** and click **Verify**. keepsort checks that every file is at its 
 In **Verify**, click **Undo…**, type the number shown and click **Undo**. Everything moves back. If an item cannot go back (for example something with that name exists again), it is left alone, the log is kept and you are told which items. Fix the cause and run Undo again.
 
 ## Interrupted runs
-If a run stops (an error, a closed app, a power cut), every finished move is already logged. Start the app: Setup says "A previous run stopped after … moves". Click **Resume or Undo…** to open Apply. **Resume…** finishes the job; **Undo…** reverses what happened. Scanning is blocked until you finish or undo, so the log is never lost.
+If a run stops (an error, a closed app, a power cut), every finished move is already logged. Start the app: Setup says "A previous run stopped after … moves". Click **Resume or Undo…** to open Apply. **Resume…** finishes the job; **Undo…** reverses what happened. Scanning is blocked until you finish or undo, so the log is never lost. A run that finished completely is not offered again after you quit: at the next start its log is renamed to `moves.completed-<time>.log` (kept, never deleted), so undo or verify a finished run before quitting.
 
 ## In place or another folder
 - **Folders inside this folder** creates the category folders (`dmg`, `pkg`, `zip`, `doc`, `media`, `app`, `other`, `_duplicates`, `_secrets`) inside the folder. Only the top level is looked at. Hidden items, partial downloads and the category folders themselves stay where they are. No subfolders can be chosen in Review.
 - **Another folder** puts the category folders into the destination. Everything at the top level moves, including hidden items.
 
 ## The work folder
-Scan results and logs live in the **Work folder**: `manifest.csv` (what was found), `plan.csv` (the plan), `moves.log` (every move), `verify-report.csv` and a `.lock` file. By default it is inside the app's own container; **Change…** picks another folder and **Use Default** goes back. Keep it outside the folder you tidy. These files contain your file names, so do not share them.
+Scan results and logs live in the **Work folder**: `manifest.csv` (what was found), `plan.csv` (the plan), `moves.log` (every move), `verify-report.csv` and a `.lock` file. Finished runs leave `moves.completed-*.log` and `moves.undone-*.log` behind. By default it is inside the app's own container; **Change…** picks another folder and **Use Default** goes back. Keep it outside the folder you tidy. These files contain your file names, so do not share them.
 
 ## Questions and limits
 - **Can it delete duplicates?** No. Duplicates are moved to `_duplicates`; you decide what to do.

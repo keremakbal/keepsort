@@ -12,7 +12,7 @@ keepsort, Downloads (İndirilenler) gibi birikmiş bir klasörü düzenler. Dosy
 ## Kurulum ve ilk açılış
 Henüz hazır bir indirme yok. Uygulama kaynaktan derlenir: `App/Keepsort.xcodeproj` Xcode'da açılır ve **Keepsort** şeması çalıştırılır (macOS 13 veya üzeri). Ayrıntılar README'de. Uygulama korumalı alanda (sandbox) çalışır: yalnızca seçilen klasörleri okuyabilir ve içlerinde taşıma yapabilir; seçimler hatırlanır.
 
-İlk açılışta **Hazırlık** ekranı gelir. Dil ve görünüm **Ayarlar**'dadır (keepsort menüsü, Ayarlar… veya ⌘,): **Dil** için Sistem, English veya Türkçe; **Görünüm** için Sistem, Açık veya Koyu seçilir. İkisi de hemen uygulanır.
+İlk açılışta **Hazırlık** ekranı gelir. Uygulama her zaman temiz açılır: önceki planları veya bitmiş taşımaları göstermez, yalnızca yarım kalmış bir çalıştırmayı gösterir ("Yarım kalan çalıştırmalar" bölümüne bakılabilir). Klasör seçimleri hatırlanır. Dil ve görünüm, kenar çubuğunun sol altındaki **Ayarlar**'dadır (keepsort menüsü, Ayarlar… veya ⌘, ile de açılır): **Dil** için Sistem, English veya Türkçe; **Görünüm** için Sistem, Açık veya Koyu seçilir. İkisi de hemen uygulanır.
 
 ## Adım adım klasör düzenleme
 Kenar çubuğunda aşamalar vardır: **Hazırlık**, **İnceleme**, **Uygula**, **Doğrula**. İnceleme ve Uygula bir taramadan sonra, Doğrula bir şey taşındıktan sonra açılır.
@@ -47,14 +47,14 @@ Araçlar: **Göster** (süzgeç), **Sırala**, **Grupla**, ada göre arama, ayr�
 **Doğrula** aşamasında **Geri al…** düğmesine tıklanır, gösterilen sayı yazılır ve **Geri al** düğmesine tıklanır. Her şey eski yerine döner. Geri dönemeyen bir öğe (örneğin aynı adlı bir şey yeniden oluşmuşsa) olduğu gibi bırakılır, günlük korunur ve hangi öğelerin kaldığı gösterilir. Neden giderilip Geri al yeniden çalıştırılabilir.
 
 ## Yarım kalan çalıştırmalar
-Bir çalıştırma durursa (hata, kapatılan uygulama, elektrik kesintisi) biten her taşıma zaten günlüktedir. Uygulama açıldığında Hazırlık "Önceki bir çalıştırma … taşımadan sonra durdu" der. **Sürdür veya geri al…** düğmesi Uygula'yı açar. **Sürdür…** işi bitirir; **Geri al…** olanları tersine çevirir. Günlük kaybolmasın diye, çalıştırma bitirilene veya geri alınana kadar tarama engellenir.
+Bir çalıştırma durursa (hata, kapatılan uygulama, elektrik kesintisi) biten her taşıma zaten günlüktedir. Uygulama açıldığında Hazırlık "Önceki bir çalıştırma … taşımadan sonra durdu" der. **Sürdür veya geri al…** düğmesi Uygula'yı açar. **Sürdür…** işi bitirir; **Geri al…** olanları tersine çevirir. Günlük kaybolmasın diye, çalıştırma bitirilene veya geri alınana kadar tarama engellenir. Tamamen bitmiş bir çalıştırma, uygulama kapatılıp açıldıktan sonra yeniden sunulmaz: günlüğü bir sonraki açılışta `moves.completed-<zaman>.log` olarak yeniden adlandırılır (silinmez, saklanır). Bu yüzden bitmiş bir çalıştırma, uygulama kapatılmadan önce doğrulanmalı veya geri alınmalıdır.
 
 ## Yerinde düzenleme veya başka klasör
 - **Bu klasörün içinde alt klasörler**, kategori klasörlerini (`dmg`, `pkg`, `zip`, `doc`, `media`, `app`, `other`, `_duplicates`, `_secrets`) klasörün içinde oluşturur. Yalnızca üst düzeye bakılır. Gizli öğeler, yarım kalan indirmeler ve kategori klasörlerinin kendisi yerinde kalır. İncelemede alt klasör seçilemez.
 - **Başka bir klasör**, kategori klasörlerini hedefin içine koyar. Üst düzeydeki her şey taşınır; gizli öğeler de dahildir.
 
 ## Çalışma klasörü
-Tarama sonuçları ve günlükler **Çalışma klasörü** içinde durur: `manifest.csv` (bulunanlar), `plan.csv` (plan), `moves.log` (her taşıma), `verify-report.csv` ve bir `.lock` dosyası. Varsayılan olarak uygulamanın kendi kapsayıcısındadır; **Değiştir…** başka bir klasör seçer, **Varsayılanı kullan** geri döner. Düzenlenen klasörün dışında olmalıdır. Bu dosyalar dosya adlarınızı içerir; paylaşılmamalıdır.
+Tarama sonuçları ve günlükler **Çalışma klasörü** içinde durur: `manifest.csv` (bulunanlar), `plan.csv` (plan), `moves.log` (her taşıma), `verify-report.csv` ve bir `.lock` dosyası. Biten çalıştırmalar `moves.completed-*.log` ve `moves.undone-*.log` dosyalarını bırakır. Varsayılan olarak uygulamanın kendi kapsayıcısındadır; **Değiştir…** başka bir klasör seçer, **Varsayılanı kullan** geri döner. Düzenlenen klasörün dışında olmalıdır. Bu dosyalar dosya adlarınızı içerir; paylaşılmamalıdır.
 
 ## Sorular ve sınırlar
 - **Kopyaları siler mi?** Hayır. Kopyalar `_duplicates` klasörüne taşınır; ne yapılacağına kullanıcı karar verir.

@@ -92,6 +92,7 @@ The app's default work folder is inside its sandbox container, not the CLI's `~/
 ## Guides
 - English: [user guide](docs/guide/en/user-guide.md), [how it works and test scenarios](docs/guide/en/how-it-works-and-tests.md)
 - Türkçe: [kullanım kılavuzu](docs/guide/tr/kullanim-kilavuzu.md), [nasıl çalışır ve testler](docs/guide/tr/nasil-calisir-ve-testler.md)
+- Translations: [docs/i18n/README.md](docs/i18n/README.md) (review the app texts as JSON)
 - Synthetic test data for the scenarios: `docs/guide/make-test-folder.sh <new-folder>`
 
 ## Accepted risks
