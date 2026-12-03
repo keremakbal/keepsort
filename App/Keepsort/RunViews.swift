@@ -43,7 +43,7 @@ struct ApplyView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(session.isResume ? l.t("resume.title") : l.t("apply.title")).font(.title2).bold()
             content(l)
-            if let e = session.runError { Label(l.render(e), systemImage: "exclamationmark.triangle") }
+            if let e = session.runError { Label(l.render(e), systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
             Spacer()
         }
         .padding(20)
@@ -87,7 +87,10 @@ struct ApplyView: View {
         if !session.hasPlan {
             Text(l.t("apply.noPlan")).foregroundStyle(.secondary)
         } else if let block = session.applyBlock, session.problemCount > 0 {
-            Label(l.applyBlock(block), systemImage: "exclamationmark.triangle")
+            HStack {
+                Label(l.applyBlock(block), systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+                Button(l.t("review.recheck")) { session.recheck() }
+            }
         } else if session.isResume || !session.hasLog {
             HStack {
                 Button(session.isResume ? l.t("resume.button") : l.t("apply.button")) { session.prepareApply() }
@@ -112,6 +115,7 @@ struct VerifyView: View {
             HStack(spacing: 12) {
                 Button(l.t("verify.button")) { session.verify() }.disabled(session.busy != .none || !session.hasLog)
                 Button(l.t("undo.button")) { session.prepareUndo() }.disabled(session.busy != .none || !session.hasLog)
+                if session.canFinishRun { Button(l.t("verify.finish")) { session.finishRun() }.help(l.t("verify.finishNote")) }
                 if session.busy == .verifying {
                     ProgressView().controlSize(.small)
                     Text(l.t("verify.checked", session.progress.done, session.progress.total)).foregroundStyle(.secondary)
@@ -120,8 +124,9 @@ struct VerifyView: View {
                     ProgressView().controlSize(.small); Text(l.t("verify.restoring")).foregroundStyle(.secondary)
                 }
             }
-            if !session.hasLog && session.undoResult == nil { Text(l.t("stage.blocked.nothingMoved")).foregroundStyle(.secondary) }
-            if let e = session.runError { Label(l.render(e), systemImage: "exclamationmark.triangle") }
+            if !session.hasLog && session.undoResult == nil && session.earlierRuns.isEmpty { Text(l.t("stage.blocked.nothingMoved")).foregroundStyle(.secondary) }
+            if let e = session.runError { Label(l.render(e), systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+            if session.canFinishRun { Text(l.t("verify.finishNote")).font(.callout).foregroundStyle(.secondary) }
             if let v = session.verifyResult { verifyReport(v, l) }
             if let u = session.undoResult { undoReport(u, l) }
             if !session.earlierRuns.isEmpty { earlierRuns(l) }
@@ -142,7 +147,7 @@ struct VerifyView: View {
     private func verifyReport(_ v: VerifyResult, _ l: Strings) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(v.failed ? l.t("verify.failed") : l.t("verify.passed"), systemImage: v.failed ? "exclamationmark.triangle" : "checkmark.seal")
-                .font(.headline)
+                .font(.headline).foregroundStyle(v.failed ? Color.red : Color.primary)
             ForEach(l.verifyLines(v), id: \.self) { Text($0).font(.system(.callout, design: .monospaced)) }
             if !v.problems.isEmpty {
                 List(Array(v.problems.prefix(200).enumerated()), id: \.offset) { _, p in

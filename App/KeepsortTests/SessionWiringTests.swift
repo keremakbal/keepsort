@@ -132,9 +132,8 @@ final class RunStateTests: XCTestCase {
         XCTAssertTrue(s.hasLog)
         s.startFresh()
         XCTAssertFalse(s.hasLog)
-        XCTAssertNil(s.source); XCTAssertNil(s.destination); XCTAssertNil(s.workFolder)
+        XCTAssertNil(s.source); XCTAssertNil(s.destination)
         XCTAssertNil(BookmarkStore.load(.source))
-        s.choose(run.work, for: .work)
         XCTAssertEqual(s.earlierRuns.count, 1)
         XCTAssertEqual(s.earlierRuns[0].moves, 2)
         XCTAssertTrue(s.canOpen(.verify))
@@ -176,6 +175,50 @@ final class RunStateTests: XCTestCase {
         XCTAssertEqual(s.undoResult?.restored, 2)
         XCTAssertTrue(s.earlierRuns.isEmpty)
         XCTAssertTrue(FileManager.default.fileExists(atPath: run.src.appendingPathComponent("a.pdf").path))
+    }
+
+    func testFinishedRunIsArchivedEvenWhenTheModeSwitchWasNotRemembered() throws {
+        let run = try appliedRun()
+        let s = SessionModel()
+        s.choose(run.src, for: .source); s.choose(run.dest, for: .destination); s.choose(run.work, for: .work)
+        s.rootMode = true // the app starts in place; the run was into another folder
+        s.startFresh()
+        XCTAssertFalse(s.hasLog)
+        XCTAssertEqual(s.earlierRuns.count, 1)
+        XCTAssertNil(s.source)
+        XCTAssertEqual(s.workFolder?.standardizedFileURL.path, run.work.standardizedFileURL.path, "kept while it holds earlier runs")
+    }
+
+    func testInterruptedRunRestoresItsModeAndFolders() throws {
+        let src = try dir("isrc"), dest = try dir("idest"), work = try dir("iwork")
+        try Data("one".utf8).write(to: src.appendingPathComponent("a.pdf"))
+        try Data("two".utf8).write(to: src.appendingPathComponent("b.zip"))
+        _ = try Workflow.inventory(source: src, outDir: work, replace: false)
+        _ = try Workflow.plan(source: src, dest: dest, outDir: work, replace: false)
+        final class Flag: @unchecked Sendable { var on = false }
+        let flag = Flag()
+        let prepared = try Workflow.prepareApply(planURL: nil, manifestURL: nil, outDir: work, resume: false)
+        _ = try Workflow.executeApply(prepared, control: RunControl(isCancelled: { flag.on }, progress: { _, _ in flag.on = true }))
+        let s = SessionModel()
+        s.choose(src, for: .source); s.choose(dest, for: .destination); s.choose(work, for: .work)
+        s.rootMode = true
+        s.startFresh()
+        XCTAssertFalse(s.rootMode)
+        XCTAssertTrue(s.isResume, "\(s.restore)")
+        XCTAssertFalse(s.canFinishRun)
+    }
+
+    func testFinishRunPutsTheLogAsideAndKeepsTheRunUndoable() throws {
+        let run = try appliedRun()
+        let s = session(run.src, run.dest, run.work)
+        XCTAssertTrue(s.canFinishRun)
+        s.finishRun()
+        XCTAssertFalse(s.hasLog)
+        XCTAssertFalse(s.canFinishRun)
+        XCTAssertEqual(s.earlierRuns.count, 1)
+        XCTAssertTrue(s.canScan)
+        XCTAssertFalse(s.hasPlan)
+        XCTAssertTrue(s.canOpen(.verify))
     }
 
     func testFreshSessionShowsTheDryRunLine() throws {

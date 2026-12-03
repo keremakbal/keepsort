@@ -28,6 +28,9 @@ struct ReviewView: View {
     @State private var quickLook: URL?
     @State private var changing = false
 
+    /// Selected plan rows only; a group heading is selectable in the list but is not a file.
+    private var selectedSources: Set<String> { selection.intersection(Set(session.rows.map(\.source))) }
+
     var body: some View {
         let l = localizer.strings
         VStack(spacing: 0) {
@@ -45,7 +48,7 @@ struct ReviewView: View {
         .searchable(text: $search, placement: .toolbar, prompt: l.t("review.search"))
         .toolbar { toolbar(l) }
         .quickLookPreview($quickLook)
-        .sheet(isPresented: $changing) { ChangeDestinationSheet(sources: selection) }
+        .sheet(isPresented: $changing) { ChangeDestinationSheet(sources: selectedSources) }
     }
 
     // MARK: data
@@ -142,10 +145,11 @@ struct ReviewView: View {
             }
         }
         .contextMenu(forSelectionType: String.self) { sources in
-            Button(l.t("ctx.change")) { selection = sources; changing = true }.disabled(sources.isEmpty)
-            Button(l.t("ctx.revert")) { session.revert(sources) }.disabled(sources.isEmpty)
+            let files = sources.intersection(Set(session.rows.map(\.source)))
+            Button(l.t("ctx.change")) { selection = files; changing = true }.disabled(files.isEmpty)
+            Button(l.t("ctx.revert")) { session.revert(files) }.disabled(files.isEmpty)
             Divider()
-            if let one = sources.first, sources.count == 1 {
+            if let one = files.first, files.count == 1 {
                 Button(l.t("ctx.reveal")) { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: one)]) }
             }
         }
@@ -176,7 +180,7 @@ struct ReviewView: View {
 
     private func inspector(_ l: Strings) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            if selection.count == 1, let row = session.rows.first(where: { $0.source == selection.first }) {
+            if selectedSources.count == 1, let row = session.rows.first(where: { $0.source == selectedSources.first }) {
                 Text(name(of: row)).font(.headline).lineLimit(2)
                 detail(l.t("insp.path"), row.source)
                 detail(l.t("insp.size"), row.size.map(Format.size) ?? l.t("insp.na"))
@@ -184,11 +188,11 @@ struct ReviewView: View {
                 detail(l.t("insp.why"), l.why(row))
                 detail(l.t("insp.goesTo"), row.destination.isEmpty ? l.t("insp.stays") : row.destination)
                 ForEach(session.problemsBySource[row.source] ?? [], id: \.code) { p in
-                    Label(l.problem(p.code), systemImage: "exclamationmark.triangle").font(.callout)
+                    Label(l.problem(p.code), systemImage: "exclamationmark.triangle").foregroundStyle(.red).font(.callout)
                 }
                 Spacer()
-            } else if selection.count > 1 {
-                Text(l.t("insp.multi", selection.count)).font(.headline)
+            } else if selectedSources.count > 1 {
+                Text(l.t("insp.multi", selectedSources.count)).font(.headline)
                 Spacer()
             } else {
                 Text(l.t("insp.selectOne")).foregroundStyle(.secondary)
@@ -212,8 +216,11 @@ struct ReviewView: View {
             Spacer()
             if let e = session.editError { Text(l.render(e)).foregroundStyle(.secondary) }
             if let block = session.applyBlock {
-                Label(l.applyBlock(block), systemImage: "exclamationmark.triangle")
-                if session.problemCount > 0 { Button(l.t("status.showProblems")) { filter = .problems } }
+                Label(l.applyBlock(block), systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+                if session.problemCount > 0 {
+                    Button(l.t("status.showProblems")) { filter = .problems }
+                    Button(l.t("review.recheck")) { session.recheck() }
+                }
             } else {
                 Label(l.t("status.ready"), systemImage: "checkmark.circle")
             }
@@ -231,13 +238,13 @@ struct ReviewView: View {
                 .help(l.t("help.sort"))
             Toggle(isOn: $grouped) { Label(l.t("toolbar.group"), systemImage: "rectangle.3.group") }.help(l.t("help.group"))
             Button { changing = true } label: { Label(l.t("toolbar.change"), systemImage: "folder.badge.gearshape") }
-                .help(l.t("help.change")).disabled(selection.isEmpty)
-            Button { quickLook = selection.count == 1 ? selection.first.map { URL(fileURLWithPath: $0) } : nil } label: {
+                .help(l.t("help.change")).disabled(selectedSources.isEmpty)
+            Button { quickLook = selectedSources.count == 1 ? selectedSources.first.map { URL(fileURLWithPath: $0) } : nil } label: {
                 Label(l.t("toolbar.quickLook"), systemImage: "eye")
             }
             .keyboardShortcut("y", modifiers: .command)
             .help(l.t("help.quickLook"))
-            .disabled(selection.count != 1)
+            .disabled(selectedSources.count != 1)
         }
     }
 
@@ -273,7 +280,7 @@ private struct ChangeDestinationSheet: View {
                     Text(l.t("change.inPlace")).font(.callout).foregroundStyle(.secondary)
                 } else {
                     TextField(l.t("change.subfolder"), text: $subfolder)
-                    if let p = subfolderProblem { Label(l.subfolder(p), systemImage: "exclamationmark.triangle").font(.callout) }
+                    if let p = subfolderProblem { Label(l.subfolder(p), systemImage: "exclamationmark.triangle").foregroundStyle(.red).font(.callout) }
                 }
             }
             HStack {

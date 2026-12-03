@@ -97,17 +97,39 @@ final class SessionModel: ObservableObject {
     }
 
     /// The app opens clean. A finished run's log is moved aside (kept on disk, listed under earlier runs) so a new scan
-    /// is not blocked, and the folder choices are forgotten. An interrupted run, or a log that cannot be matched to
-    /// the remembered folders, keeps its folders so it can be resumed or undone.
+    /// is not blocked, and the folder choices are forgotten (the work folder is kept while it holds earlier runs).
+    /// An interrupted run, or a log that cannot be matched to its plan, keeps its folders so it can be resumed or undone.
     func startFresh() {
+        guard let run = Workflow.openRunInfo(in: effectiveWorkFolder) else { forgetFolders(); return }
+        if run.isComplete, Workflow.archiveLog(in: effectiveWorkFolder) != nil { forgetFolders(); return }
+        if let root = run.rootMode { rootMode = root }
         refreshRestore()
-        if case .applied(let logged, let planned) = restore, logged >= planned,
-           Workflow.archiveLog(in: effectiveWorkFolder) != nil {
-            refreshRestore()
-        }
-        guard !logPresent else { return }
-        for role in FolderRole.allCases { reset(role) }
     }
+
+    private func forgetFolders() {
+        reset(.source); reset(.destination)
+        if Workflow.archivedRuns(in: effectiveWorkFolder, limit: 1).isEmpty { reset(.work) }
+        refreshRestore()
+    }
+
+    /// True when every planned move is done and the log can be put away.
+    var canFinishRun: Bool {
+        if busy == .none, case .applied(let logged, let planned) = restore { return logged >= planned }
+        return false
+    }
+
+    /// Moves the finished run's log aside so a new scan can start. Nothing is deleted; the run stays under earlier runs.
+    func finishRun() {
+        guard canFinishRun else { return }
+        guard Workflow.archiveLog(in: effectiveWorkFolder) != nil else { runError = .key("err.finishFailed"); return }
+        rows = []; suggested = [:]; validator = nil
+        problemsBySource = [:]; generalProblems = []; editError = nil
+        verifyResult = nil; applyResult = nil; undoResult = nil; runError = nil
+        refreshRestore()
+    }
+
+    /// Runs the plan checks again, for problems the user fixed outside the app.
+    func recheck() { revalidate() }
 
     var effectiveWorkFolder: URL { workFolder ?? Workflow.defaultOutDirectory() }
 

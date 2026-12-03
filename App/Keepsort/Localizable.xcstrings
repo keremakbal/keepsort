@@ -920,6 +920,22 @@
         }
       }
     },
+    "err.finishFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The run could not be finished. Try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İşlem bitirilemedi. Yeniden deneyin."
+          }
+        }
+      }
+    },
     "err.generic": {
       "extractionState": "manual",
       "localizations": {
@@ -3029,6 +3045,22 @@
         }
       }
     },
+    "review.recheck": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check again"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekrar kontrol et"
+          }
+        }
+      }
+    },
     "review.search": {
       "extractionState": "manual",
       "localizations": {
@@ -3433,6 +3465,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Şundan eski öğeler (gün sayısı)"
+          }
+        }
+      }
+    },
+    "setup.optionsNote": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listed names stay where they are, and items newer than the given number of days are left alone. These options only apply when sorting into “%@”."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listelenen adlar yerinde kalır, verilen günden yeni öğelere dokunulmaz. Bu seçenekler yalnızca “%@” için geçerlidir."
+          }
+        }
+      }
+    },
+    "setup.optionsOther": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The name and age options are only available when sorting into “%@”. Everything at the top level of the folder is moved."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad ve yaş seçenekleri yalnızca “%@” için kullanılabilir. Klasörün üst düzeyindeki her şey taşınır."
           }
         }
       }
@@ -4520,6 +4584,7 @@
       }
     },
     "undo.missing": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "variations": {
@@ -4839,6 +4904,7 @@
       }
     },
     "verify.earlier": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4855,6 +4921,7 @@
       }
     },
     "verify.earlierNote": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4883,6 +4950,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Doğrulama sorun buldu."
+          }
+        }
+      }
+    },
+    "verify.finish": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish run"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İşlemi bitir"
+          }
+        }
+      }
+    },
+    "verify.finishNote": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finishing puts the move log aside so you can scan again. The run stays under Earlier runs and can still be undone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İşlemi bitirmek, taşıma kaydını kenara alır; böylece yeniden tarama yapılabilir. İşlem Önceki işlemler altında kalır ve yine geri alınabilir."
           }
         }
       }

@@ -304,6 +304,11 @@
       "en": "The destination must not be inside the folder being tidied.",
       "tr": "Hedef, düzenlenen klasörün içinde olamaz."
     },
+    "err.finishFailed": {
+      "where": "error messages",
+      "en": "The run could not be finished. Try again.",
+      "tr": "İşlem bitirilemedi. Yeniden deneyin."
+    },
     "err.generic": {
       "where": "error messages",
       "en": "Something went wrong.",
@@ -1006,6 +1011,11 @@
       "en": "No items match",
       "tr": "Eşleşen öğe yok"
     },
+    "review.recheck": {
+      "where": "Review screen (toolbar, columns, bottom bar, detail pane)",
+      "en": "Check again",
+      "tr": "Tekrar kontrol et"
+    },
     "review.search": {
       "where": "Review screen (toolbar, columns, bottom bar, detail pane)",
       "en": "Search by name",
@@ -1125,6 +1135,22 @@
       "where": "Setup screen (folders, options, messages)",
       "en": "Only items older than (days)",
       "tr": "Şundan eski öğeler (gün sayısı)"
+    },
+    "setup.optionsNote": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "Listed names stay where they are, and items newer than the given number of days are left alone. These options only apply when sorting into “%@”.",
+      "tr": "Listelenen adlar yerinde kalır, verilen günden yeni öğelere dokunulmaz. Bu seçenekler yalnızca “%@” için geçerlidir.",
+      "placeholders": [
+        "%@"
+      ]
+    },
+    "setup.optionsOther": {
+      "where": "Setup screen (folders, options, messages)",
+      "en": "The name and age options are only available when sorting into “%@”. Everything at the top level of the folder is moved.",
+      "tr": "Ad ve yaş seçenekleri yalnızca “%@” için kullanılabilir. Klasörün üst düzeyindeki her şey taşınır.",
+      "placeholders": [
+        "%@"
+      ]
     },
     "setup.reading": {
       "where": "Setup screen (folders, options, messages)",
@@ -1575,6 +1601,16 @@
       "where": "Verify screen",
       "en": "Verify found problems.",
       "tr": "Doğrulama sorun buldu."
+    },
+    "verify.finish": {
+      "where": "Verify screen",
+      "en": "Finish run",
+      "tr": "İşlemi bitir"
+    },
+    "verify.finishNote": {
+      "where": "Verify screen",
+      "en": "Finishing puts the move log aside so you can scan again. The run stays under Earlier runs and can still be undone.",
+      "tr": "İşlemi bitirmek, taşıma kaydını kenara alır; böylece yeniden tarama yapılabilir. İşlem Önceki işlemler altında kalır ve yine geri alınabilir."
     },
     "verify.l.atDest": {
       "where": "Verify screen",

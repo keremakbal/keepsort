@@ -17,12 +17,6 @@ struct KeepsortApp: App {
         }
         .windowResizability(.contentMinSize)
         .commands { CommandGroup(replacing: .newItem) {} }
-
-        Settings {
-            SettingsView()
-                .environmentObject(localizer)
-                .environment(\.locale, localizer.strings.locale)
-        }
     }
 }
 
@@ -43,6 +37,7 @@ struct SettingsView: View {
                 Text(l.t("appearance.dark")).tag(AppAppearance.dark)
             }
             Text(l.t("settings.note")).font(.callout).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(20)
         .frame(width: 400)

@@ -26,7 +26,11 @@ struct SetupView: View {
                     TextField(l.t("setup.olderThan"), text: $session.olderThanText)
                 }
                 .frame(maxWidth: 560)
+                Text(l.t("setup.optionsNote", l.t("setup.inPlace"))).font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
+                Text(l.t("setup.optionsOther", l.t("setup.inPlace"))).font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 FolderRow(title: l.t("setup.dest"), placeholder: l.t("setup.dest.placeholder"), chooseLabel: l.t("setup.choose"),
                           url: session.destination, message: session.message(for: .destination).map(l.setupIssue),
                           choose: { session.pickFolder(for: .destination) }, drop: { session.choose($0, for: .destination) })
@@ -39,15 +43,15 @@ struct SetupView: View {
                 Button(l.t("setup.change")) { session.pickFolder(for: .work) }
                 if session.workFolder != nil { Button(l.t("setup.useDefault")) { session.reset(.work) } }
             }
-            if let m = session.message(for: .work) { Label(l.setupIssue(m), systemImage: "exclamationmark.triangle").font(.callout) }
+            if let m = session.message(for: .work) { Label(l.setupIssue(m), systemImage: "exclamationmark.triangle").foregroundStyle(.red).font(.callout) }
 
             statusLine(l)
 
-            if let error = session.pickError { Label(l.render(error), systemImage: "exclamationmark.triangle") }
+            if let error = session.pickError { Label(l.render(error), systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
 
             restoreNotice(l)
 
-            if let error = session.scanError { Label(l.render(error), systemImage: "exclamationmark.triangle") }
+            if let error = session.scanError { Label(l.render(error), systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
 
             HStack(spacing: 12) {
                 if session.scanning {
@@ -113,7 +117,7 @@ private struct FolderRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             row
-            if let message { Label(message, systemImage: "exclamationmark.triangle").font(.callout) }
+            if let message { Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.red).font(.callout) }
         }
     }
 

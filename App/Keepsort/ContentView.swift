@@ -32,6 +32,7 @@ struct ContentView: View {
         HStack {
             Button { showSettings.toggle() } label: { Label(l.t("settings.title"), systemImage: "gearshape") }
                 .buttonStyle(.borderless)
+                .keyboardShortcut(",", modifiers: .command)
                 .popover(isPresented: $showSettings, arrowEdge: .trailing) {
                     SettingsView().environmentObject(localizer)
                 }
