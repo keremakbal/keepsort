@@ -1,11 +1,12 @@
 name: release
 
-# Runs when a version tag is pushed. A check only: tests and the unsigned reproducible build.
+# Runs when a version tag is pushed, or by hand (workflow_dispatch) on any branch. A check only: tests and the unsigned reproducible build.
 # It creates no GitHub Release and uploads nothing. Releases are made by hand from the signed,
 # notarized archives built locally by scripts/sign-notarize.sh; see docs/distribution.md.
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -19,9 +20,13 @@ jobs:
           fetch-depth: 0
       - name: Test
         run: swift test
+      - name: Toolchain
+        run: swift --version && xcodebuild -version
       - name: Check the tag matches the CLI version
+        if: startsWith(github.ref, 'refs/tags/v')
         run: test "v$(swift run -c release keepsort --version)" = "$GITHUB_REF_NAME"
       - name: Build universal archive
-        run: scripts/build-release.sh "${GITHUB_REF_NAME#v}"
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then scripts/build-release.sh "${GITHUB_REF_NAME#v}"; else scripts/build-release.sh; fi
       - name: Verify the checksum
         run: cd dist && shasum -a 256 -c *.sha256

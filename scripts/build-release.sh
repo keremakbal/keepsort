@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # Builds the universal (arm64 + x86_64) keepsort CLI and packages it with a checksum.
 # Usage: scripts/build-release.sh [version]     (default: the version the CLI reports)
 # Output: dist/keepsort-<version>-macos-universal.tar.gz and a .sha256 file next to it.
@@ -6,16 +6,19 @@
 # Reproducibility: the build path is remapped, the archive has fixed order, owner, mode and mtime
 # (SOURCE_DATE_EPOCH, default: the last commit's time), and gzip omits its own timestamp.
 # The same commit and toolchain give the same archive bytes. Unsigned; see docs/distribution.md for signing.
-set -eu
+set -Eeu -o pipefail
+trap 'echo "build-release.sh: line $LINENO failed (exit $?): $BASH_COMMAND" >&2' ERR
 cd "$(dirname "$0")/.."
 root=$(pwd)
 
 epoch=${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct)}
 export SOURCE_DATE_EPOCH=$epoch
 
+# Universal builds go through xcbuild, which prints its errors on stdout: never discard stdout or stderr here.
+swift --version
 swift build -c release --arch arm64 --arch x86_64 \
   -Xswiftc -file-prefix-map -Xswiftc "$root=." \
-  -Xswiftc -debug-prefix-map -Xswiftc "$root=." -Xlinker -no_uuid >/dev/null
+  -Xswiftc -debug-prefix-map -Xswiftc "$root=." -Xlinker -no_uuid
 bin=$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/keepsort
 
 reported=$("$bin" --version)
@@ -34,7 +37,7 @@ cp LICENSE README.md "$stage/$name/"
 
 strip -x "$stage/$name/keepsort"
 # Ad-hoc signature (deterministic) so arm64 will run the binary; the Developer ID signature is a separate, blocked step.
-codesign --force --sign - --identifier keepsort "$stage/$name/keepsort" 2>/dev/null
+codesign --force --sign - --identifier keepsort "$stage/$name/keepsort"
 chmod 755 "$stage/$name/keepsort"; chmod 644 "$stage/$name/LICENSE" "$stage/$name/README.md"
 stamp=$(date -u -r "$epoch" +%Y%m%d%H%M.%S)
 find "$stage/$name" -exec touch -h -t "$stamp" {} +
