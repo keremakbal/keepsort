@@ -7,7 +7,7 @@ struct KeepsortApp: App {
 
     var body: some Scene {
         // A single window: one cleanup session at a time.
-        Window(String("keepsort"), id: "main") {
+        Window(String("Keepsort"), id: "main") {
             ContentView()
                 .environmentObject(session)
                 .environmentObject(localizer)

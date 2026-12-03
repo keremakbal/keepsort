@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:keepsort}",
+            "name": "Debug keepsort",
+            "target": "keepsort",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug keepsort"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:keepsort}",
+            "name": "Release keepsort",
+            "target": "keepsort",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release keepsort"
+        }
+    ]
+}

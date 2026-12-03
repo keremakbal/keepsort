@@ -19,7 +19,9 @@ enum Stage: String, CaseIterable, Identifiable {
 /// One cleanup session. Holds the user's folder choices and keeps security-scoped access open while they are in use.
 @MainActor
 final class SessionModel: ObservableObject {
-    @Published var stage: Stage = .setup
+    @Published var stage: Stage = .setup { didSet { selectedEarlierID = nil } }
+    /// A finished run from an earlier session chosen in the sidebar; replaces the stage screen.
+    @Published var selectedEarlierID: String?
     @Published private(set) var source: URL?
     @Published private(set) var destination: URL?
     /// nil means the default work folder inside the app container.
@@ -115,9 +117,9 @@ final class SessionModel: ObservableObject {
         refreshRestore()
     }
 
-    /// True when every planned move is done and the log can be put away.
+    /// True when every planned move is done and verified (a report exists), so the log can be put away.
     var canFinishRun: Bool {
-        if busy == .none, case .applied(let logged, let planned) = restore { return logged >= planned }
+        if busy == .none, verifyResult != nil, case .applied(let logged, let planned) = restore { return logged >= planned }
         return false
     }
 
@@ -128,7 +130,10 @@ final class SessionModel: ObservableObject {
         rows = []; suggested = [:]; validator = nil
         problemsBySource = [:]; generalProblems = []; editError = nil
         verifyResult = nil; applyResult = nil; undoResult = nil; runError = nil
-        refreshRestore()
+        excludeText = ""; olderThanText = ""; rootMode = true
+        pickError = nil; scanError = nil
+        stage = .setup
+        forgetFolders()
     }
 
     /// Runs the plan checks again, for problems the user fixed outside the app.
@@ -169,7 +174,7 @@ final class SessionModel: ObservableObject {
         switch target {
         case .setup: return nil
         case .review, .apply: return hasPlan ? nil : .noPlan
-        case .verify: return hasLog || !earlierRuns.isEmpty ? nil : .nothingMoved
+        case .verify: return hasLog ? nil : .nothingMoved
         }
     }
 

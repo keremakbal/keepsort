@@ -124,24 +124,15 @@ struct VerifyView: View {
                     ProgressView().controlSize(.small); Text(l.t("verify.restoring")).foregroundStyle(.secondary)
                 }
             }
-            if !session.hasLog && session.undoResult == nil && session.earlierRuns.isEmpty { Text(l.t("stage.blocked.nothingMoved")).foregroundStyle(.secondary) }
+            if !session.hasLog && session.undoResult == nil { Text(l.t("stage.blocked.nothingMoved")).foregroundStyle(.secondary) }
             if let e = session.runError { Label(l.render(e), systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
             if session.canFinishRun { Text(l.t("verify.finishNote")).font(.callout).foregroundStyle(.secondary) }
             if let v = session.verifyResult { verifyReport(v, l) }
-            if let u = session.undoResult { undoReport(u, l) }
-            if !session.earlierRuns.isEmpty { earlierRuns(l) }
+            if let u = session.undoResult { UndoReportView(result: u) }
             Spacer()
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .sheet(isPresented: Binding(get: { session.preparedUndo != nil }, set: { if !$0 { session.discardPreparedUndo() } })) {
-            if let p = session.preparedUndo {
-                ConfirmSheet(title: l.t("undo.confirmTitle"),
-                             lines: [l.t("undo.line", p.count)] + (p.truncatedTail ? [l.t("undo.truncated")] : []),
-                             count: p.count, action: l.t("undo.confirm"), onConfirm: session.confirmUndo, onCancel: session.discardPreparedUndo)
-                    .environmentObject(localizer)
-            }
-        }
     }
 
     private func verifyReport(_ v: VerifyResult, _ l: Strings) -> some View {
@@ -158,28 +149,15 @@ struct VerifyView: View {
             }
         }
     }
+}
 
-    private func earlierRuns(_ l: Strings) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(l.t("verify.earlier")).font(.headline)
-            Text(l.t("verify.earlierNote")).font(.callout).foregroundStyle(.secondary)
-            List(session.earlierRuns) { run in
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: "\(run.date.formatted(.dateTime.locale(l.locale).year().month().day().hour().minute())) · \(l.t("group.count", run.moves))")
-                        if let folder = run.sourceFolder {
-                            Text(verbatim: folder).font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-                        }
-                    }
-                    Spacer()
-                    Button(l.t("undo.button")) { session.prepareUndo(earlier: run) }.disabled(session.busy != .none)
-                }
-            }
-            .frame(minHeight: 100, maxHeight: 220)
-        }
-    }
+/// The report after an undo: what came back, what was not found, what was left alone.
+struct UndoReportView: View {
+    @EnvironmentObject private var localizer: Localizer
+    let result: UndoResult
 
-    private func undoReport(_ u: UndoResult, _ l: Strings) -> some View {
+    var body: some View {
+        let l = localizer.strings, u = result
         VStack(alignment: .leading, spacing: 6) {
             Label(l.t("undo.restored", u.restored), systemImage: "arrow.uturn.backward.circle").font(.headline)
             let conflicts = u.skipped.filter(\.isConflict)
@@ -203,5 +181,51 @@ struct VerifyView: View {
                 .frame(minHeight: 100, maxHeight: 200)
             }
         }
+    }
+}
+
+/// The confirmation sheet for undoing a run (the current one or one from the sidebar list).
+struct UndoSheet: View {
+    @EnvironmentObject private var session: SessionModel
+    @EnvironmentObject private var localizer: Localizer
+
+    var body: some View {
+        let l = localizer.strings
+        if let p = session.preparedUndo {
+            ConfirmSheet(title: l.t("undo.confirmTitle"),
+                         lines: [l.t("undo.line", p.count)] + (p.truncatedTail ? [l.t("undo.truncated")] : []),
+                         count: p.count, action: l.t("undo.confirm"), onConfirm: session.confirmUndo, onCancel: session.discardPreparedUndo)
+        }
+    }
+}
+
+/// A finished run from an earlier session, chosen in the sidebar. Only undo applies to it.
+struct EarlierRunView: View {
+    @EnvironmentObject private var session: SessionModel
+    @EnvironmentObject private var localizer: Localizer
+    let id: String
+
+    var body: some View {
+        let l = localizer.strings
+        VStack(alignment: .leading, spacing: 14) {
+            if let run = session.earlierRuns.first(where: { $0.id == id }) {
+                Text(verbatim: run.date.formatted(.dateTime.locale(l.locale).year().month().day().hour().minute())).font(.title2).bold()
+                Text(l.t("group.count", run.moves)).foregroundStyle(.secondary)
+                if let from = run.sourceFolder { LabeledContent(l.t("insp.path"), value: from) }
+                if let to = run.destinationFolder { LabeledContent(l.t("insp.goesTo"), value: to) }
+                Text(l.t("verify.earlierNote")).font(.callout).foregroundStyle(.secondary)
+                HStack {
+                    Button(l.t("undo.button")) { session.prepareUndo(earlier: run) }.disabled(session.busy != .none)
+                    if session.busy == .undoing { ProgressView().controlSize(.small) }
+                }
+            } else {
+                Text(l.t("verify.earlier")).font(.title2).bold()
+            }
+            if let e = session.runError { Label(l.render(e), systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+            if let u = session.undoResult { UndoReportView(result: u) }
+            Spacer()
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }

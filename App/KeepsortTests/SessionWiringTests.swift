@@ -136,7 +136,7 @@ final class RunStateTests: XCTestCase {
         XCTAssertNil(BookmarkStore.load(.source))
         XCTAssertEqual(s.earlierRuns.count, 1)
         XCTAssertEqual(s.earlierRuns[0].moves, 2)
-        XCTAssertTrue(s.canOpen(.verify))
+        XCTAssertFalse(s.canOpen(.verify), "a run from an earlier session does not open Verify")
         XCTAssertTrue(en.footer(s.footerState).hasPrefix("Dry run"))
         let names = try FileManager.default.contentsOfDirectory(atPath: run.work.path)
         XCTAssertFalse(names.contains("moves.log"))
@@ -208,17 +208,28 @@ final class RunStateTests: XCTestCase {
         XCTAssertFalse(s.canFinishRun)
     }
 
-    func testFinishRunPutsTheLogAsideAndKeepsTheRunUndoable() throws {
+    func testFinishRunNeedsAVerifyReportThenResetsEverythingButSetup() async throws {
         let run = try appliedRun()
         let s = session(run.src, run.dest, run.work)
+        s.excludeText = "x"; s.rootMode = false
+        XCTAssertFalse(s.canFinishRun, "not before Verify has produced a report")
+        s.finishRun()
+        XCTAssertTrue(s.hasLog, "finishing without a report does nothing")
+        s.stage = .verify
+        s.verify()
+        for _ in 0..<100 where s.verifyResult == nil { try await Task.sleep(nanoseconds: 50_000_000) }
+        XCTAssertNotNil(s.verifyResult)
         XCTAssertTrue(s.canFinishRun)
         s.finishRun()
         XCTAssertFalse(s.hasLog)
         XCTAssertFalse(s.canFinishRun)
         XCTAssertEqual(s.earlierRuns.count, 1)
-        XCTAssertTrue(s.canScan)
+        XCTAssertEqual(s.stage, .setup)
+        XCTAssertNil(s.source); XCTAssertNil(s.destination)
+        XCTAssertTrue(s.rootMode); XCTAssertEqual(s.excludeText, "")
         XCTAssertFalse(s.hasPlan)
-        XCTAssertTrue(s.canOpen(.verify))
+        XCTAssertTrue(s.canOpen(.setup))
+        XCTAssertFalse(s.canOpen(.review)); XCTAssertFalse(s.canOpen(.apply)); XCTAssertFalse(s.canOpen(.verify))
     }
 
     func testFreshSessionShowsTheDryRunLine() throws {

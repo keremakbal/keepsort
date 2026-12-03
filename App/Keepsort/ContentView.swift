@@ -8,15 +8,24 @@ struct ContentView: View {
     var body: some View {
         let l = localizer.strings
         NavigationSplitView {
-            List(selection: stageSelection) {
+            List(selection: sidebarSelection) {
                 Section(l.t("stage.section")) {
                     ForEach(Stage.allCases) { stage in
                         let block = session.blockedReason(for: stage).map(l.stageBlock)
                         Label(l.stage(stage), systemImage: stage.symbol)
-                            .tag(stage)
+                            .tag(SidebarItem.stage(stage))
                             .foregroundStyle(block == nil ? .primary : .secondary)
                             .help(block ?? l.stage(stage))
                             .accessibilityHint(block ?? "")
+                    }
+                }
+                if !session.earlierRuns.isEmpty {
+                    Section(l.t("verify.earlier")) {
+                        ForEach(session.earlierRuns) { run in
+                            Label(run.date.formatted(.dateTime.locale(l.locale).day().month().hour().minute()), systemImage: "clock.arrow.circlepath")
+                                .tag(SidebarItem.earlier(run.id))
+                                .help(run.sourceFolder ?? "")
+                        }
                     }
                 }
             }
@@ -25,6 +34,9 @@ struct ContentView: View {
         } detail: {
             detail
                 .safeAreaInset(edge: .bottom, spacing: 0) { footer(l) }
+                .sheet(isPresented: Binding(get: { session.preparedUndo != nil }, set: { if !$0 { session.discardPreparedUndo() } })) {
+                    UndoSheet()
+                }
         }
     }
 
@@ -42,14 +54,35 @@ struct ContentView: View {
         .padding(.vertical, 8)
     }
 
-    private var stageSelection: Binding<Stage?> {
+    private enum SidebarItem: Hashable {
+        case stage(Stage)
+        case earlier(String)
+    }
+
+    private var sidebarSelection: Binding<SidebarItem?> {
         Binding(
-            get: { session.stage },
-            set: { if let new = $0, session.canOpen(new) { session.stage = new } }
+            get: { session.selectedEarlierID.map(SidebarItem.earlier) ?? .stage(session.stage) },
+            set: {
+                switch $0 {
+                case .stage(let new)?:
+                    if session.canOpen(new) { session.stage = new; session.selectedEarlierID = nil }
+                case .earlier(let id)?:
+                    session.selectedEarlierID = id
+                case nil: break
+                }
+            }
         )
     }
 
     @ViewBuilder private var detail: some View {
+        if let id = session.selectedEarlierID {
+            EarlierRunView(id: id)
+        } else {
+            stageDetail
+        }
+    }
+
+    @ViewBuilder private var stageDetail: some View {
         switch session.stage {
         case .setup: SetupView()
         case .review: ReviewView()
