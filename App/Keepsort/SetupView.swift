@@ -4,6 +4,7 @@ import SwiftUI
 struct SetupView: View {
     @EnvironmentObject private var session: SessionModel
     @EnvironmentObject private var localizer: Localizer
+    @FocusState private var focus: SetupFocus?
 
     var body: some View {
         let l = localizer.strings
@@ -12,7 +13,7 @@ struct SetupView: View {
 
             FolderRow(title: l.t("setup.source"), placeholder: l.t("setup.source.placeholder"), chooseLabel: l.t("setup.choose"),
                       url: session.source, message: session.message(for: .source).map(l.setupIssue),
-                      choose: { session.pickFolder(for: .source) }, drop: { session.choose($0, for: .source) })
+                      focus: $focus, field: .source, choose: { session.pickFolder(for: .source) }, drop: { session.choose($0, for: .source) })
             Picker(l.t("setup.sortInto"), selection: $session.rootMode) {
                 Text(l.t("setup.inPlace")).tag(true)
                 Text(l.t("setup.another")).tag(false)
@@ -21,9 +22,9 @@ struct SetupView: View {
             .onChange(of: session.rootMode) { _ in session.refreshRestore() }
 
             if session.rootMode {
-                Form {
-                    TextField(l.t("setup.exclude"), text: $session.excludeText)
-                    TextField(l.t("setup.olderThan"), text: $session.olderThanText)
+                VStack(alignment: .leading, spacing: 8) {
+                    formField(l.t("setup.exclude"), text: $session.excludeText)
+                    formField(l.t("setup.olderThan"), text: $session.olderThanText)
                 }
                 .frame(maxWidth: 560)
                 Text(l.t("setup.optionsNote", l.t("setup.inPlace"))).font(.callout).foregroundStyle(.secondary)
@@ -31,7 +32,7 @@ struct SetupView: View {
                 Text(l.t("setup.optionsOther", l.t("setup.inPlace"))).font(.callout).foregroundStyle(.secondary)
                 FolderRow(title: l.t("setup.dest"), placeholder: l.t("setup.dest.placeholder"), chooseLabel: l.t("setup.choose"),
                           url: session.destination, message: session.message(for: .destination).map(l.setupIssue),
-                          choose: { session.pickFolder(for: .destination) }, drop: { session.choose($0, for: .destination) })
+                          focus: $focus, field: .destination, choose: { session.pickFolder(for: .destination) }, drop: { session.choose($0, for: .destination) })
             }
 
             HStack {
@@ -69,6 +70,16 @@ struct SetupView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .defaultFocus($focus, .source)
+        .onAppear { focus = .source }
+    }
+
+    /// A text field with its label in the same leading column as the other Setup rows.
+    private func formField(_ label: String, text: Binding<String>) -> some View {
+        HStack {
+            Text(label).frame(width: 190, alignment: .leading)
+            TextField(text: text, prompt: Text(verbatim: "")) { Text(label) }.labelsHidden()
+        }
     }
 
     @ViewBuilder private func restoreNotice(_ l: Strings) -> some View {
@@ -102,12 +113,16 @@ struct SetupView: View {
     }
 }
 
+enum SetupFocus: Hashable { case source, destination }
+
 private struct FolderRow: View {
     let title: String
     let placeholder: String
     let chooseLabel: String
     let url: URL?
     var message: String?
+    let focus: FocusState<SetupFocus?>.Binding
+    let field: SetupFocus
     let choose: () -> Void
     let drop: (URL) -> Void
     @State private var targeted = false
@@ -126,7 +141,7 @@ private struct FolderRow: View {
                 .foregroundStyle(url == nil ? .secondary : .primary)
                 .lineLimit(1).truncationMode(.middle)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Button(chooseLabel, action: choose)
+            Button(chooseLabel, action: choose).focusable().focused(focus, equals: field)
         }
         .padding(10)
         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(targeted ? Color.accentColor : Color.secondary.opacity(0.5),
