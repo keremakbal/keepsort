@@ -1,7 +1,8 @@
 #!/bin/bash
 # Builds the universal (arm64 + x86_64) keepsort CLI and packages it with a checksum.
 # Usage: scripts/build-release.sh [version]     (default: the version the CLI reports)
-# Output: dist/keepsort-<version>-macos-universal.tar.gz and a .sha256 file next to it.
+# Output: dist/keepsort-cli-<version>-macos-universal-unsigned.tar.gz and a .sha256 file next to it
+# (the -unsigned suffix keeps it apart from the signed release archive of scripts/sign-notarize.sh).
 #
 # Reproducibility: the build path is remapped, the archive has fixed order, owner, mode and mtime
 # (SOURCE_DATE_EPOCH, default: the last commit's time), and gzip omits its own timestamp.
@@ -28,7 +29,7 @@ version=${1:-$reported}
 archs=$(lipo -archs "$bin")
 [ "$archs" = "x86_64 arm64" ] || [ "$archs" = "arm64 x86_64" ] || { echo "not universal: $archs" >&2; exit 1; }
 
-name="keepsort-$version-macos-universal"
+name="keepsort-cli-$version-macos-universal"
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/$name"
@@ -43,10 +44,10 @@ stamp=$(date -u -r "$epoch" +%Y%m%d%H%M.%S)
 find "$stage/$name" -exec touch -h -t "$stamp" {} +
 
 mkdir -p dist
-archive="dist/$name.tar.gz"
+archive="dist/$name-unsigned.tar.gz"
 ( cd "$stage" && find "$name" | LC_ALL=C sort | tar --no-recursion --uid 0 --gid 0 --uname root --gname wheel \
     --format ustar -cf - -T - ) | gzip -n -9 > "$archive"
-( cd dist && shasum -a 256 "$name.tar.gz" > "$name.tar.gz.sha256" )
+( cd dist && shasum -a 256 "$name-unsigned.tar.gz" > "$name-unsigned.tar.gz.sha256" )
 
 echo "$archive ($archs)"
-cat "dist/$name.tar.gz.sha256"
+cat "dist/$name-unsigned.tar.gz.sha256"

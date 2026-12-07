@@ -2,7 +2,7 @@
 
 Safe, no-delete cleanup for overgrown macOS Downloads folders. A command-line tool and a native SwiftUI app share one core.
 
-> Status: early, tested only on the author's machine. The command-line tool has an automated test suite (synthetic files only). The app builds and launches, but has had little hands-on testing. There is no signed or notarized release yet.
+> Status: early, tested only on the author's machine. The command-line tool has an automated test suite (synthetic files only). The app builds and launches, but has had little hands-on testing. Releases so far are pre-releases.
 
 ## What it does
 
@@ -42,7 +42,7 @@ Categories, the extension map and the rules are built in and not configurable ye
 
 ## Install
 
-There is no published release yet. Build from source (macOS 13+, Swift 6 toolchain):
+Download a pre-release from [GitHub Releases](https://github.com/keremakbal/keepsort/releases) (macOS 13+): `Keepsort-<version>-macos-universal.zip` is the app, `keepsort-cli-<version>-macos-universal.tar.gz` is the command-line tool. Or build from source (macOS 13+, Swift 6 toolchain):
 
 ```bash
 git clone https://github.com/keremakbal/keepsort.git && cd keepsort
@@ -50,9 +50,9 @@ swift build -c release          # binary: .build/release/keepsort
 swift test
 ```
 
-**Prebuilt binaries (once a release exists).** Release archives are universal (arm64 and x86_64) with a SHA-256 checksum. `scripts/sign-notarize.sh` produces a Developer ID signed (hardened runtime, secure timestamp) and notarized CLI archive and a signed, notarized and stapled app zip; it has been run end to end locally, but nothing is published yet. The notarized CLI cannot carry a stapled ticket, so Gatekeeper checks it online on first launch; the app is stapled. Signed archives are not byte-reproducible (the timestamp is part of the signature); the unsigned build from `scripts/build-release.sh` stays reproducible; the CI workflow on a tag only checks the unsigned build and publishes nothing. Check the checksum before use. Details: [docs/distribution.md](docs/distribution.md).
+**Prebuilt archives.** Release archives are universal (arm64 and x86_64) with a SHA-256 checksum. `scripts/sign-notarize.sh` produces a Developer ID signed (hardened runtime, secure timestamp) and notarized CLI archive and a signed, notarized and stapled app zip; releases are built with it locally and uploaded by hand. The notarized CLI cannot carry a stapled ticket, so Gatekeeper checks it online on first launch; the app is stapled. Signed archives are not byte-reproducible (the timestamp is part of the signature); the unsigned build from `scripts/build-release.sh` stays reproducible; the CI workflow on a tag only checks the unsigned build and publishes nothing. Check the checksum before use. Details: [docs/distribution.md](docs/distribution.md).
 
-**Homebrew.** `docs/homebrew/keepsort.rb` is a draft formula and is not published anywhere. It cannot work until a release is published.
+**Homebrew.** `docs/homebrew/keepsort.rb` is a draft formula and is not published anywhere.
 
 ## Command line
 

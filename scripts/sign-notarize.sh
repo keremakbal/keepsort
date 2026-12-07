@@ -2,8 +2,8 @@
 # Builds, Developer-ID-signs, notarizes and packages the keepsort CLI and the Keepsort app, locally.
 # Usage: scripts/sign-notarize.sh [cli|app|all]      (default: all)
 # Output in dist/:
-#   keepsort-<version>-macos-universal-notarized.tar.gz (+ .sha256)   the signed, notarized CLI
-#   Keepsort-<version>-macos-universal.zip (+ .sha256)                the signed, notarized, stapled app
+#   keepsort-cli-<version>-macos-universal.tar.gz (+ .sha256)   the signed, notarized CLI
+#   Keepsort-<version>-macos-universal.zip (+ .sha256)          the signed, notarized, stapled app
 #
 # Environment (overridable; the profile holds the credentials in the login keychain, nothing secret is stored here):
 #   SIGN_IDENTITY   default "Developer ID Application: Nexsolid OU (47LFAAK29S)"
@@ -45,7 +45,7 @@ if [ "$what" = cli ] || [ "$what" = all ]; then
   bin=$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/keepsort
   version=$("$bin" --version)
   archs=$(lipo -archs "$bin"); echo "cli archs: $archs"
-  name="keepsort-$version-macos-universal"
+  name="keepsort-cli-$version-macos-universal"
   mkdir -p "$work/cli/$name"
   cp "$bin" "$work/cli/$name/keepsort"; cp LICENSE README.md "$work/cli/$name/"
   strip -x "$work/cli/$name/keepsort"
@@ -53,7 +53,7 @@ if [ "$what" = cli ] || [ "$what" = all ]; then
   codesign --verify --strict --verbose=2 "$work/cli/$name/keepsort"
   ( cd "$work/cli" && ditto -c -k --keepParent "$name" "$work/cli.zip" )
   notarize "$work/cli.zip"
-  out="dist/$name-notarized.tar.gz"
+  out="dist/$name.tar.gz"
   ( cd "$work/cli" && tar --format ustar -czf - "$name" ) > "$out"
   ( cd dist && shasum -a 256 "$(basename "$out")" > "$(basename "$out").sha256" && cat "$(basename "$out").sha256" )
 fi

@@ -3,7 +3,7 @@
 class Keepsort < Formula
   desc "Safe, no-delete cleanup for overgrown macOS Downloads folders"
   homepage "https://github.com/keremakbal/keepsort"
-  url "https://github.com/keremakbal/keepsort/releases/download/vVERSION/keepsort-VERSION-macos-universal.tar.gz"
+  url "https://github.com/keremakbal/keepsort/releases/download/vVERSION/keepsort-cli-VERSION-macos-universal.tar.gz"
   version "VERSION"
   sha256 "SHA256"
   license "MIT"
