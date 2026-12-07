@@ -50,7 +50,7 @@ swift build -c release          # binary: .build/release/keepsort
 swift test
 ```
 
-**Prebuilt archives.** Release archives are universal (arm64 and x86_64) with a SHA-256 checksum. `scripts/sign-notarize.sh` produces a Developer ID signed (hardened runtime, secure timestamp) and notarized CLI archive and a signed, notarized and stapled app zip; releases are built with it locally and uploaded by hand. The notarized CLI cannot carry a stapled ticket, so Gatekeeper checks it online on first launch; the app is stapled. Signed archives are not byte-reproducible (the timestamp is part of the signature); the unsigned build from `scripts/build-release.sh` stays reproducible; the CI workflow on a tag only checks the unsigned build and publishes nothing. Check the checksum before use. Details: [docs/distribution.md](docs/distribution.md).
+**Prebuilt archives.** Release archives are universal (arm64 and x86_64) with a SHA-256 checksum. `scripts/sign-notarize.sh` produces a Developer ID signed (hardened runtime, secure timestamp) and notarized CLI archive and a signed, notarized and stapled app zip; releases are built with it locally and uploaded by hand. The notarized CLI cannot carry a stapled ticket, so Gatekeeper checks it online on first launch; the app is stapled. Signed archives are not byte-reproducible (the timestamp is part of the signature); the unsigned build from `scripts/build-release.sh` stays reproducible; the CI workflow (`.github/workflows/release.yml`, on a `v*` tag or by hand) only runs the tests and the tag-matches-version check and publishes nothing. Check the checksum before use. Details: [docs/distribution.md](docs/distribution.md).
 
 **Homebrew.** `docs/homebrew/keepsort.rb` is a draft formula and is not published anywhere.
 
@@ -80,7 +80,7 @@ Only the top level is looked at. The category folders (including `_duplicates` a
 
 ## App
 
-The app is an Xcode project in `App/` that links the same core library; there is no prebuilt app. Open `App/Keepsort.xcodeproj` and run the `Keepsort` scheme (Debug builds are ad-hoc signed and need no certificate; bundle id `com.nexsolid.keepsort`). It is sandboxed and only reads and moves in folders you pick; those choices are remembered with security-scoped bookmarks.
+The app is an Xcode project in `App/` that links the same core library; a signed and notarized build is attached to each pre-release (see Install). Open `App/Keepsort.xcodeproj` and run the `Keepsort` scheme (Debug builds are ad-hoc signed and need no certificate; bundle id `com.nexsolid.keepsort`). It is sandboxed and only reads and moves in folders you pick; those choices are remembered with security-scoped bookmarks.
 
 - **Setup**: choose the folder to tidy and either "folders inside this folder" (root mode, with leave-out names and an age filter) or another destination folder. The app always opens clean: only an interrupted run is carried over, to resume or undo; folder choices are forgotten otherwise.
 - **Review**: the plan grouped by what needs attention, with filter, search, sort, a detail pane, Quick Look and Reveal in Finder. Change Destination moves one or many rows to a category folder, or to a new subfolder (not when tidying in place); Keep in Place leaves rows where they are. Every edit is checked with the same rules as apply, and Check again re-runs the checks after you fix something outside the app.
@@ -101,7 +101,7 @@ The app's default work folder is inside its sandbox container, not the CLI's `~/
 - Duplicates inside the category folders are not detected. In root mode only a same-name clash with identical content is recognized.
 - A folder is checked against its own modified time before apply; changes deeper inside show up in `verify`.
 - Hashing reads every file once, so a first scan of a large folder takes time.
-- Command names and file formats may still change before a first release.
+- Command names and file formats may still change before a 1.0 release.
 
 ## Privacy
 

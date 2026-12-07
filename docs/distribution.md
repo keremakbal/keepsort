@@ -1,6 +1,6 @@
 # Distribution
 
-## CLI release (works today, unsigned)
+## Unsigned CLI build (reproducible)
 - `scripts/build-release.sh [version]` builds a universal (arm64 + x86_64) release binary and writes `dist/keepsort-cli-<version>-macos-universal-unsigned.tar.gz` plus a `.sha256` file. `dist/` is git-ignored.
 - Reproducible: the same commit and toolchain give identical archive bytes, also from a different checkout path (build path remapped, no Mach-O UUID, fixed tar order, owner and mtime from `SOURCE_DATE_EPOCH` or the last commit, `gzip -n`, deterministic ad-hoc signature). Compare checksums of two builds to confirm; a different Xcode version can change the bytes.
 - The version comes from `keepsort --version` (set in `Sources/keepsort/Keepsort.swift`); the script refuses a mismatching argument.

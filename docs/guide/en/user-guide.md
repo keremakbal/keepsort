@@ -10,7 +10,7 @@ keepsort tidies an overgrown folder such as Downloads. It sorts files into categ
 - keepsort works offline. It writes a few files that contain your file names (see "The work folder").
 
 ## Installing and first start
-There is no ready-made download yet. Build the app from source: open `App/Keepsort.xcodeproj` in Xcode and run the **Keepsort** scheme (macOS 13 or later). See the README for details. The app is sandboxed: it can only read and move in folders you choose, and it remembers your choices.
+Download `Keepsort-<version>-macos-universal.zip` from the GitHub Releases page (a pre-release), unzip it and open Keepsort.app (macOS 13 or later). To build from source instead, open `App/Keepsort.xcodeproj` in Xcode and run the **Keepsort** scheme. See the README for details. The app is sandboxed: it can only read and move in folders you choose, and it remembers your choices.
 
 On first start the **Setup** screen opens. The app always opens clean: it does not show earlier plans or finished moves, only a run that was interrupted (see "Interrupted runs"). Folder choices are forgotten too, unless a run was interrupted. Language and appearance are under **Settings** at the bottom left of the sidebar (⌘,): **Language** is System, English or Türkçe, and **Appearance** is System, Light or Dark. Both change immediately.
 
@@ -63,4 +63,4 @@ Scan results and logs live in the **Work folder**: `manifest.csv` (what was foun
 - **Can I change the categories?** Not yet; they are built in.
 - **A folder with the same name as a category** (for example `zip`) is moved as a folder when sorting into another folder.
 - Duplicates are only detected among the files that move in this run.
-- The app is early software and is not signed or notarized, so a downloaded copy would be blocked by macOS until it is.
+- The app is early software. The app and the command line tool are Developer ID signed and notarized by Apple; the app carries a stapled ticket. Double-clicking the command line tool in Finder shows an Apple warning, because a single binary cannot carry a stapled ticket; run it from Terminal.

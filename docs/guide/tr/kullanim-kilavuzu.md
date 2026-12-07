@@ -10,7 +10,7 @@ keepsort, Downloads (İndirilenler) gibi birikmiş bir klasörü düzenler. Dosy
 - keepsort çevrimdışı çalışır. Dosya adlarını içeren birkaç dosya yazar ("Çalışma klasörü" bölümüne bakılabilir).
 
 ## Kurulum ve ilk açılış
-Henüz hazır bir indirme yok. Uygulama kaynaktan derlenir: `App/Keepsort.xcodeproj` Xcode'da açılır ve **Keepsort** şeması çalıştırılır (macOS 13 veya üzeri). Ayrıntılar README'de. Uygulama korumalı alanda (sandbox) çalışır: yalnızca seçilen klasörleri okuyabilir ve içlerinde taşıma yapabilir; seçimler hatırlanır.
+`Keepsort-<sürüm>-macos-universal.zip` GitHub Releases sayfasından (ön sürüm) indirilir, zip açılır ve Keepsort.app çalıştırılır (macOS 13 veya üzeri). Kaynaktan derlemek için `App/Keepsort.xcodeproj` Xcode'da açılır ve **Keepsort** şeması çalıştırılır. Ayrıntılar README'de. Uygulama korumalı alanda (sandbox) çalışır: yalnızca seçilen klasörleri okuyabilir ve içlerinde taşıma yapabilir; seçimler hatırlanır.
 
 İlk açılışta **Hazırlık** ekranı gelir. Uygulama her zaman temiz açılır: önceki planları veya bitmiş taşımaları göstermez, yalnızca yarım kalmış bir işlemi gösterir ("Yarım kalan işlemler" bölümüne bakılabilir). Yarım kalan bir işlem yoksa klasör seçimleri de unutulur. Dil ve görünüm, kenar çubuğunun sol altındaki **Ayarlar**'dadır (⌘,): **Dil** için Sistem, English veya Türkçe; **Görünüm** için Sistem, Açık veya Koyu seçilir. İkisi de hemen uygulanır.
 
@@ -63,4 +63,4 @@ Tarama sonuçları ve kayıtlar **Çalışma klasörü** içinde durur: `manifes
 - **Kategoriler değiştirilebilir mi?** Henüz değil; yerleşiktir.
 - **Kategori adıyla aynı adlı bir klasör** (örneğin `zip`), başka bir klasöre düzenlenirken klasör olarak taşınır.
 - Kopyalar yalnızca bu işlemde taşınan dosyalar arasında aranır.
-- Uygulama erken aşamada bir yazılımdır; imzalı veya noter onaylı değildir, bu yüzden indirilen bir kopya macOS tarafından engellenir.
+- Uygulama erken aşamada bir yazılımdır. Uygulama ve komut satırı aracı Developer ID ile imzalı ve Apple tarafından noter onaylıdır; uygulamaya onay bileti iliştirilmiştir. Komut satırı aracına Finder'da çift tıklanınca Apple uyarısı çıkar, çünkü tek bir çalıştırılabilir dosya iliştirilmiş onay bileti taşıyamaz; araç Terminal'den çalıştırılır.
