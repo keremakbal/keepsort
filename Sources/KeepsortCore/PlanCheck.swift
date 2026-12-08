@@ -261,7 +261,20 @@ public struct PlanValidator: Sendable {
         rootMode = ManifestFile.mode(of: text) == .root
     }
 
-    public func problems(for rows: [PlanEntry], deviceOf: (URL) throws -> Int = VolumeCheck.device(of:)) -> [PlanProblem] {
-        PlanChecker.check(plan: rows, manifest: manifest, rootMode: rootMode, deviceOf: deviceOf).problems
+    /// `logURL`: the work folder's moves.log. When it exists the rows are checked as `apply --resume` checks them,
+    /// so moves already done or done but unlogged are not problems.
+    public func problems(for rows: [PlanEntry], logURL: URL? = nil, deviceOf: (URL) throws -> Int = VolumeCheck.device(of:)) -> [PlanProblem] {
+        result(for: rows, logURL: logURL, deviceOf: deviceOf).problems
+    }
+
+    func result(for rows: [PlanEntry], logURL: URL?, deviceOf: (URL) throws -> Int = VolumeCheck.device(of:)) -> PlanCheckResult {
+        var logBySource: [String: MoveLogEntry] = [:]
+        let logPresent = logURL.map(PathUtil.exists) ?? false
+        // An unreadable log gives no entries here; apply refuses it with its own error.
+        if logPresent, let logURL, let read = try? MoveLog.read(logURL) {
+            for e in read.entries { logBySource[e.source] = e }
+        }
+        return PlanChecker.check(plan: rows, manifest: manifest, rootMode: rootMode,
+                                 logBySource: logBySource, resume: logPresent, deviceOf: deviceOf)
     }
 }

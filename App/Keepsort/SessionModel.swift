@@ -356,7 +356,7 @@ final class SessionModel: ObservableObject {
 
     private func revalidate() {
         guard let validator else { return }
-        let all = validator.problems(for: rows)
+        let all = validator.problems(for: rows, logURL: effectiveWorkFolder.appendingPathComponent(Workflow.logName))
         problemsBySource = Dictionary(grouping: all.filter { $0.source != nil }, by: { $0.source! })
         generalProblems = all.filter { $0.source == nil }
     }
