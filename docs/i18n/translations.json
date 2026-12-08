@@ -1019,6 +1019,11 @@
       "en": "Resume",
       "tr": "Sürdür"
     },
+    "resume.truncated": {
+      "where": "Apply screen when resuming an interrupted run",
+      "en": "The log ends with a partial line, which is ignored and removed when the run continues.",
+      "tr": "Kaydın son satırı yarım; yok sayılır ve işlem sürdürülünce silinir."
+    },
     "review.clearFilters": {
       "where": "Review screen (toolbar, columns, bottom bar, detail pane)",
       "en": "Clear Filters",

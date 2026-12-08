@@ -81,6 +81,7 @@ import Testing
         let resumed = try sb.prepare(resume: true)
         #expect(resumed.alreadyDone == k)
         #expect(resumed.recoveredCount == 1)
+        #expect(!resumed.truncatedTail)
         #expect(resumed.moveCount == plan.count - k - 1)
         #expect(!resumed.rows.contains { $0.source == hand.source })
         let result = try Workflow.executeApply(resumed)
@@ -107,7 +108,10 @@ import Testing
         #expect(read.truncatedTail && read.entries.count == k)
         #expect(try sb.prepareUndo().truncatedTail)
 
+        let tornLog = try Data(contentsOf: sb.logURL)
         let resumed = try sb.prepare(resume: true)
+        #expect(resumed.truncatedTail) // reported on resume
+        #expect(try Data(contentsOf: sb.logURL) == tornLog) // prepare only reports; the cut happens on execute
         #expect(resumed.alreadyDone == k)
         #expect(resumed.recoveredCount == 0)
         #expect(resumed.moveCount == plan.count - k)
@@ -117,6 +121,10 @@ import Testing
         #expect(raw.prefix(logged.count) == logged) // logged rows untouched
         #expect(!String(decoding: raw, as: UTF8.self).contains(torn + "\n"))
         #expect(String(decoding: raw, as: UTF8.self).components(separatedBy: torn).count == 1)
+        do {
+            let again = try sb.prepare(resume: true) // the cut line is not reported again
+            #expect(!again.truncatedTail && !again.hasWork)
+        }
 
         try expectFinishedVerifiedAndUndoable(sb, plan: plan, before: before)
     }
@@ -133,6 +141,7 @@ import Testing
         #expect(try MoveLog.read(sb.logURL).truncatedTail)
 
         let resumed = try sb.prepare(resume: true)
+        #expect(resumed.truncatedTail)
         #expect(resumed.alreadyDone == k)
         #expect(resumed.recoveredCount == 1)
         #expect(resumed.moveCount == plan.count - k - 1)

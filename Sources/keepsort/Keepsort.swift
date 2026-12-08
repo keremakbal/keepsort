@@ -82,6 +82,7 @@ struct ApplyCommand: ParsableCommand {
         let prepared = try Workflow.prepareApply(planURL: plan.map(url), manifestURL: manifest.map(url),
                                                  outDir: out.map(url), resume: resume)
         prepared.summaryLines().forEach { print($0) }
+        if prepared.truncatedTail { print("  warning: incomplete last log line ignored; it is cut when the run continues") }
         guard prepared.hasWork else { print("Nothing to do."); return }
         if prepared.moveCount > 0 {
             print("Type \(prepared.moveCount) to move \(prepared.moveCount) entries, anything else aborts: ", terminator: "")

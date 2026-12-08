@@ -13,6 +13,8 @@ public struct PreparedApply: Sendable {
     public let alreadyDone: Int
     public let skippedRows: Int
     public let logURL: URL
+    /// Resume only: moves.log ended with a partial line (crash mid-write). It is ignored, and cut when the run executes.
+    public let truncatedTail: Bool
     let appendToExistingLog: Bool
     /// Held from prepare until the run finishes (or this value is dropped).
     let lock: WorkFolderLock?
@@ -110,8 +112,11 @@ extension Workflow {
         let rootMode = ManifestFile.mode(of: manText) == .root
 
         var logBySource: [String: MoveLogEntry] = [:]
+        var truncatedTail = false
         if resume, logPresent {
-            for e in try MoveLog.read(logURL).entries { logBySource[e.source] = e }
+            let read = try MoveLog.read(logURL)
+            for e in read.entries { logBySource[e.source] = e }
+            truncatedTail = read.truncatedTail
         }
 
         let checked = PlanChecker.check(plan: plan, manifest: manifest, rootMode: rootMode,
@@ -122,7 +127,7 @@ extension Workflow {
 
         if !problems.isEmpty { throw KeepsortError.validationFailed(problems) }
         return PreparedApply(rows: pending, recovered: recovered, alreadyDone: alreadyDone, skippedRows: skippedRows,
-                             logURL: logURL, appendToExistingLog: resume && logPresent, lock: lock, rootMode: rootMode)
+                             logURL: logURL, truncatedTail: truncatedTail, appendToExistingLog: resume && logPresent, lock: lock, rootMode: rootMode)
     }
 
     public static func executeApply(_ prepared: PreparedApply, control: RunControl = .none) throws -> ApplyResult {

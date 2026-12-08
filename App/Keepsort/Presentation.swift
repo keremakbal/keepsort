@@ -217,6 +217,7 @@ extension Strings {
         var out = [t("apply.movesSize", p.moveCount) + ", " + Format.size(p.totalBytes)]
         for (rule, n) in p.ruleCounts { out.append(t("apply.rule", ruleName(rule), n)) }
         out.append(t("apply.state", p.alreadyDone, p.recoveredCount, p.skippedRows))
+        if p.truncatedTail { out.append(t("resume.truncated")) }
         return out
     }
 
